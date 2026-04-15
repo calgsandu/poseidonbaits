@@ -1,9 +1,17 @@
+import { HeroSection } from "@/components/home/hero-section";
+import { CategoryShowcase } from "@/components/home/category-showcase";
+import { BestSellers } from "@/components/home/best-sellers";
+import { PromoCard } from "@/components/home/promo-card";
+import { CatchesGallery } from "@/components/home/catches-gallery";
+
 export default function Home() {
   return (
     <>
-          <h1 className="font-display mt-4 text-6xl uppercase leading-none tracking-[0.04em] sm:text-8xl">
-            Poseidon Baits
-          </h1>
+      <HeroSection />
+      <BestSellers />
+      <PromoCard />
+      <CategoryShowcase />
+      <CatchesGallery />
     </>
   );
 }
