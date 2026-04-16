@@ -3,6 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Heart, ShoppingCart } from "lucide-react";
+import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
@@ -21,6 +22,7 @@ export type ProductCardData = {
 };
 
 export function ProductCard({ product }: { product: ProductCardData }) {
+  const addToCart = useCartStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const isWishlisted = useWishlistStore((s) =>
     s.items.some((i) => i.slug === product.slug),
@@ -43,6 +45,23 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   const active = hydrated && isWishlisted;
+
+  const onAddToCart = () => {
+    addToCart({
+      productId: product.id,
+      variantId: null,
+      slug: product.slug,
+      name: product.name,
+      categoryName: product.category,
+      unitPrice: product.price,
+      compareAtPrice: product.compareAtPrice ?? null,
+      imageUrl: product.image,
+      weight: product.weight ?? null,
+      optionsLabel: product.variantInfo ?? null,
+      quantity: 1,
+      maxStock: 99,
+    });
+  };
 
   return (
     <article className="group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
@@ -109,13 +128,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             )}
           </div>
 
-          <Link
-            href={`/magazin/${product.slug}`}
-            aria-label={`Vezi detaliile pentru ${product.name}`}
+          <button
+            type="button"
+            onClick={onAddToCart}
+            aria-label={`Adaugă ${product.name} în coș`}
             className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-sm transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white sm:h-11 sm:w-11"
           >
             <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
-          </Link>
+          </button>
         </div>
       </div>
     </article>

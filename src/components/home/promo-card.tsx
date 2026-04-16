@@ -11,7 +11,7 @@ export function PromoCard() {
       >
         <div className="relative z-10 flex-1 lg:max-w-[52%]">
           <span className="inline-flex items-center gap-2 rounded-full bg-[var(--color-neon)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] sm:text-xs">
-            Bestseller
+            Cel mai bine vândut
           </span>
           <div className="relative z-10 mt-4 aspect-[16/10] w-full overflow-hidden rounded-2xl sm:mt-8 lg:hidden">
             <Image
@@ -19,7 +19,7 @@ export function PromoCard() {
               alt=""
               fill
               sizes="100vw"
-              className="object-cover"
+              className="scale-[1.04] object-cover object-center [mask-image:radial-gradient(circle_at_center,black_62%,transparent_100%)] opacity-95"
             />
           </div>
           <h2 className="font-display mt-4 max-w-none text-[2.55rem] uppercase leading-[0.9] text-white sm:max-w-none sm:text-5xl sm:leading-none">
@@ -48,7 +48,7 @@ export function PromoCard() {
             alt=""
             fill
             sizes="(min-width: 1024px) 50vw, 100vw"
-            className="object-cover object-center lg:object-contain"
+            className="scale-[1.05] object-cover object-[50%_58%] opacity-95 mix-blend-screen [mask-image:radial-gradient(circle_at_center,black_58%,black_74%,transparent_100%)] transition duration-500 group-hover:scale-[1.08]"
           />
         </div>
       </Link>
