@@ -21,5 +21,7 @@ export const NAV_CATEGORIES: { name: string; slug: string }[] = [
   { name: "MIX p-u PVA", slug: "mix-pva" },
   { name: "Pelete", slug: "pelete" },
   { name: "Semințe", slug: "seminte" },
+  { name: "Feeder", slug: "feeder" },
+  { name: "Pasta", slug: "pasta-solubila" },
   { name: "Aditivi", slug: "aditivi" },
 ];

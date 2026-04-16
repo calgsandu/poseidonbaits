@@ -14,7 +14,7 @@ export default function RootLayout({
 }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="ro" className="h-full antialiased">
-      <body className="flex min-h-full flex-col bg-[#023757] text-white">
+      <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
         <Navbar />
         <main className="flex-1">{children}</main>
         <Footer />

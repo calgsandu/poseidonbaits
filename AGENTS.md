@@ -17,10 +17,10 @@ Construiește un site e-commerce complet pentru **SRL POSEIDON BAITS** — magaz
 - **Limbaj:** TypeScript (strict mode)
 - **Bază de date:** Neon (PostgreSQL serverless)
 - **ORM:** Drizzle ORM (cu drizzle-kit pentru migrații)
-- **Autentificare:** Neon Auth (neon-authorize) + Credentials (email/parolă) — hybrid approach
+- **Autentificare:** **Neon Auth** (gestionare completă users + sesiuni + OAuth) — un singur sistem unificat
 - **Stilizare:** Tailwind CSS 4
 - **Imagini/Media:** Cloudinary (upload, transformare, CDN)
-- **Email:** Resend (confirmări comenzi, notificări admin, resetare parolă)
+- **Email:** Resend (confirmări comenzi, notificări admin)
 - **Validare:** Zod (forme + Server Actions + API routes)
 - **State Management:** Zustand (coș de cumpărături, UI state)
 - **Formulare:** React Hook Form + Zod resolver
@@ -31,31 +31,141 @@ Construiește un site e-commerce complet pentru **SRL POSEIDON BAITS** — magaz
 
 ---
 
-## 2. STRUCTURA BAZEI DE DATE (Drizzle Schema)
+## 2. AUTENTIFICARE — NEON AUTH (IMPORTANT — SCHIMBARE MAJORĂ)
 
-### 2.1 Tabele Principale
+### 2.1 Concept Cheie
+
+**Neon Auth gestionează COMPLET utilizatorii.** Nu mai este nevoie de un tabel `users` propriu. Neon Auth sincronizează automat datele utilizatorilor într-un tabel `neon_auth.users_sync` în baza de date Neon, la care te poți referi prin foreign keys din propriile tabele.
+
+Neon Auth oferă:
+- **Autentificare Email + Parolă** (gestionată intern de Neon Auth)
+- **OAuth cu Google** (activat din Neon Console — fără cod custom)
+- **OAuth cu GitHub / Vercel** (opțional)
+- **Email OTP / Magic Links**
+- **Resetare parolă** (flow complet built-in)
+- **Verificare email** (built-in)
+- **Gestiune sesiuni** (cookies securizate, JWT)
+- **UI Components** (`<SignIn />`, `<SignUp />`, `<UserButton />`, etc.) — pot fi folosite direct
+- **Server SDK** pentru verificare sesiuni în Server Components / Server Actions
+
+Rezultat: **cod de autentificare minim**, securitate gestionată de Neon, foc pe dezvoltarea feature-urilor business.
+
+### 2.2 Structura `neon_auth.users_sync` (READ-ONLY — gestionată de Neon)
 
 ```
-users
-├── id (uuid, PK, default gen_random_uuid())
-├── email (varchar(255), unique, not null)
-├── password_hash (varchar(255), nullable — null dacă e auth social)
-├── name (varchar(255))
-├── phone (varchar(20))
+neon_auth.users_sync
+├── id (text, PK) — ID-ul utilizatorului din Neon Auth
+├── name (text, nullable) — numele afișat
+├── email (text, nullable) — email-ul utilizatorului
+├── raw_json (jsonb) — date complete din profilul Neon Auth
+├── created_at (timestamp with timezone)
+├── updated_at (timestamp with timezone)
+└── deleted_at (timestamp with timezone, nullable) — soft delete când utilizatorul este șters din Neon Auth
+```
+
+În Drizzle, se importă helper-ul `usersSync` direct:
+
+```typescript
+import { usersSync } from 'drizzle-orm/neon';
+```
+
+### 2.3 Configurare Google OAuth în Neon Auth
+
+**Pași în Neon Console:**
+1. Accesează `Project → Branch → Auth → Configuration`
+2. **Claim project** (necesar pentru a adăuga OAuth providers custom)
+3. Activează provider-ul Google
+4. Adaugă Client ID și Client Secret de la Google Cloud Console
+5. Setează callback URL în Google Console: `https://[PROJECT_ID].neonauth.[REGION].aws.neon.tech/neondb/auth/oauth/google/callback`
+
+**În aplicație (zero cod custom pentru OAuth):**
+
+```typescript
+// app/layout.tsx — Provider global
+import { NeonAuthUIProvider } from '@neondatabase/auth/react';
+import { authClient } from '@/lib/auth/client';
+
+<NeonAuthUIProvider
+  authClient={authClient}
+  social={{ providers: ['google'] }}  // Google OAuth activat
+  credentials={{ forgotPassword: true }}  // Email + parolă cu resetare
+  emailOTP  // Opțional: autentificare cu cod pe email
+>
+  {children}
+</NeonAuthUIProvider>
+```
+
+### 2.4 Rolurile (Admin / Customer) — Tabel Separat
+
+Deoarece Neon Auth gestionează profilul de bază al utilizatorilor, **rolurile și metadatele specifice aplicației** merg într-un tabel propriu `user_profiles` legat prin FK de `users_sync.id`:
+
+```
+user_profiles (tabelul propriu al aplicației)
+├── user_id (text, PK, FK → neon_auth.users_sync.id) — legătură cu Neon Auth
 ├── role (enum: 'customer', 'admin', 'super_admin', default 'customer')
-├── email_verified (boolean, default false)
-├── email_verified_at (timestamp)
-├── avatar_url (text, nullable)
-├── auth_provider (enum: 'credentials', 'neon_auth', default 'credentials')
-├── neon_auth_id (varchar(255), nullable, unique)
+├── phone (varchar(20), nullable)
 ├── created_at (timestamp, default now())
-├── updated_at (timestamp, default now())
-└── deleted_at (timestamp, nullable — soft delete)
+└── updated_at (timestamp, default now())
+```
+
+La prima autentificare a unui utilizator, se creează automat un rând în `user_profiles` cu rol `customer` (trigger DB sau middleware în aplicație).
+
+### 2.5 Verificare Autentificare & Rol (Server-Side)
+
+```typescript
+// lib/auth/server.ts
+import { createNeonAuth } from '@neondatabase/auth/next/server';
+
+export const auth = createNeonAuth({
+  baseUrl: process.env.NEON_AUTH_BASE_URL!,
+  cookies: { secret: process.env.NEON_AUTH_COOKIE_SECRET! },
+});
+
+// În Server Components / Server Actions:
+const session = await auth.getSession();
+if (!session) redirect('/autentificare');
+
+// Verificare rol admin:
+const profile = await db
+  .select({ role: userProfiles.role })
+  .from(userProfiles)
+  .where(eq(userProfiles.userId, session.user.id))
+  .limit(1);
+
+if (profile[0]?.role !== 'admin' && profile[0]?.role !== 'super_admin') {
+  redirect('/');
+}
+```
+
+### 2.6 Pagini Custom (Autentificare în Limba Română)
+
+Chiar dacă Neon Auth oferă UI Components built-in, vei crea pagini custom în română pentru `/autentificare`, `/inregistrare`, `/resetare-parola` folosind **authClient** pentru metodele de login/register programatic, combinat cu butoane de Google OAuth care triggeruiesc flow-ul Neon Auth.
+
+---
+
+## 3. STRUCTURA BAZEI DE DATE (Drizzle Schema)
+
+### 3.1 Schema Neon Auth (import helper, NU se creează manual)
+
+```typescript
+import { usersSync } from 'drizzle-orm/neon';
+// usersSync = neon_auth.users_sync (read-only, gestionat de Neon)
+```
+
+### 3.2 Tabelele Aplicației
+
+```
+user_profiles (completează users_sync cu date specifice aplicației)
+├── user_id (text, PK, FK → neon_auth.users_sync.id, ON DELETE CASCADE)
+├── role (enum: 'customer', 'admin', 'super_admin', default 'customer')
+├── phone (varchar(20), nullable)
+├── created_at (timestamp, default now())
+└── updated_at (timestamp, default now())
 
 addresses
-├── id (uuid, PK)
-├── user_id (uuid, FK → users.id)
-├── label (varchar(100) — ex: "Acasă", "Birou")
+├── id (uuid, PK, default gen_random_uuid())
+├── user_id (text, FK → neon_auth.users_sync.id, ON DELETE CASCADE)
+├── label (varchar(100)) — ex: "Acasă", "Birou"
 ├── full_name (varchar(255))
 ├── phone (varchar(20))
 ├── street (text)
@@ -72,7 +182,8 @@ categories
 ├── name (varchar(255), not null) — ex: "Pop-ups", "Wafters", "Boilies", etc.
 ├── slug (varchar(255), unique, not null)
 ├── description (text, nullable)
-├── image_url (text, nullable — Cloudinary URL)
+├── image_url (text, nullable) — Cloudinary URL
+├── image_public_id (text, nullable) — pentru ștergere din Cloudinary
 ├── parent_id (integer, nullable, FK → categories.id) — subcategorii
 ├── sort_order (integer, default 0)
 ├── is_visible (boolean, default true)
@@ -82,20 +193,20 @@ categories
 └── updated_at (timestamp)
 
 products
-├── id (uuid, PK)
-├── name (varchar(255), not null) — ex: "POP-UP DUCHESSE"
+├── id (uuid, PK, default gen_random_uuid())
+├── name (varchar(255), not null)
 ├── slug (varchar(255), unique, not null)
 ├── description (text, nullable)
 ├── category_id (integer, FK → categories.id)
-├── base_price (decimal(10,2), not null) — prețul de bază
-├── compare_at_price (decimal(10,2), nullable) — preț vechi pt. promoții
+├── base_price (decimal(10,2), not null)
+├── compare_at_price (decimal(10,2), nullable)
 ├── is_active (boolean, default true)
 ├── is_featured (boolean, default false) — "Cele mai vândute"
 ├── is_new (boolean, default false) — badge "Nou"
-├── is_promotion (boolean, default false) — card promoțional (bestseller card)
+├── is_promotion (boolean, default false) — card promoțional
 ├── promotion_label (varchar(100), nullable) — ex: "Bestseller", "-20%"
-├── promotion_description (text, nullable) — text scurt pt. cardul promoțional
-├── weight (varchar(50), nullable) — ex: "22 gr", "1 kg", "250 ml"
+├── promotion_description (text, nullable)
+├── weight (varchar(50), nullable) — ex: "22 gr", "1 kg"
 ├── seo_title (varchar(255), nullable)
 ├── seo_description (text, nullable)
 ├── sort_order (integer, default 0)
@@ -105,8 +216,8 @@ products
 product_images
 ├── id (uuid, PK)
 ├── product_id (uuid, FK → products.id, ON DELETE CASCADE)
-├── url (text, not null) — Cloudinary URL
-├── public_id (text, not null) — Cloudinary public_id (pt. ștergere)
+├── url (text, not null)
+├── public_id (text, not null)
 ├── alt_text (varchar(255), nullable)
 ├── sort_order (integer, default 0)
 ├── is_primary (boolean, default false)
@@ -114,38 +225,37 @@ product_images
 └── updated_at (timestamp)
 ```
 
-### 2.2 Sistem de Variante (CRITIC — vezi Pricelist)
+### 3.3 Sistem de Variante (CRITIC — vezi Pricelist)
 
-Produsele au variante diferite în funcție de categorie. Exemplu:
-- **Pop-ups** au variante după: diametru (8mm, 10mm, 12mm) + formă (rotund, dumbells)
-- **Wafters** au variante după: diametru (5-7mm bandum, 8mm dumbels, 10mm dumbells)
-- **Boilies de cârlig** au variante după: tip (TARE, TARE GLAZURATE, HALF-HALF, SOLUBILE) + diametru (10mm, 14mm, 16mm, 20mm)
-- **Tigernuts** au variante după: dimensiune (Standard, Mixed, Large) + gramaj (1kg, 20kg/box)
-- **Boilies pentru nădit** au variante după: tip (Solubil, Semi-solubil, Tare, Tare Melci) + diametru (16mm, 20mm, 24mm) + gramaj (0.8kg, 3kg)
-- **Pelete** au variante după: dimensiune (2-3mm, 4-6mm) + gramaj (0.8kg, 1kg)
-- **Aditivi lichizi** au variante după: volum (250ml, 500ml)
-- **Arome spray** — o singură variantă (30ml)
-- **Alune tigrate pentru cârlig** au variante după: aromă (Natural, Scopex, Ananas, Mango, Prună)
+Produsele au variante diferite în funcție de categorie. Exemple:
+- **Pop-ups** → Diametru (8mm, 10mm, 12mm) + Varianta (Rotund, Dumbells)
+- **Wafters** → Diametru (5-7mm bandum, 8mm dumbels, 10mm dumbells)
+- **Boilies de cârlig** → Tip (TARE, TARE GLAZURATE, HALF-HALF, SOLUBILE) + Diametru (10mm, 14mm, 16mm, 20mm)
+- **Tigernuts** → Dimensiune (Standard, Mixed, Large) + Gramaj
+- **Boilies pentru nădit** → Tip + Diametru + Gramaj (0.8kg, 3kg)
+- **Pelete** → Dimensiune (2-3mm, 4-6mm) + Gramaj
+- **Aditivi lichizi** → Volum (250ml, 500ml) + Aromă
+- **Alune tigrate pentru cârlig** → Aromă (Natural, Scopex, Ananas, Mango, Prună)
 
-Acest lucru necesită un **sistem flexibil de opțiuni de variante**:
+Sistem flexibil de opțiuni:
 
 ```
-variant_option_types
+variant_option_types (tipuri de opțiuni — Diametru, Gramaj, etc.)
 ├── id (serial, PK)
-├── name (varchar(100), not null) — ex: "Diametru", "Gramaj", "Tip", "Aromă", "Volum"
+├── name (varchar(100), not null) — ex: "Diametru", "Gramaj", "Tip", "Aromă"
 ├── slug (varchar(100), unique, not null)
 ├── created_at (timestamp)
 └── updated_at (timestamp)
 
-variant_option_values
+variant_option_values (valori pentru fiecare tip)
 ├── id (serial, PK)
 ├── option_type_id (integer, FK → variant_option_types.id)
-├── value (varchar(100), not null) — ex: "8 mm", "10 mm", "TARE", "0.8 kg"
+├── value (varchar(100), not null) — ex: "8 mm", "TARE", "0.8 kg"
 ├── sort_order (integer, default 0)
 ├── created_at (timestamp)
 └── updated_at (timestamp)
 
-category_option_types (care opțiuni sunt disponibile per categorie)
+category_option_types (care tipuri sunt disponibile per categorie)
 ├── id (serial, PK)
 ├── category_id (integer, FK → categories.id)
 ├── option_type_id (integer, FK → variant_option_types.id)
@@ -172,13 +282,14 @@ product_variant_options (M2M — leagă variantele de valorile opțiunilor)
 └── UNIQUE(variant_id, option_type_id)
 ```
 
-### 2.3 Comenzi
+### 3.4 Comenzi
 
 ```
 orders
 ├── id (uuid, PK)
 ├── order_number (varchar(20), unique, not null) — ex: "PB-2026-00001"
-├── user_id (uuid, FK → users.id, nullable — guest checkout)
+├── user_id (text, nullable, FK → neon_auth.users_sync.id) — null pentru guest checkout
+├── guest_email (varchar(255), nullable) — pentru guest checkout
 ├── status (enum: 'pending', 'confirmed', 'processing', 'shipped', 'delivered', 'cancelled', 'refunded')
 ├── subtotal (decimal(10,2))
 ├── shipping_cost (decimal(10,2), default 0)
@@ -192,8 +303,8 @@ orders
 ├── shipping_region (varchar(100))
 ├── shipping_postal_code (varchar(20))
 ├── shipping_country (varchar(100))
-├── notes (text, nullable) — note de la client
-├── admin_notes (text, nullable) — note interne
+├── notes (text, nullable)
+├── admin_notes (text, nullable)
 ├── created_at (timestamp)
 ├── updated_at (timestamp)
 └── completed_at (timestamp, nullable)
@@ -203,7 +314,7 @@ order_items
 ├── order_id (uuid, FK → orders.id, ON DELETE CASCADE)
 ├── product_id (uuid, FK → products.id)
 ├── variant_id (uuid, FK → product_variants.id, nullable)
-├── product_name (varchar(255)) — snapshot la momentul comenzii
+├── product_name (varchar(255)) — snapshot
 ├── variant_info (jsonb, nullable) — snapshot opțiuni variante
 ├── quantity (integer, not null)
 ├── unit_price (decimal(10,2), not null)
@@ -216,23 +327,23 @@ order_status_history
 ├── order_id (uuid, FK → orders.id)
 ├── old_status (varchar(50))
 ├── new_status (varchar(50))
-├── changed_by (uuid, FK → users.id, nullable)
+├── changed_by (text, nullable, FK → neon_auth.users_sync.id)
 ├── note (text, nullable)
 └── created_at (timestamp)
 ```
 
-### 2.4 Blog & Galerie de Capturi
+### 3.5 Blog & Galerie de Capturi
 
 ```
 blog_posts
 ├── id (uuid, PK)
 ├── title (varchar(255), not null)
 ├── slug (varchar(255), unique, not null)
-├── excerpt (text, nullable) — rezumat scurt
-├── content (text, not null) — conținut complet (Markdown sau HTML)
-├── cover_image_url (text, nullable) — Cloudinary URL
+├── excerpt (text, nullable)
+├── content (text, not null)
+├── cover_image_url (text, nullable)
 ├── cover_image_public_id (text, nullable)
-├── author_id (uuid, FK → users.id)
+├── author_id (text, FK → neon_auth.users_sync.id) — autorul este un admin autentificat
 ├── status (enum: 'draft', 'published', 'archived', default 'draft')
 ├── published_at (timestamp, nullable)
 ├── seo_title (varchar(255), nullable)
@@ -251,23 +362,30 @@ blog_post_tags (M2M)
 ├── tag_id (integer, FK → blog_tags.id, ON DELETE CASCADE)
 └── PRIMARY KEY(post_id, tag_id)
 
-catches_gallery (Galeria de capturi — secțiune separată de blog)
+catches_gallery
 ├── id (uuid, PK)
-├── image_url (text, not null) — Cloudinary URL
+├── image_url (text, not null)
 ├── image_public_id (text, not null)
-├── fish_type (varchar(100)) — ex: "Crap comun"
-├── weight (varchar(50)) — ex: "12.4 kg"
+├── fish_type (varchar(100))
+├── weight (varchar(50))
 ├── description (text, nullable)
-├── caught_by (varchar(255), nullable) — numele pescarului
-├── caught_at (date, nullable) — data capturii
+├── caught_by (varchar(255), nullable) — numele pescarului (text liber, nu FK)
+├── caught_at (date, nullable)
 ├── location (varchar(255), nullable)
-├── is_featured (boolean, default false) — apare pe homepage
+├── is_featured (boolean, default false)
 ├── sort_order (integer, default 0)
 ├── created_at (timestamp)
 └── updated_at (timestamp)
+
+wishlist_items
+├── id (uuid, PK)
+├── user_id (text, FK → neon_auth.users_sync.id, ON DELETE CASCADE)
+├── product_id (uuid, FK → products.id, ON DELETE CASCADE)
+├── created_at (timestamp)
+└── UNIQUE(user_id, product_id)
 ```
 
-### 2.5 Setări Generale
+### 3.6 Setări Generale
 
 ```
 site_settings
@@ -277,106 +395,121 @@ site_settings
 ├── type (enum: 'string', 'number', 'boolean', 'json')
 └── updated_at (timestamp)
 
--- Exemple de setări:
+-- Chei predefinite:
 -- 'shipping_cost_default' → '50' (MDL)
 -- 'free_shipping_threshold' → '500' (MDL)
 -- 'phone' → '0790 41 210'
 -- 'address' → 'Cantemir, Moldova'
--- 'social_facebook' → 'url'
--- 'social_instagram' → 'url'
--- 'social_whatsapp' → 'url'
+-- 'social_facebook' → url
+-- 'social_instagram' → url
+-- 'social_whatsapp' → url
 -- 'hero_banners' → JSON array cu imagine + link
+-- 'contact_email' → 'contact@poseidonbaits.md'
+```
+
+### 3.7 Exemplu Drizzle Schema (schema.ts)
+
+```typescript
+import { pgTable, text, timestamp, uuid, integer, serial, decimal, boolean, varchar, pgEnum, jsonb, primaryKey, unique } from 'drizzle-orm/pg-core';
+import { usersSync } from 'drizzle-orm/neon';
+
+// Re-export helper-ul Neon Auth pentru join-uri
+export { usersSync };
+
+export const userRoleEnum = pgEnum('user_role', ['customer', 'admin', 'super_admin']);
+
+export const userProfiles = pgTable('user_profiles', {
+  userId: text('user_id').primaryKey().references(() => usersSync.id, { onDelete: 'cascade' }),
+  role: userRoleEnum('role').default('customer').notNull(),
+  phone: varchar('phone', { length: 20 }),
+  createdAt: timestamp('created_at').defaultNow().notNull(),
+  updatedAt: timestamp('updated_at').defaultNow().notNull(),
+});
+
+// ... restul tabelelor urmează același pattern
 ```
 
 ---
 
-## 3. AUTENTIFICARE & SECURITATE
+## 4. SECURITATE
 
-### 3.1 Autentificare Hibridă
+### 4.1 Delegat către Neon Auth
+- **Hashuire parole:** gestionată intern de Neon Auth (nu mai e nevoie de bcrypt manual)
+- **Rate limiting pe autentificare:** built-in în Neon Auth
+- **Verificare email:** built-in
+- **Resetare parolă:** built-in cu token securizat
+- **Gestiune sesiuni:** JWT + cookies httpOnly/secure gestionate de Neon Auth
+- **CSRF protection pe flow-urile de auth:** built-in
 
-**Neon Auth (neon-authorize)** — pentru autentificare socială (Google, Facebook) + JWT-uri verificate la nivel de bază de date.
-
-**Credentials** — email + parolă hashuită cu **bcrypt** (cost factor 12).
-
-Fluxul:
-1. Utilizatorul se poate înregistra cu email + parolă SAU cu cont social (Google)
-2. La înregistrare cu email: se trimite email de verificare prin Resend
-3. La login cu credentials: verificare parolă cu bcrypt, generare sesiune/JWT
-4. La login cu Neon Auth: flow-ul OAuth standard, salvare `neon_auth_id` în users
-5. Dacă un utilizator are ambele metode (credentials + social), ambele funcționează cu același cont (merge după email)
-
-### 3.2 Sesiuni & Middleware
-
-- Folosește **JWT-uri semnate** (jose library) stocate în **httpOnly, secure, sameSite=strict cookies**
-- Token-uri cu expirare (access: 15 min, refresh: 7 zile)
-- Middleware Next.js pentru protejarea rutelor `/admin/*`, `/cont/*`
-- Verificare rol admin la nivel de Server Action + middleware
-
-### 3.3 Măsuri de Securitate
+### 4.2 Responsabilitățile Tale (cele care rămân)
 
 ```
-SECURITATE CRITICĂ — IMPLEMENTEAZĂ TOATE:
+CHECKLIST SECURITATE APLICAȚIE:
 
 1. INPUT VALIDATION
    - Validare Zod pe TOATE Server Actions și API routes
    - Sanitizare HTML input (DOMPurify pe server) pentru conținut blog
-   - Parametrizare completă a query-urilor (Drizzle face asta automat)
    - Validare și limitare dimensiune fișiere upload (max 5MB imagini)
+   - Drizzle parametrizează automat query-urile (safe by default)
 
-2. AUTENTIFICARE & AUTORIZARE
-   - bcrypt cu cost factor 12 pentru parole
-   - Rate limiting pe login (5 încercări / 15 min per IP) — implementat cu upstash/ratelimit sau custom cu Neon
-   - Rate limiting pe înregistrare (3 conturi / oră per IP)
-   - Rate limiting pe resetare parolă (3 cereri / oră per email)
-   - CSRF protection pe toate formularele (Next.js Server Actions au built-in, dar adaugă și token explicit pe API routes)
-   - Verificare autoritate pe FIECARE Server Action (nu doar la nivel de middleware)
+2. AUTORIZARE
+   - Verificare rol pe FIECARE Server Action sensibilă (nu doar middleware)
+   - Helper reutilizabil: `requireAdmin()`, `requireAuth()`, `getCurrentUserWithRole()`
+   - Verificare că user-ul are voie să acceseze propriile resurse (ex: adresele proprii, comenzile proprii)
 
-3. HEADERS DE SECURITATE (next.config.js)
-   - Content-Security-Policy (CSP) strict
+3. HEADERS DE SECURITATE (next.config.ts)
+   - Content-Security-Policy (CSP) strict, cu whitelist pentru Cloudinary și Neon Auth
    - X-Frame-Options: DENY
    - X-Content-Type-Options: nosniff
    - Referrer-Policy: strict-origin-when-cross-origin
    - Permissions-Policy: camera=(), microphone=(), geolocation=()
-   - Strict-Transport-Security: max-age=63072000
+   - Strict-Transport-Security: max-age=63072000; includeSubDomains
 
 4. PROTECȚIE DATE
-   - NICIODATĂ nu expune password_hash, neon_auth_id, sau alte date sensibile în response-uri
-   - Folosește DTO-uri/select-uri specifice pentru a trimite doar câmpurile necesare
-   - Logs fără date sensibile (masking pe email-uri, parole)
-   - Soft delete pe useri (nu ștergere fizică)
+   - Nu expune date din neon_auth.users_sync decât ce e strict necesar (id, name, email)
+   - DTO-uri/select-uri specifice pentru a limita câmpurile returnate
+   - Logs fără date sensibile (masking pe email-uri)
 
 5. UPLOAD SECURIZAT (Cloudinary)
+   - Signed uploads (nu unsigned) — semnare pe server înainte de upload
    - Validare MIME type pe server (nu doar extensie)
-   - Semnare upload-uri cu Cloudinary signed uploads
    - Limitare dimensiune (5MB imagini)
-   - Transformare automată (resize, optimizare) prin Cloudinary transformations
-   - Folder-e separate: 'poseidon/products/', 'poseidon/blog/', 'poseidon/gallery/', 'poseidon/categories/'
+   - Transformare automată: f_auto, q_auto, resize
+   - Folder-e: 'poseidon/products/', 'poseidon/blog/', 'poseidon/gallery/', 'poseidon/categories/'
+   - Endpoint upload protejat cu verificare rol admin
 
 6. PROTECȚIE COMENZI
-   - Recalculare preț pe server la plasare comandă (nu te baza pe prețul trimis din client)
-   - Validare stoc pe server înainte de confirmare
-   - Order number generat server-side (format: PB-YYYY-NNNNN)
-   - Logging complet al schimbărilor de status (order_status_history)
+   - RECALCULARE PREȚ pe server la plasare comandă (niciodată nu te baza pe prețul din client)
+   - Verificare stoc pe server înainte de confirmare + lock pe tranzacție DB
+   - Order number generat server-side: PB-YYYY-NNNNN
+   - Tranzacții DB atomice (Drizzle transactions) pentru: creare comandă + order_items + decrementare stoc
 
 7. PROTECȚIE API
-   - Rate limiting global (100 req/min per IP)
-   - Rate limiting pe checkout (10 req/min per IP)
+   - Rate limiting global (ex: upstash/ratelimit) — 100 req/min per IP
+   - Rate limiting pe checkout — 10 req/min per IP
    - Validare Content-Type pe toate request-urile
-   - Erori generice (nu expune stack traces sau detalii DB în producție)
+   - Erori generice în producție (fără stack traces)
 
 8. ENVIRONMENT VARIABLES
-   - DATABASE_URL (Neon connection string cu SSL)
-   - NEON_AUTH_* (client ID, secret, etc.)
-   - CLOUDINARY_CLOUD_NAME, CLOUDINARY_API_KEY, CLOUDINARY_API_SECRET
-   - RESEND_API_KEY
-   - JWT_SECRET (minim 256 biți, generat cu crypto.randomBytes)
-   - ADMIN_SETUP_KEY (pt. crearea primului admin)
-   - NEXT_PUBLIC_SITE_URL
+   DATABASE_URL — Neon connection string cu SSL
+   NEON_AUTH_BASE_URL — din Neon Console (ex: https://ep-xxx.neonauth.us-east-1.aws.neon.tech/neondb/auth)
+   NEON_AUTH_COOKIE_SECRET — generat cu `openssl rand -base64 32` (min. 32 caractere)
+   CLOUDINARY_CLOUD_NAME
+   CLOUDINARY_API_KEY
+   CLOUDINARY_API_SECRET
+   RESEND_API_KEY
+   NEXT_PUBLIC_SITE_URL
+   ADMIN_EMAIL — email-ul principal al adminului pentru notificări comenzi
+
+9. ROW-LEVEL SECURITY (RLS) — Opțional dar recomandat
+   - Neon suportă RLS integrat cu Neon Auth via `auth.user_id()`
+   - Exemplu: utilizatorii pot citi doar propriile comenzi/adrese
+   - Drizzle oferă helper-uri: `authUid()`, `authenticatedRole`, `pgPolicy`
 ```
 
 ---
 
-## 4. STRUCTURA PROIECTULUI
+## 5. STRUCTURA PROIECTULUI
 
 ```
 poseidon-baits/
@@ -389,237 +522,188 @@ poseidon-baits/
 ├── tsconfig.json
 │
 ├── public/
-│   ├── logo.svg (logo-ul Poseidon Baits)
+│   ├── logo.svg
 │   ├── favicon.ico
 │   └── og-image.jpg
 │
 ├── src/
 │   ├── app/
-│   │   ├── layout.tsx (root layout — font-uri, metadata globală)
+│   │   ├── layout.tsx (root layout — NeonAuthUIProvider, font-uri, metadata globală)
 │   │   ├── page.tsx (homepage)
 │   │   ├── not-found.tsx
 │   │   ├── error.tsx
+│   │   ├── sitemap.ts
+│   │   ├── robots.ts
 │   │   │
-│   │   ├── (shop)/ (group — layout cu navbar + footer public)
+│   │   ├── (shop)/ (group — layout public cu navbar + footer)
 │   │   │   ├── layout.tsx
 │   │   │   ├── magazin/
-│   │   │   │   ├── page.tsx (toate produsele, cu filtrare)
-│   │   │   │   └── [slug]/
-│   │   │   │       └── page.tsx (pagină produs individual)
-│   │   │   ├── categorie/
-│   │   │   │   └── [slug]/
-│   │   │   │       └── page.tsx (produse filtrate per categorie)
-│   │   │   ├── cos/
-│   │   │   │   └── page.tsx (coș de cumpărături)
-│   │   │   ├── checkout/
-│   │   │   │   └── page.tsx (finalizare comandă)
-│   │   │   ├── capturi/
-│   │   │   │   └── page.tsx (galerie de capturi — toate)
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [slug]/page.tsx (pagină produs)
+│   │   │   ├── categorie/[slug]/page.tsx
+│   │   │   ├── cos/page.tsx
+│   │   │   ├── checkout/page.tsx
+│   │   │   ├── checkout/confirmare/[orderNumber]/page.tsx
+│   │   │   ├── capturi/page.tsx
 │   │   │   ├── blog/
-│   │   │   │   ├── page.tsx (lista articole)
-│   │   │   │   └── [slug]/
-│   │   │   │       └── page.tsx (articol individual)
-│   │   │   ├── despre-noi/
-│   │   │   │   └── page.tsx
-│   │   │   └── contact/
-│   │   │       └── page.tsx
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [slug]/page.tsx
+│   │   │   ├── despre-noi/page.tsx
+│   │   │   └── contact/page.tsx
 │   │   │
-│   │   ├── (auth)/ (group — layout fără navbar, centrat)
+│   │   ├── (auth)/ (group — layout centrat, fără navbar complet)
 │   │   │   ├── layout.tsx
-│   │   │   ├── autentificare/
-│   │   │   │   └── page.tsx (login)
-│   │   │   ├── inregistrare/
-│   │   │   │   └── page.tsx (register)
-│   │   │   ├── resetare-parola/
-│   │   │   │   └── page.tsx
-│   │   │   └── verificare-email/
-│   │   │       └── page.tsx
+│   │   │   ├── autentificare/page.tsx
+│   │   │   ├── inregistrare/page.tsx
+│   │   │   ├── resetare-parola/page.tsx
+│   │   │   └── callback/page.tsx (pentru redirectul după OAuth)
 │   │   │
 │   │   ├── cont/ (zonă autentificată — client)
-│   │   │   ├── layout.tsx
-│   │   │   ├── page.tsx (dashboard cont)
+│   │   │   ├── layout.tsx (verificare session cu auth.getSession())
+│   │   │   ├── page.tsx
 │   │   │   ├── comenzi/
-│   │   │   │   ├── page.tsx (lista comenzi)
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx (detaliu comandă)
-│   │   │   ├── adrese/
-│   │   │   │   └── page.tsx
-│   │   │   └── setari/
-│   │   │       └── page.tsx
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [id]/page.tsx
+│   │   │   ├── adrese/page.tsx
+│   │   │   ├── favorite/page.tsx
+│   │   │   └── setari/page.tsx
 │   │   │
-│   │   ├── admin/ (zonă admin — protejată)
-│   │   │   ├── layout.tsx (sidebar admin, verificare rol)
-│   │   │   ├── page.tsx (dashboard — statistici, comenzi recente)
+│   │   ├── admin/ (zonă admin)
+│   │   │   ├── layout.tsx (verificare session + rol admin)
+│   │   │   ├── page.tsx (dashboard)
 │   │   │   ├── produse/
-│   │   │   │   ├── page.tsx (lista produse — tabel cu căutare, filtre, paginare)
-│   │   │   │   ├── nou/
-│   │   │   │   │   └── page.tsx (formular creare produs + variante)
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx (editare produs + variante)
+│   │   │   │   ├── page.tsx
+│   │   │   │   ├── nou/page.tsx
+│   │   │   │   └── [id]/page.tsx
 │   │   │   ├── categorii/
-│   │   │   │   ├── page.tsx (lista/tree categorii)
-│   │   │   │   ├── nou/
-│   │   │   │   │   └── page.tsx
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx
-│   │   │   ├── variante/
-│   │   │   │   └── page.tsx (gestiune tipuri opțiuni + valori — Diametru, Gramaj, etc.)
+│   │   │   │   ├── page.tsx
+│   │   │   │   ├── nou/page.tsx
+│   │   │   │   └── [id]/page.tsx
+│   │   │   ├── variante/page.tsx
 │   │   │   ├── comenzi/
-│   │   │   │   ├── page.tsx (lista comenzi — toate statusurile, filtre, export)
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx (detaliu comandă — schimbare status, note)
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [id]/page.tsx
 │   │   │   ├── utilizatori/
-│   │   │   │   ├── page.tsx (lista utilizatori)
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx (detaliu utilizator, comenzile lui)
+│   │   │   │   ├── page.tsx
+│   │   │   │   └── [id]/page.tsx
 │   │   │   ├── blog/
-│   │   │   │   ├── page.tsx (lista articole — draft/publicat)
-│   │   │   │   ├── nou/
-│   │   │   │   │   └── page.tsx (editor blog — rich text, upload imagini)
-│   │   │   │   └── [id]/
-│   │   │   │       └── page.tsx (editare articol)
-│   │   │   ├── galerie/
-│   │   │   │   └── page.tsx (gestiune galerie capturi — upload, editare, sortare)
-│   │   │   └── setari/
-│   │   │       └── page.tsx (setări site — informații contact, social, livrare, hero banners)
+│   │   │   │   ├── page.tsx
+│   │   │   │   ├── nou/page.tsx
+│   │   │   │   └── [id]/page.tsx
+│   │   │   ├── galerie/page.tsx
+│   │   │   └── setari/page.tsx
 │   │   │
 │   │   └── api/
-│   │       ├── auth/
-│   │       │   ├── login/route.ts
-│   │       │   ├── register/route.ts
-│   │       │   ├── logout/route.ts
-│   │       │   ├── refresh/route.ts
-│   │       │   ├── verify-email/route.ts
-│   │       │   ├── reset-password/route.ts
-│   │       │   └── neon-callback/route.ts
-│   │       ├── upload/
-│   │       │   └── route.ts (Cloudinary signed upload endpoint)
-│   │       └── webhook/
-│   │           └── route.ts (webhook-uri externe dacă e nevoie)
+│   │       ├── auth/[...auth]/route.ts (proxy pentru Neon Auth — un singur handler)
+│   │       ├── upload/route.ts (Cloudinary signed upload — protejat cu rol admin)
+│   │       └── webhooks/
+│   │           └── neon-auth/route.ts (webhook pt. evenimente auth, ex: user creat → creare user_profile)
 │   │
 │   ├── components/
-│   │   ├── ui/ (componente de bază reutilizabile)
-│   │   │   ├── button.tsx
-│   │   │   ├── input.tsx
-│   │   │   ├── select.tsx
-│   │   │   ├── badge.tsx
-│   │   │   ├── modal.tsx
-│   │   │   ├── toast.tsx
-│   │   │   ├── spinner.tsx
-│   │   │   ├── pagination.tsx
-│   │   │   ├── breadcrumb.tsx
-│   │   │   ├── dropdown.tsx
-│   │   │   ├── skeleton.tsx
-│   │   │   └── ...
-│   │   │
+│   │   ├── ui/ (componente de bază: button, input, select, badge, modal, toast, etc.)
 │   │   ├── layout/
-│   │   │   ├── navbar.tsx (navigare principală — vezi secțiunea Design)
-│   │   │   ├── mobile-menu.tsx (meniu hamburger pe mobil)
+│   │   │   ├── navbar.tsx
+│   │   │   ├── mobile-menu.tsx
 │   │   │   ├── footer.tsx
-│   │   │   ├── category-nav.tsx (bara de categorii sub navbar)
+│   │   │   ├── category-nav.tsx
 │   │   │   └── search-bar.tsx
-│   │   │
 │   │   ├── shop/
-│   │   │   ├── product-card.tsx (cardul de produs — identic cu designul)
-│   │   │   ├── product-card-promo.tsx (cardul promoțional/bestseller mare)
-│   │   │   ├── product-gallery.tsx (galeria de imagini pe pagina de produs)
-│   │   │   ├── variant-selector.tsx (selectoare dinamice pt. variante)
+│   │   │   ├── product-card.tsx
+│   │   │   ├── product-card-promo.tsx
+│   │   │   ├── product-gallery.tsx
+│   │   │   ├── variant-selector.tsx
 │   │   │   ├── add-to-cart-button.tsx
 │   │   │   ├── quantity-selector.tsx
-│   │   │   ├── category-grid.tsx (grid "Descoperă Categoriile")
+│   │   │   ├── category-grid.tsx
 │   │   │   ├── product-grid.tsx
-│   │   │   ├── filter-sidebar.tsx (filtrare pe pagina de categorii)
+│   │   │   ├── filter-sidebar.tsx
 │   │   │   ├── price-range-slider.tsx
-│   │   │   └── cart-drawer.tsx (side drawer cu coșul)
-│   │   │
+│   │   │   └── cart-drawer.tsx
 │   │   ├── home/
-│   │   │   ├── hero-section.tsx (slider/banners — vezi Design)
-│   │   │   ├── best-sellers.tsx ("Cele mai vândute produse")
-│   │   │   ├── category-showcase.tsx ("Descoperă Categoriile")
-│   │   │   ├── catches-gallery.tsx ("Galerie de Capturi")
-│   │   │   └── promo-card.tsx (cardul promoțional dintre produse)
-│   │   │
+│   │   │   ├── hero-section.tsx
+│   │   │   ├── best-sellers.tsx
+│   │   │   ├── category-showcase.tsx
+│   │   │   ├── catches-gallery.tsx
+│   │   │   └── promo-card.tsx
 │   │   ├── blog/
 │   │   │   ├── blog-card.tsx
 │   │   │   ├── blog-content.tsx
 │   │   │   └── related-posts.tsx
-│   │   │
 │   │   ├── auth/
-│   │   │   ├── login-form.tsx
+│   │   │   ├── login-form.tsx (formular custom în română + buton Google OAuth)
 │   │   │   ├── register-form.tsx
-│   │   │   └── social-login-buttons.tsx
-│   │   │
+│   │   │   ├── google-sign-in-button.tsx (declanșează flow-ul Neon Auth Google)
+│   │   │   ├── forgot-password-form.tsx
+│   │   │   └── user-menu.tsx (dropdown în navbar — folosește session)
 │   │   └── admin/
 │   │       ├── sidebar.tsx
 │   │       ├── stats-cards.tsx
-│   │       ├── data-table.tsx (tabel reutilizabil cu sortare, filtre, paginare)
-│   │       ├── image-uploader.tsx (Cloudinary upload cu preview, drag & drop)
-│   │       ├── rich-text-editor.tsx (editor pt. blog — TipTap sau similar)
-│   │       ├── variant-manager.tsx (gestiune variante per produs — complex!)
+│   │       ├── data-table.tsx
+│   │       ├── image-uploader.tsx
+│   │       ├── rich-text-editor.tsx (TipTap)
+│   │       ├── variant-manager.tsx
 │   │       ├── order-status-badge.tsx
 │   │       └── order-timeline.tsx
 │   │
 │   ├── lib/
 │   │   ├── db/
-│   │   │   ├── index.ts (conexiune Neon + Drizzle instance)
-│   │   │   ├── schema.ts (toate tabelele Drizzle)
-│   │   │   └── migrations/ (generate de drizzle-kit)
-│   │   │
+│   │   │   ├── index.ts (conexiune Neon + Drizzle)
+│   │   │   ├── schema.ts (toate tabelele Drizzle + import usersSync)
+│   │   │   └── migrations/
 │   │   ├── auth/
-│   │   │   ├── session.ts (creare/verificare JWT, cookie management)
-│   │   │   ├── password.ts (bcrypt hash/verify)
-│   │   │   ├── neon-auth.ts (integrare Neon Auth)
-│   │   │   └── middleware.ts (verificare auth, role check)
-│   │   │
-│   │   ├── cloudinary.ts (configurare, funcții upload/delete)
-│   │   ├── resend.ts (configurare, template-uri email)
-│   │   ├── rate-limit.ts (implementare rate limiting)
-│   │   ├── utils.ts (funcții utilitare generale)
-│   │   ├── constants.ts (constante — statusuri, roluri, etc.)
+│   │   │   ├── server.ts (createNeonAuth pentru Server Components/Actions)
+│   │   │   ├── client.ts (authClient pentru Client Components)
+│   │   │   ├── helpers.ts (requireAuth, requireAdmin, getCurrentUserWithProfile)
+│   │   │   └── middleware.ts (verificare pe /admin și /cont)
+│   │   ├── cloudinary.ts
+│   │   ├── resend.ts
+│   │   ├── rate-limit.ts
+│   │   ├── utils.ts
+│   │   ├── constants.ts
 │   │   └── validations/
-│   │       ├── auth.ts (scheme Zod pt. login, register, etc.)
-│   │       ├── product.ts (scheme Zod pt. produse, variante)
-│   │       ├── order.ts (scheme Zod pt. comenzi)
-│   │       ├── blog.ts (scheme Zod pt. blog posts)
-│   │       └── common.ts (scheme comune — paginare, etc.)
+│   │       ├── product.ts
+│   │       ├── order.ts
+│   │       ├── blog.ts
+│   │       └── common.ts
 │   │
-│   ├── actions/ (Server Actions)
-│   │   ├── auth.ts
+│   ├── actions/ (Server Actions — verificare auth + Zod în fiecare)
 │   │   ├── products.ts
 │   │   ├── categories.ts
 │   │   ├── variants.ts
 │   │   ├── orders.ts
 │   │   ├── blog.ts
 │   │   ├── gallery.ts
-│   │   ├── users.ts
+│   │   ├── users.ts (gestiune user_profiles — schimbare rol, etc.)
+│   │   ├── addresses.ts
+│   │   ├── wishlist.ts
 │   │   ├── upload.ts
 │   │   └── settings.ts
 │   │
 │   ├── hooks/
-│   │   ├── use-cart.ts (Zustand store pt. coș)
-│   │   ├── use-auth.ts
+│   │   ├── use-cart.ts (Zustand)
+│   │   ├── use-session.ts (wrapper peste authClient)
 │   │   ├── use-toast.ts
 │   │   └── use-debounce.ts
 │   │
 │   ├── types/
-│   │   └── index.ts (TypeScript types/interfaces)
+│   │   └── index.ts
 │   │
-│   └── emails/ (template-uri Resend cu React Email)
+│   └── emails/ (template-uri React Email pentru Resend)
 │       ├── order-confirmation.tsx
 │       ├── order-status-update.tsx
-│       ├── welcome.tsx
-│       ├── verify-email.tsx
-│       └── reset-password.tsx
+│       └── admin-new-order.tsx
 │
-└── drizzle/ (output drizzle-kit)
+├── middleware.ts (Next.js — rute protejate)
+│
+└── drizzle/
     └── migrations/
 ```
 
 ---
 
-## 5. DESIGN & UI — SPECIFICAȚII DETALIATE
+## 6. DESIGN & UI — SPECIFICAȚII DETALIATE
 
-### 5.1 Paleta de Culori (EXACTĂ — din design)
+### 6.1 Paleta de Culori (din design)
 
 ```css
 :root {
@@ -632,56 +716,55 @@ poseidon-baits/
 
   /* Neutrale */
   --white: #FFFFFF;
-  --off-white: #F8F9FA;         /* Fundal pagină */
-  --gray-light: #E9ECEF;        /* Borders, separatoare */
-  --gray: #6C757D;              /* Text secundar */
-  --gray-dark: #343A40;         /* Text body */
+  --off-white: #F8F9FA;
+  --gray-light: #E9ECEF;
+  --gray: #6C757D;
+  --gray-dark: #343A40;
 
   /* Funcționale */
-  --success: #28A745;           /* Stoc disponibil, confirmare */
-  --warning: #FFC107;           /* Atenție */
-  --danger: #DC3545;            /* Erori, reduceri, ștergere */
-  --info: #17A2B8;              /* Informativ */
+  --success: #28A745;
+  --warning: #FFC107;
+  --danger: #DC3545;
+  --info: #17A2B8;
 
   /* Promoții */
-  --promo-red: #DC3545;         /* Badge "-20%" */
-  --promo-green: #28A745;       /* Badge "Nou" */
-  --bestseller-bg: #134074;     /* Fundal card bestseller */
+  --promo-red: #DC3545;
+  --promo-green: #28A745;
+  --bestseller-bg: #134074;
 }
 ```
 
-### 5.2 Tipografie
+### 6.2 Tipografie
 
 ```css
-/* Font principal — similar cu designul (sans-serif bold, condensat pt. headings) */
---font-heading: 'Oswald', 'Barlow Condensed', sans-serif;  /* Titluri mari, CAPS */
---font-body: 'Source Sans 3', 'Open Sans', sans-serif;      /* Text body, descrieri */
---font-price: 'Oswald', sans-serif;                          /* Prețuri — bold, mare */
+--font-heading: 'Oswald', 'Barlow Condensed', sans-serif;  /* Titluri CAPS */
+--font-body: 'Source Sans 3', 'Open Sans', sans-serif;
+--font-price: 'Oswald', sans-serif;
 
-/* Heading-uri folosesc UPPERCASE cu letter-spacing */
-h1, h2, h3 secțiuni: text-transform: uppercase; letter-spacing: 0.05em;
+/* Heading-uri: text-transform: uppercase; letter-spacing: 0.05em; */
 ```
 
-### 5.3 Navbar (DETALII CRITICE)
+### 6.3 Navbar (DETALII CRITICE)
 
 **Desktop (≥1024px):**
 ```
 ┌──────────────────────────────────────────────────────────┐
-│ [🔍 Caută un produs...] [LOGO POSEIDON BAITS] 📞0790 41 210 ♥ 🛒 👤 │
+│ [🔍 Caută un produs...] [LOGO] 📞0790 41 210  ♥ 🛒 👤    │
 ├──────────────────────────────────────────────────────────┤
 │ Pop-ups ▾ | Wafters ▾ | Boilies ▾ | Groundbait ▾ | MIX p-u PVA ▾ | Pelete ▾ | Semințe ▾ | Toate categoriile ▾ │
 └──────────────────────────────────────────────────────────┘
 ```
 
-- Fundal: `--primary-dark` (#0B2545)
-- Logo-ul centrat sus
-- Bara de căutare în stânga sus
-- Telefon + icoane (favorite, coș cu badge cantitate, cont) în dreapta sus
-- **Bara de categorii** sub logo — afișează TOATE categoriile care încap pe lățimea ecranului
-  - Dacă nu încap toate → ultimele se mută într-un dropdown "Toate categoriile"
-  - Fiecare categorie cu dropdown la hover (subcategorii sau arome principale)
-  - Text alb pe fundal navy, hover: accent-light
-  - Font: uppercase, spacing, ~14px
+- Fundal: `--primary-dark`
+- Logo centrat sus
+- Bara de căutare în stânga
+- Telefon + icoane (favorite, coș cu badge, cont/userMenu) în dreapta
+- Bara de categorii sub logo:
+  - Afișează TOATE categoriile care încap pe lățimea ecranului
+  - Dacă nu încap → ultimele în dropdown "Toate categoriile"
+  - Fiecare categorie cu dropdown la hover
+  - Text alb pe navy, hover: `--accent-light`
+  - Font: uppercase, ~14px
 
 **Mobil (<1024px):**
 ```
@@ -692,478 +775,383 @@ h1, h2, h3 secțiuni: text-transform: uppercase; letter-spacing: 0.05em;
 └────────────────────────────────┘
 ```
 
-- Hamburger menu: deschide drawer lateral cu TOATE categoriile listate
-- Fiecare categorie expandabilă (accordion) cu subcategorii/arome
-- Buton cont, favorite, contact — în meniul hamburger
+- Hamburger → drawer lateral cu TOATE categoriile (accordion expandabil)
+- Link-uri: cont, favorite, contact — în drawer
 
-### 5.4 Hero Section (Homepage)
+### 6.4 Hero Section (Homepage)
 
-Pe baza designului — secțiune cu 2-3 bannere/slide-uri:
-- **Banner stânga (mare):** imagine produse cu text overlay "PRODUSE DE CEA MAI ÎNALTĂ CALITATE" — fundal semi-transparent navy, text alb
-- **Bannere dreapta (2 mici stacked):**
+Layout pe 2 coloane desktop, stacked mobil:
+- **Banner stânga mare (60%):** imagine produse + text overlay "PRODUSE DE CEA MAI ÎNALTĂ CALITATE" (fundal semi-transparent navy)
+- **Coloana dreapta (40%):** 2 bannere mici stacked:
   - "POP-UP DUMBELLS" cu imagine produs
   - "LOCUL 1 LA COMPETIȚIA X" cu imagine echipă
 
-Layout: CSS Grid — pe desktop 2 coloane (mare stânga 60%, 2 mici dreapta 40%), pe mobil stacked vertical.
-Bannerele sunt gestionate din admin (hero_banners în site_settings).
-Fiecare banner are: imagine (Cloudinary), titlu, subtitlu, link.
+Bannerele gestionate din admin via `site_settings.hero_banners` (JSON array).
+Fiecare banner: imagine (Cloudinary), titlu, subtitlu, link.
 
-### 5.5 Cardul de Produs (IDENTIC CU DESIGNUL)
+### 6.5 Cardul de Produs (IDENTIC CU DESIGNUL)
 
 ```
 ┌─────────────────────┐
-│ [♥]           [Nou] │  ← badge opțional (Nou, -20%)
-│                     │
-│   [IMAGINE PRODUS]  │  ← aspect ratio pătrat, border-radius mic
-│                     │
+│ [♥]           [Nou] │
+│   [IMAGINE PRODUS]  │
 ├─────────────────────┤
-│ Categorie           │  ← text mic, gri, categorie
-│ Numele Produsului   │  ← bold, navy, 2 linii max (line-clamp)
-│ Detalii variante    │  ← text mic gri (ex: "12 mm · 220 ml")
-│                     │
-│ 49 lei  2̶5̶ l̶e̶i̶      │  ← preț actual (bold, mare) + preț vechi (tăiat, gri)
-│ [🛒 Adaugă în coș]  │  ← buton plin, accent color
+│ Categorie           │
+│ Numele Produsului   │
+│ Detalii variante    │
+│ 49 lei  2̶5̶ l̶e̶i̶      │
+│ [🛒 Adaugă în coș]  │
 └─────────────────────┘
 ```
 
-Specificații card:
-- Fundal alb, shadow subtil, hover: shadow mai pronunțat + translateY(-2px)
-- Imaginea produs: `object-fit: cover`, `aspect-ratio: 1/1`
-- Badge ♥ (wishlist): colț dreapta sus pe imagine, icon heart outline, hover: fill
-- Badge Nou/Promo: colț stânga sus, fundal verde (Nou) sau roșu (-20%)
-- Buton "Adaugă în coș": fundal `--primary-dark`, text alb, icon coș, full width
-- Prețul: font Oswald/bold, dimensiune mare, culoare navy
-- Prețul vechi: strikethrough, gri, dimensiune mai mică, la dreapta prețului actual
+Specificații:
+- Fundal alb, shadow subtil, hover: shadow + translateY(-2px)
+- Imagine: `object-fit: cover`, `aspect-ratio: 1/1`
+- Badge ♥ (wishlist): colț dreapta sus, click → adaugă în wishlist
+- Badge Nou/Promo: colț stânga sus, verde/roșu
+- Buton "Adaugă în coș": `--primary-dark`, text alb, icon coș, full width
+- Preț: Oswald bold, navy
+- Preț vechi: strikethrough, gri
 
-### 5.6 Cardul Promoțional / Bestseller
+### 6.6 Cardul Promoțional / Bestseller
 
-Apare între rândurile de produse pe homepage (full width sau 2 coloane):
 ```
 ┌──────────────────────────────────────────────────┐
 │ [Bestseller]                                     │
-│ Boilies de Cârlig                                │
-│ Squid & Pruna                                    │
+│ Boilies de Cârlig / Squid & Pruna                │
 │ Aroma de squid si pruna pentru...                │
 │ 35 lei  5̶0̶ l̶e̶i̶                 [IMAGINE PRODUS]  │
 └──────────────────────────────────────────────────┘
 ```
 
-- Fundal: gradient sau imagine de fundal navy cu textura
-- Text alb, badge "Bestseller" cu fundal galben/portocaliu
-- Imaginea produsului suprapusă parțial (overflow) — efect vizual dinamic
-- Click → navighează la pagina produsului
-- Gestionat din admin: orice produs poate fi marcat ca `is_promotion = true`
+- Fundal navy cu texture/gradient
+- Text alb, badge "Bestseller" galben/portocaliu
+- Imagine produs parțial overflow pt. efect vizual
+- Click → pagina produsului
+- Apare între rândurile de produse, gestionat prin `is_promotion = true`
 
-### 5.7 Secțiunea "Descoperă Categoriile"
+### 6.7 Secțiunea "Descoperă Categoriile"
 
-Grid 3x2 pe desktop, 2x3 pe mobil:
-```
-┌──────────┬──────────┬──────────┐
-│ Pop-ups  │ Wafters  │ Boilies  │
-│ [IMAGINE]│ [IMAGINE]│ [IMAGINE]│
-├──────────┼──────────┼──────────┤
-│Groundbait│ Pelete   │Mix PVA   │
-│ [IMAGINE]│ [IMAGINE]│ [IMAGINE]│
-└──────────┴──────────┴──────────┘
-```
+Grid 3x2 desktop, 2x3 mobil. Fiecare card: imagine full-bleed + overlay gradient + text categorie centrat jos. Hover: scale(1.05) + overlay mai vizibil.
 
-- Fiecare card: imagine categorie full-bleed, overlay gradient de jos, text categorie centrat jos
-- Hover: zoom imagine (scale 1.05), overlay mai vizibil
-- Border-radius: 8-12px
+### 6.8 Galeria de Capturi (Homepage)
 
-### 5.8 Galeria de Capturi (Homepage)
+Slider/carusel. Imagini mari cu overlay text stânga jos ("CRAP COMUN - 12.4 KG"). Dots pt. navigare. Desktop: 1-2 imagini vizibile. Mobil: swipe.
 
-Slider/carusel cu imaginile capturilor:
-- Imagini mari, text overlay în colțul stânga jos: "CRAP COMUN - 12.4 KG"
-- Dots/indicators de navigare
-- Pe desktop: 1 imagine mare vizibilă (sau 2 side by side)
-- Pe mobil: 1 imagine, swipe
+### 6.9 Pagina Produs
 
-### 5.9 Pagina de Produs Individual
+- Breadcrumb: Acasă > Pop-ups > Pop-up Duchesse
+- Galeria imagini (thumb-uri sub imagine principală)
+- Selectoare variante: **butoane/chips** (nu dropdown), click schimbă preț + imagine
+- Combinații invalide → disabled
+- Butoane mari: `- 1 +` + "Adaugă în coș"
+- Descriere completă + secțiune "PRODUSE RECOMANDATE" (4 cards)
 
-```
-┌──────────────────────────────────────────────────┐
-│ [Breadcrumb: Acasă > Pop-ups > Pop-up Duchesse]  │
-├──────────────┬───────────────────────────────────┤
-│              │ Pop-ups (categorie, link)          │
-│   [GALERIE   │ POP-UP ANANAS & BANANA (h1, CAPS)│
-│    IMAGINI   │                                   │
-│    4 thumbs] │ Diametru: [8mm] [10mm] [12mm]    │
-│              │ Gramaj:   [22 gr]                 │
-│              │ Varianta: [Rotund] [Dumbells]     │
-│              │                                   │
-│              │ 49 LEI                            │
-│              │ [- 1 +]  [🛒 Adaugă în coș]      │
-├──────────────┴───────────────────────────────────┤
-│ Descrierea produsului (text complet, formatat)    │
-├──────────────────────────────────────────────────┤
-│ PRODUSE RECOMANDATE                              │
-│ [Card] [Card] [Card] [Card]                      │
-└──────────────────────────────────────────────────┘
-```
+### 6.10 Pagina Categorie (cu Filtrare)
 
-- Galeria: thumbnail-uri sub imaginea principală, click pentru schimbare
-- Selectoarele de variante: butoane/chips (nu dropdown), selectarea schimbă prețul și imaginea
-- Combinațiile invalide de variante → disabled
-- Buton "Adaugă în coș": mare, plin, cu animație la adăugare
+- Desktop: sidebar stânga (filtre) + grid 3-4 coloane
+- Mobil: filtre în drawer/bottom sheet + grid 2 coloane
+- Filtre: preț (range slider), categorii (checkbox), diametru, tip
+- Filtrarea via URL params (searchParams) + Server Components
 
-### 5.10 Pagina de Categorie (Filtrare)
+### 6.11 Footer
 
-```
-┌────────┬─────────────────────────────────────────┐
-│FILTRARE│ POP-UPS (titlu, CAPS)                   │
-│        │                                         │
-│Preț:   │ [Card] [Card] [Card] [Card]             │
-│[slider]│ [Card] [Card] [Card] [Card]             │
-│        │ [Card] [Card] [Card] [Card]             │
-│Categ.: │                                         │
-│☑ Pop-up│ [Paginare: 1 2 3 ... 10]               │
-│☐ Wafter│                                         │
-│☐ Boilie│                                         │
-│        │                                         │
-│Diam.:  │                                         │
-│☐ 10mm  │                                         │
-│☐ 20mm  │                                         │
-└────────┴─────────────────────────────────────────┘
-```
+4 coloane desktop, stacked mobil:
+- **Coloana 1:** Logo + descriere + "SRL POSEIDON BAITS"
+- **Coloana 2:** Navigare (Acasă, Magazin, Capturi, Blog, Contact)
+- **Coloana 3:** Categorii populare (Pop-ups, Wafters, Boilies, Groundbait)
+- **Coloana 4:** Contact (📞 telefon, 📍 adresă, email, icoane social Facebook/Instagram/WhatsApp)
 
-- Desktop: sidebar stânga cu filtre, grid 3-4 coloane
-- Mobil: filtrele ascunse într-un drawer/bottom sheet, grid 2 coloane
-- Filtre: preț (range slider), categorii (checkbox), diametru (checkbox), tip (checkbox)
-- Filtrarea se face client-side cu URL params (searchParams) + Server Components
-
-### 5.11 Footer
-
-```
-┌──────────────────────────────────────────────────┐
-│ Fundal: --primary-dark                           │
-│                                                  │
-│ [LOGO]          NAVIGARE    CATEGORII   CONTACT  │
-│ Magazin de      Acasă       Pop-ups     📞 0790..│
-│ nadă...         Magazin     Wafters     📍 Cante.│
-│ SRL POSEIDON    Capturi     Boilies              │
-│ BAITS           Contact     Groundbait  [f][ig][w]│
-└──────────────────────────────────────────────────┘
-```
-
-- 4 coloane pe desktop, stacked pe mobil
-- Icoane social: Facebook, Instagram, WhatsApp
-- Link-uri albe, hover: accent-light
+Fundal: `--primary-dark`, text alb, link-uri hover: `--accent-light`.
 
 ---
 
-## 6. ADMIN PANEL — SPECIFICAȚII
+## 7. ADMIN PANEL — SPECIFICAȚII
 
-### 6.1 Layout Admin
+### 7.1 Layout Admin
 
-- Sidebar stânga (collapsible pe mobil): Dashboard, Produse, Categorii, Variante, Comenzi, Utilizatori, Blog, Galerie, Setări
-- Header cu search, notificări, profil admin
-- Design: clean, alb cu accente navy, tabele responsive
+- Sidebar stânga (collapsible mobil): Dashboard, Produse, Categorii, Variante, Comenzi, Utilizatori, Blog, Galerie, Setări
+- Header: căutare, notificări, profil admin (`<UserButton />` din Neon Auth)
+- Design clean, alb + accente navy, tabele responsive
 
-### 6.2 Gestiune Produse (COMPLEX)
+### 7.2 Gestiune Produse (COMPLEX)
 
-**Lista produse:**
-- Tabel cu: imagine, nume, categorie, preț de bază, variante (count), stoc total, status, acțiuni
-- Căutare, filtrare per categorie, sortare, paginare (20/pagină)
-- Acțiuni: editare, duplicare, activare/dezactivare, ștergere (soft)
+**Listă:** tabel cu imagine, nume, categorie, preț, variante (count), stoc total, status, acțiuni. Căutare, filtrare per categorie, sortare, paginare (20/pagină). Acțiuni: editare, duplicare, activ/inactiv, ștergere soft.
 
-**Formular produs:**
+**Formular:**
+
 ```
 Informații de bază:
-- Nume produs
-- Slug (auto-generat din nume, editabil)
-- Categorie (select — la selectare, se încarcă tipurile de variante disponibile)
-- Descriere (rich text editor)
+- Nume
+- Slug (auto din nume, editabil)
+- Categorie (select — la selectare → se încarcă tipurile de variante asociate)
+- Descriere (rich text — TipTap)
 - Preț de bază
-- Preț comparativ (opțional, pt. reduceri)
+- Preț comparativ (opțional)
 - Status: Activ / Inactiv
-- Flag-uri: Este recomandat, Este nou, Este promoție
-- Label promoție + Descriere promoție (dacă is_promotion = true)
-- Greutate/Cantitate text
+- Flag-uri: Featured, Nou, Promoție
+- Label + Descriere promoție (dacă is_promotion)
+- Weight/Cantitate text
 
 Imagini:
-- Upload multiple (drag & drop, click)
-- Reordonare (drag & drop)
+- Upload multiple (drag & drop)
+- Reordonare drag & drop
 - Setare imagine principală
-- Previzualizare
-- Ștergere (cu confirmare — șterge și din Cloudinary)
+- Preview + ștergere (cu confirmare, șterge și din Cloudinary)
 
-Variante (SECȚIUNE DINAMICĂ):
-- La selectarea categoriei → se afișează tipurile de opțiuni asociate categoriei
-- Ex: pentru Pop-ups → Diametru + Varianta (Rotund/Dumbells)
-- Ex: pentru Boilies de cârlig → Tip (TARE, GLAZURATE, HALF-HALF, SOLUBILE) + Diametru
-- Admin selectează valorile disponibile pentru fiecare tip de opțiune
-- Se generează automat matricea de variante (combinații)
-- Pentru fiecare variantă: preț (pre-completat cu prețul de bază), stoc, SKU, activ/inactiv
-- Editare individuală a prețului per variantă (important — vezi pricelist: HALF-HALF 52 lei vs TARE 50 lei)
-- Buton "Aplică prețul de bază la toate" pentru variante identice
+Variante (DINAMIC):
+- Pe baza categoriei → se afișează tipurile de opțiuni
+- Ex: Pop-ups → Diametru + Varianta
+- Ex: Boilies cârlig → Tip + Diametru
+- Admin bifează valorile disponibile pentru fiecare tip
+- Generare automată matrice combinații (3 diametre × 4 tipuri = 12 variante)
+- Per variantă: preț (pre-completat cu base_price), stoc, SKU, activ/inactiv
+- Editare individuală preț (pt. cazuri ca HALF-HALF 52 lei vs TARE 50 lei)
+- Buton "Aplică preț de bază la toate"
 ```
 
-### 6.3 Gestiune Categorii
+### 7.3 Gestiune Categorii
 
-- Vizualizare arborescentă (tree view) cu drag & drop pt. reordonare
-- Creare/editare: nume, slug, descriere, imagine (Cloudinary), categorie părinte, vizibilitate
-- Asociere tipuri de opțiuni variante (critical pt. sistemul de variante)
+Tree view cu drag & drop reordonare. CRUD: nume, slug, descriere, imagine, parent, vizibilitate, asociere tipuri de opțiuni variante.
 
-### 6.4 Gestiune Tipuri de Variante
+### 7.4 Gestiune Tipuri de Variante
 
-Pagina dedicată pentru configurarea tipurilor de opțiuni:
-- Lista tipuri: Diametru, Gramaj, Tip, Aromă, Volum, Varianta, etc.
-- Pentru fiecare tip → lista valorilor posibile (cu sortare drag & drop)
-- Asociere la categorii (care categorii folosesc care tipuri)
+- Lista tipuri: Diametru, Gramaj, Tip, Aromă, Volum, Varianta
+- Per tip: lista valorilor cu drag & drop sortare
+- Asociere la categorii
 
-### 6.5 Gestiune Comenzi
+### 7.5 Gestiune Comenzi
 
-- Tabel cu: nr. comandă, client, total, status (badge colorat), dată, acțiuni
-- Filtrare per status, dată, client
-- Detaliu comandă: produsele comandate (cu variantele), adresa, note
-- Schimbare status cu dropdown + notă opțională → salvare în order_status_history
-- La schimbare status → email automat către client prin Resend
-- Export CSV/Excel
+- Tabel: nr. comandă, client, total, status (badge), dată
+- Filtrare per status/dată/client, export CSV
+- Detaliu: produse (cu variante), adresa, note
+- Schimbare status cu notă → salvare în `order_status_history` + email automat către client
 
-### 6.6 Gestiune Utilizatori
+### 7.6 Gestiune Utilizatori
 
-- Tabel cu: nume, email, rol, comenzi (count), înregistrat la, acțiuni
-- Schimbare rol (customer ↔ admin) — doar super_admin
+**Important:** utilizatorii vin din `neon_auth.users_sync` (JOIN cu `user_profiles`).
+
+- Tabel: nume, email, rol, comenzi (count), înregistrat, acțiuni
+- Schimbare rol (customer ↔ admin) — doar `super_admin`
 - Vizualizare istoric comenzi per utilizator
-- Dezactivare cont (soft delete)
+- Dezactivarea utilizatorilor se face din Neon Auth (Console) sau prin flag intern în `user_profiles`
 
-### 6.7 Blog Admin
+### 7.7 Blog Admin
 
-- Editor rich text (recomandare: TipTap) cu:
-  - Headings, bold, italic, liste
-  - Upload imagini inline (Cloudinary)
-  - Embed video (YouTube, etc.)
-  - Preview înainte de publicare
-- Status: draft / publicat / arhivat
-- Tag-uri (creare/selectare existente)
-- Imagine de copertă (cover)
-- SEO: titlu SEO, meta description
-- Data publicării (schedulable)
+TipTap editor: headings, bold, liste, upload imagini inline (Cloudinary), embed YouTube, preview. Status: draft/publicat/arhivat. Tag-uri, cover image, SEO meta, dată publicare (schedulabilă).
 
-### 6.8 Gestiune Galerie Capturi
+### 7.8 Gestiune Galerie Capturi
 
-- Grid de imagini cu overlay informații
-- Upload imagine (Cloudinary)
-- Câmpuri: tip pește, greutate, descriere, pescar, data capturii, locație
-- Flag "afișare pe homepage" (is_featured)
-- Reordonare drag & drop
-- Ștergere cu confirmare
+Grid imagini cu overlay. Upload Cloudinary. Câmpuri: tip pește, greutate, descriere, pescar, data, locație. Flag "afișare homepage". Drag & drop sortare.
 
-### 6.9 Setări Site
+### 7.9 Setări Site
 
-- Informații contact: telefon, adresă, email
-- Link-uri social media
-- Setări livrare: cost livrare, prag livrare gratuită
-- Hero banners: listă editabilă (imagine, titlu, subtitlu, link, ordine)
-- Logo (upload Cloudinary)
+Contact, social media, setări livrare (cost, prag gratuit), hero banners (JSON array editabil), logo.
 
 ---
 
-## 7. FUNCȚIONALITĂȚI E-COMMERCE
+## 8. FUNCȚIONALITĂȚI E-COMMERCE
 
-### 7.1 Coș de Cumpărături
+### 8.1 Coș de Cumpărături
 
-- Stocat în Zustand (client-side) + localStorage persistence
-- La autentificare: sincronizare cu server (opțional — fază ulterioară)
-- Side drawer care se deschide la "Adaugă în coș"
-- Modificare cantitate, ștergere produse
-- Afișare subtotal, cost livrare estimat, total
-- Buton "Finalizează comanda"
+Zustand + localStorage. Side drawer la "Adaugă în coș". Modificare cantitate, ștergere. Subtotal + cost livrare + total. Buton "Finalizează comanda". La autentificare: opțional sync cu server.
 
-### 7.2 Checkout
+### 8.2 Checkout
 
-- Pas 1: Informații livrare (formular cu validare Zod)
-  - Dacă autentificat: selectare adresă salvată sau adresă nouă
-  - Dacă neautentificat: formular complet (guest checkout)
-- Pas 2: Sumar comandă (produse, prețuri, livrare, total)
-- Pas 3: Confirmare & plasare
-- La plasare:
-  - Recalculare prețuri pe server (SECURITATE!)
-  - Verificare stoc
-  - Creare comandă + order_items
-  - Decrementare stoc
-  - Email confirmare către client (Resend)
-  - Email notificare către admin (Resend)
-  - Redirect la pagina de confirmare cu nr. comandă
+- **Pas 1:** Informații livrare (Zod validation). Dacă autentificat: selectare adresă salvată sau adresă nouă. Dacă guest: formular complet + email pentru urmărire comandă.
+- **Pas 2:** Sumar comandă
+- **Pas 3:** Confirmare & plasare
 
-### 7.3 Favorite (Wishlist)
+La plasare (tranzacție DB atomică):
+1. Recalculare prețuri pe server (SECURITATE!)
+2. Verificare stoc + lock
+3. Creare `orders` + `order_items`
+4. Decrementare stoc
+5. Email confirmare către client (Resend)
+6. Email notificare către admin (Resend)
+7. Redirect la `/checkout/confirmare/[orderNumber]`
 
-- Stocat în localStorage (neautentificat) sau în DB (autentificat — tabel `wishlist_items`)
-- Icon heart pe card-uri și pagini de produs
-- Pagină dedicată cu lista de favorite
-- Badge pe iconul din navbar
+### 8.3 Favorite (Wishlist)
+
+- **Neautentificat:** localStorage
+- **Autentificat:** `wishlist_items` în DB
+- Icon heart pe card-uri și pagina produs
+- Pagină `/cont/favorite` cu lista
+- Badge pe icon navbar
 
 ---
 
-## 8. EMAIL-URI (Resend + React Email)
+## 9. EMAIL-URI (Resend + React Email)
 
-Template-uri necesare:
-1. **Bun venit** — după înregistrare
-2. **Verificare email** — link de verificare cu token (expirare 24h)
-3. **Resetare parolă** — link cu token (expirare 1h)
-4. **Confirmare comandă** — detalii comandă, produse, total, adresă
-5. **Actualizare status comandă** — la fiecare schimbare de status
-6. **Notificare admin** — comandă nouă plasată
+Template-uri custom (Neon Auth se ocupă de email-urile de auth — verificare, resetare parolă):
 
-Design email-uri: branded (logo Poseidon Baits, culori navy), responsive, text simplu fallback.
+1. **Confirmare comandă** — către client
+2. **Actualizare status comandă** — la fiecare schimbare
+3. **Notificare comandă nouă** — către admin (`ADMIN_EMAIL`)
+
+Design branded: logo Poseidon Baits, culori navy, responsive.
 
 ---
 
-## 9. SEO & PERFORMANȚĂ
+## 10. SEO & PERFORMANȚĂ
 
 ### SEO
-- Metadata dinamică pe toate paginile (generateMetadata)
+- Metadata dinamică (`generateMetadata`)
 - Open Graph + Twitter Cards
-- Sitemap.xml generat automat (/app/sitemap.ts)
-- robots.txt
-- Schema.org structured data (Product, BreadcrumbList, Organization)
-- URL-uri curate cu slug-uri (categorii, produse, blog)
+- `sitemap.ts` + `robots.ts`
+- Schema.org: Product, BreadcrumbList, Organization
+- URL-uri cu slug-uri curate
 - Canonical URLs
 - Alt text pe toate imaginile
 
 ### Performanță
-- Imagini: next/image cu Cloudinary loader, lazy loading, responsive sizes
-- ISR (Incremental Static Regeneration) pentru pagini de produse și categorii
-- Server Components by default, Client Components doar unde e interactivitate
-- Bundle splitting automat (Next.js)
-- Compresie Gzip/Brotli
-- Font-uri: `next/font` cu preload
-- Skeleton loaders pe încărcare
+- `next/image` + Cloudinary loader (f_auto, q_auto)
+- ISR pe pagini produse și categorii
+- Server Components default, Client Components doar pt. interactivitate
+- `next/font` cu preload
+- Skeleton loaders
 - Prefetch pe link-uri vizibile
 
 ---
 
-## 10. RESPONSIVE BREAKPOINTS
+## 11. RESPONSIVE BREAKPOINTS
 
 ```
-Mobile:     < 640px   — 1-2 coloane produse, meniu hamburger, stacked layout
+Mobile:     < 640px    — 2 coloane produse tight, hamburger menu
 Tablet:     640-1023px — 2-3 coloane produse, navbar adaptat
-Desktop:    ≥ 1024px   — 3-4 coloane produse, navbar complet, sidebar filtre
+Desktop:    ≥ 1024px   — 3-4 coloane produse, sidebar filtre
 Large:      ≥ 1280px   — max-width container, spațiere optimă
 ```
 
-IMPORTANT: Minimizează spațiul gol! Conținutul trebuie să umple ecranul eficient — pe mobil grid 2 coloane tight, pe desktop 4 coloane cu gap mic (12-16px).
+**IMPORTANT:** Minimizează spațiul gol! Grid-uri compacte, gap mic (12-16px), conținutul umple ecranul eficient.
 
 ---
 
-## 11. CATEGORII COMPLETE DIN PRICELIST
+## 12. CATEGORII COMPLETE DIN PRICELIST
 
-Pe baza price list-ului, iată structura completă de categorii și produse:
+### Categorii principale (navbar):
 
-### Categorii principale (navigare):
-1. **Pop-ups** (produse 1-15) — variante: Diametru (8mm, 10mm, 12mm), Varianta (rotund, 10mm dumbells)
-2. **Wafters** (produse 16-30) — variante: Diametru (5-7mm bandum, 8mm dumbels, 10mm dumbells)
+1. **Pop-ups** (produse 1-15) — Variante: Diametru (8mm, 10mm, 12mm), Varianta (Rotund, 10mm dumbells)
+2. **Wafters** (produse 16-30) — Variante: Diametru (5-7mm bandum, 8mm dumbels, 10mm dumbells)
 3. **Boilies** (subdivizat):
-   - Boilies de Cârlig Competition (produse 33-36) — variante: Tip (TARE, TARE GLAZURATE, HALF-HALF, SOLUBILE), Diametru (10mm, 14mm, 16mm, 20mm)
-   - Boilies pentru Nădit Solubil 24mm (produs 39)
-   - Boilies pentru Nădit Semi-Solubil 20mm (produs 40)
-   - Boilies pentru Nădit Semi-Solubil 24mm (produs 41)
-   - Boilies pentru Nădit Tare 16mm (produs 42)
-   - Boilies pentru Nădit Tare 16mm Melci (produs 43)
-   - Boilies pentru Nădit Tare 20mm (produs 44)
-   - Boilies pentru Nădit Tare 20mm Melci (produs 45)
-   - Boilies pentru Nădit Tare 24mm (produs 46)
-   — variante: aromă + gramaj (0.8kg, 3kg)
-4. **Groundbait** (pastă solubilă — produs 49)
-5. **MIX p-u PVA** (produs 38) — variante: aromă + gramaj (0.8kg, 1.3kg)
-6. **Pelete** (produse 47-48) — variante: aromă + gramaj (0.8kg, 1kg)
-7. **Semințe** (alune tigrate, cânepă):
-   - Tigernuts (produs 31) — variante: tip (Standard, Mixed, Large) + gramaj
-   - Alune pentru cârlig (produs 32) — variante: tip (Normal, Sălbatică XXL) + aromă
-   - Cânepă (produs 37) — variante: tip (simplă, preparată, preparată Cili, făină prăjită)
-8. **Aditivi** (produse 50-51):
-   - Melasă, CSL, Sirop de porumb, Aditivi lichizi — variante: aromă + volum (250ml, 500ml)
-   - Arome concentrate spray 30ml — fără variante de volum, doar aromă
+   - Boilies de Cârlig Competition (33-36) — Tip (TARE, GLAZURATE, HALF-HALF, SOLUBILE) + Diametru (10, 14, 16, 20mm)
+   - Boilies pentru Nădit Solubil 24mm (39)
+   - Boilies pentru Nădit Semi-Solubil 20mm (40)
+   - Boilies pentru Nădit Semi-Solubil 24mm (41)
+   - Boilies pentru Nădit Tare 16mm (42)
+   - Boilies pentru Nădit Tare 16mm Melci (43)
+   - Boilies pentru Nădit Tare 20mm (44)
+   - Boilies pentru Nădit Tare 20mm Melci (45)
+   - Boilies pentru Nădit Tare 24mm (46)
+   - Variante: Aromă + Gramaj (0.8kg, 3kg)
+4. **Groundbait** — pastă solubilă (49)
+5. **MIX p-u PVA** (38) — Aromă + Gramaj (0.8kg, 1.3kg)
+6. **Pelete** (47-48) — Aromă + Gramaj (0.8kg, 1kg)
+7. **Semințe:**
+   - Tigernuts (31) — Tip (Standard/Mixed/Large) + Gramaj
+   - Alune pentru cârlig (32) — Tip (Normal/Sălbatică XXL) + Aromă
+   - Cânepă (37) — Tip (simplă, preparată, preparată Cili, făină prăjită)
+8. **Aditivi** (50-51):
+   - Melasă, CSL, Sirop porumb, Aditivi lichizi — Aromă + Volum (250ml, 500ml)
+   - Arome spray 30ml — doar Aromă
 
-### Arome disponibile (valori pentru variante):
-Pop-ups/Wafters: Duchesse, Mulberry, Mango, Tutti Frutti, Ananas & Banana, Squid&Cranberry, Krill, Usturoi, Piersic&Piper Negru, Trandafir Duo Roz/Orange, Porumb, Bubble Gum Duo Roș/Alb, Fructe de Pădure Duo Roș/Galben, Amur&Novac Flumino, Căpșună Flumino
+### Arome (valori pt. variante):
 
-Boilies Competition: Squid&Cranberry, Squid&Prună&Piper Negru, Monster Crab, Tiger Nuts
+**Pop-ups/Wafters:** Duchesse, Mulberry, Mango, Tutti Frutti, Ananas & Banana, Squid&Cranberry, Krill, Usturoi, Piersic&Piper Negru, Trandafir Duo Roz/Orange, Porumb, Bubble Gum Duo Roș/Alb, Fructe de Pădure Duo Roș/Galben, Amur&Novac Flumino, Căpșună Flumino
 
-Boilies Nădit: Căpșună, Trandafir, Mango, Porumb, Scopex, Frankfurther, Squid&Fructe de Pădure, Krill, + cele 4 Competition
+**Boilies Competition:** Squid&Cranberry, Squid&Prună&Piper Negru, Monster Crab, Tiger Nuts
+
+**Boilies Nădit:** Căpșună, Trandafir, Mango, Porumb, Scopex, Frankfurther, Squid&Fructe de Pădure, Krill, + cele 4 Competition
 
 ---
 
-## 12. PRIORITĂȚI DE IMPLEMENTARE (ORDINEA FAZELOR)
+## 13. PRIORITĂȚI DE IMPLEMENTARE
 
 ### Faza 1 — Fundație
 1. Setup Next.js 15 + TypeScript + Tailwind
-2. Setup Neon + Drizzle (schema + migrații)
-3. Sistem autentificare (Credentials + Neon Auth)
-4. Layout public (navbar, footer, routing)
-5. Layout admin (sidebar, auth guard)
+2. Setup Neon + activare Neon Auth + configurare Google OAuth în Console
+3. Setup Drizzle (import `usersSync` helper, creare `user_profiles` + restul tabelelor)
+4. Integrare Neon Auth în aplicație (NeonAuthUIProvider, authClient, server auth)
+5. Pagini custom de autentificare în română (login, register, forgot password) cu Google button
+6. Layout public (navbar, footer)
+7. Layout admin (sidebar, verificare `requireAdmin`)
 
 ### Faza 2 — Catalog
 1. CRUD categorii (admin)
-2. Sistem variante (tipuri opțiuni, valori)
+2. Sistem variante (tipuri opțiuni + valori)
 3. CRUD produse cu variante (admin)
-4. Integrare Cloudinary (upload imagini)
+4. Integrare Cloudinary (signed uploads)
 5. Pagini publice: homepage, listing categorii, pagină produs
 
 ### Faza 3 — E-commerce
-1. Coș de cumpărături (Zustand)
+1. Coș (Zustand)
 2. Checkout flow
 3. Sistem comenzi (creare, gestiune admin)
-4. Integrare Resend (email-uri)
-5. Pagini cont client (comenzi, adrese)
+4. Integrare Resend
+5. Pagini cont (comenzi, adrese, favorite)
 
 ### Faza 4 — Conținut & Polish
 1. Blog (CRUD admin, pagini publice)
-2. Galerie capturi (CRUD admin, secțiune homepage + pagină dedicată)
-3. Setări site (admin)
-4. SEO (metadata, sitemap, structured data)
+2. Galerie capturi
+3. Setări site
+4. SEO complet
 5. Optimizare performanță
-6. Testing & bugfixing
 
-### Faza 5 — Extra (opțional)
-1. Wishlist persistent (DB)
-2. Sistem de căutare avansat (full-text search Neon)
-3. Notificări push (comenzi admin)
-4. Analytics dashboard (admin)
-5. Integrare MAIB (când se rezolvă problema IP static)
+### Faza 5 — Extra
+1. Row-Level Security (RLS) cu Neon
+2. Search avansat (full-text)
+3. Analytics dashboard
+4. Integrare MAIB (când se rezolvă IP static)
 
 ---
 
-## 13. COMENZI SETUP INIȚIAL
+## 14. COMENZI SETUP
 
 ```bash
 # Creare proiect
 npx create-next-app@latest poseidon-baits --typescript --tailwind --app --src-dir --use-pnpm
 
 # Dependențe principale
-pnpm add drizzle-orm @neondatabase/serverless
+pnpm add @neondatabase/auth @neondatabase/serverless
+pnpm add drizzle-orm
 pnpm add -D drizzle-kit
-pnpm add bcryptjs jose zod zustand
+pnpm add zod zustand
 pnpm add cloudinary resend @react-email/components
 pnpm add react-hook-form @hookform/resolvers
-pnpm add @tanstack/react-query # opțional — pt. mutații complexe
-pnpm add lucide-react # icoane
-pnpm add @tiptap/react @tiptap/starter-kit @tiptap/extension-image # editor blog
-pnpm add slugify # generare slug-uri
-pnpm add -D @types/bcryptjs
+pnpm add lucide-react
+pnpm add @tiptap/react @tiptap/starter-kit @tiptap/extension-image
+pnpm add slugify
+pnpm add @upstash/ratelimit @upstash/redis  # pt. rate limiting (opțional)
 ```
 
 ---
 
-## 14. NOTE IMPORTANTE
+## 15. NOTE IMPORTANTE FINALE
 
-1. **Limba:** Toată interfața în ROMÂNĂ (butoane, etichete, mesaje de eroare, placeholder-uri). Excepție: denumirile produselor/categoriilor rămân așa cum sunt în pricelist.
+1. **Neon Auth = sursa unică de adevăr pentru utilizatori.** Nu crea tabel `users` propriu. Folosește `usersSync` din `drizzle-orm/neon` pentru join-uri. Pentru date specifice aplicației (rol, telefon), folosește `user_profiles` cu FK spre `usersSync.id`.
 
-2. **Monedă:** Toate prețurile în **LEI (MDL)**. Format: "45 lei" (nu "45.00 MDL").
+2. **Google OAuth se configurează în Neon Console.** Zero cod custom pt. flow-ul OAuth — doar activezi provider-ul și furnizezi Client ID/Secret.
 
-3. **Spațiu gol:** MINIMIZEAZĂ. Grid-urile de produse trebuie să fie compacte. Pe mobil 2 coloane cu gap mic. Nu lăsa secțiuni goale sau prea mult padding.
+3. **Creare user_profile la primul login:** implementează un webhook Neon Auth sau un middleware care detectează autentificarea și creează rândul în `user_profiles` dacă nu există (rol default: `customer`).
 
-4. **Design fidel:** Menține paleta de culori navy/albastru din design. Navbar-ul, card-urile de produs, footer-ul — trebuie să fie vizual identice cu mockup-urile din PoseidonBaits.pdf.
+4. **Primul admin:** creează manual în DB (UPDATE `user_profiles` SET role='super_admin' WHERE user_id='<id-ul tău>') după ce te autentifici pentru prima dată. Alternativ, folosește `ADMIN_EMAIL` env var — la autentificarea unui user cu acel email, rolul devine automat admin.
 
-5. **Variante:** Sistemul de variante este cea mai complexă parte. Asigură-te că adminul poate gestiona ușor combinațiile (bulk edit, preț de bază cu override per variantă).
+5. **Limba:** Toată interfața în ROMÂNĂ. Excepție: denumirile produselor/categoriilor (POP-UP DUCHESSE etc.).
 
-6. **Prețurile din pricelist:** Multe produse au `0.00` ca preț — acestea vor fi completate ulterior de admin. Sistemul trebuie să suporte produse cu preț 0 (ascunse din magazin sau afișate ca "Preț la cerere").
+6. **Monedă:** LEI (MDL). Format: "45 lei".
 
-7. **Performanță imagini:** Folosește Cloudinary transformations: auto format (f_auto), auto quality (q_auto), resize pe server. Nu trimite imagini de 5MB la client.
+7. **Spațiu gol:** MINIMIZEAZĂ. Grid-uri compacte, gap mic. Pe mobil 2 coloane tight.
 
-8. **Securitate:** Fiecare Server Action verifică: (a) autentificarea, (b) autorizarea (rol), (c) validarea input-ului cu Zod, (d) rate limiting unde e necesar. Nu te baza doar pe middleware.
+8. **Design fidel:** Navy/albastru din design. Navbar, card-uri produs, footer — vizual identice cu PoseidonBaits.pdf.
+
+9. **Variante = partea cea mai complexă.** Investește timp în variant_manager.tsx — UX-ul pt. admin trebuie să fie smooth (bulk edit, generare automată matrice).
+
+10. **Prețuri 0 din pricelist:** Multe produse au preț 0 — acestea se completează ulterior de admin. Sistemul trebuie să gestioneze produsele cu preț 0 (ascunse sau "Preț la cerere").
+
+11. **Performanță Cloudinary:** Transformări pe server (f_auto, q_auto, resize). Nu trimite 5MB la client.
+
+12. **Securitate:** Fiecare Server Action = verificare session + rol + Zod validation. Nu te baza doar pe middleware.
 
 ---
 
-*Acest prompt acoperă toate specificațiile necesare pentru a construi site-ul Poseidon Baits de la zero. Folosește-l ca referință pe parcursul întregii implementări.*
+*Acest prompt este gata de folosit ca referință principală pentru întreaga implementare. Neon Auth simplifică drastic partea de autentificare — focus pe business logic și UX.*

@@ -37,30 +37,64 @@ const FEATURED: ProductCardData[] = [
     price: 65,
     image: "/hero3.png",
   },
+  {
+    slug: "porumb-aromatizat-mango",
+    name: "Porumb Aromatizat Mango",
+    category: "Semințe",
+    variantInfo: "500 g",
+    price: 25,
+    image: "/hero1.png",
+  },
+  {
+    slug: "porumb-aromatizat-usturoi",
+    name: "Porumb Aromatizat Usturoi",
+    category: "Semințe",
+    variantInfo: "500 g",
+    price: 25,
+    image: "/backgroundcategorii.png",
+  },
+  {
+    slug: "wafters-squid-ananas",
+    name: "Wafters Squid & Ananas",
+    category: "Wafters",
+    variantInfo: "14 mm",
+    price: 22,
+    image: "/hero2.png",
+  },
+  {
+    slug: "groundbait-fishmeal-squid",
+    name: "Groundbait Fishmeal & Squid",
+    category: "Groundbait",
+    variantInfo: "1 kg",
+    price: 44,
+    compareAtPrice: 55,
+    image: "/hero3.png",
+    discountLabel: "-20%",
+  },
 ];
 
 export function BestSellers() {
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
+    <section className="mx-auto max-w-7xl px-4 pb-4 pt-14 lg:px-6 lg:pb-5">
       <div className="mb-8 flex items-end justify-between gap-4">
         <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-secondary)]">
+          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
             Cele mai vândute
           </p>
-          <h2 className="font-display mt-1 text-3xl uppercase leading-none tracking-wide sm:text-4xl">
+          <h2 className="font-display mt-1 text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
             Produse populare
           </h2>
         </div>
         <Link
           href="/magazin"
-          className="hidden text-sm font-semibold uppercase tracking-wider text-white/70 hover:text-white sm:block"
+          className="hidden text-sm font-semibold uppercase tracking-wider text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] transition hover:text-[var(--color-primary)] sm:block"
         >
           Vezi toate →
         </Link>
       </div>
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-        {FEATURED.map((p) => (
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-4">
+        {FEATURED.slice(0, 8).map((p) => (
           <ProductCard key={p.slug} product={p} />
         ))}
       </div>

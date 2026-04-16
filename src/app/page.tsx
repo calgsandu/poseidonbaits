@@ -6,12 +6,12 @@ import { CatchesGallery } from "@/components/home/catches-gallery";
 
 export default function Home() {
   return (
-    <>
+    <div className="bg-white text-[var(--color-primary)]">
       <HeroSection />
       <BestSellers />
       <PromoCard />
       <CategoryShowcase />
       <CatchesGallery />
-    </>
+    </div>
   );
 }

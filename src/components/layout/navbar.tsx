@@ -11,15 +11,15 @@ export function Navbar() {
   const [mobileSearch, setMobileSearch] = useState(false);
 
   return (
-    <header className="sticky top-0 z-50 bg-[#023757] text-white shadow-lg shadow-black/20">
+    <header className="sticky top-0 z-50 bg-[var(--color-primary)] text-white shadow-lg shadow-black/20">
       {/* Top bar */}
-      <div className="mx-auto flex max-w-7xl items-center gap-3 px-4 py-3 sm:gap-6 lg:px-6">
+      <div className="relative mx-auto flex max-w-7xl items-center gap-3 px-4 py-4 sm:gap-6 lg:px-6 lg:py-5">
         {/* Mobile: burger */}
         <button
           type="button"
           aria-label="Deschide meniul"
           onClick={() => setMobileOpen(true)}
-          className="lg:hidden"
+          className="justify-self-start lg:hidden"
         >
           <Menu className="h-6 w-6" />
         </button>
@@ -27,7 +27,7 @@ export function Navbar() {
         {/* Desktop: search */}
         <form
           action="/magazin"
-          className="hidden flex-1 items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/10 transition focus-within:bg-white/15 focus-within:ring-[var(--color-secondary)] lg:flex lg:max-w-xs"
+          className="hidden items-center gap-2 rounded-full bg-white/10 px-4 py-2 ring-1 ring-white/10 transition focus-within:bg-white/15 focus-within:ring-[var(--color-secondary)] lg:flex lg:w-full lg:max-w-xs"
         >
           <Search className="h-4 w-4 text-white/70" />
           <input
@@ -41,7 +41,7 @@ export function Navbar() {
         {/* Logo */}
         <Link
           href="/"
-          className="mx-auto flex items-center lg:mx-0 lg:flex-1 lg:justify-center"
+          className="pointer-events-auto absolute left-1/2 top-1/2 z-10 flex -translate-x-1/2 -translate-y-1/2 items-center justify-center"
         >
           <Image
             src="/logo.png"
@@ -54,7 +54,7 @@ export function Navbar() {
         </Link>
 
         {/* Right side */}
-        <div className="flex items-center gap-2 sm:gap-4 lg:flex-1 lg:justify-end">
+        <div className="ml-auto flex items-center gap-2 sm:gap-4">
           <a
             href={SITE.phoneHref}
             className="hidden items-center gap-2 text-sm font-medium lg:flex"
@@ -72,12 +72,15 @@ export function Navbar() {
             <Search className="h-5 w-5" />
           </button>
 
-          <Link href="/cont/favorite" aria-label="Favorite" className="hidden sm:block">
+          <Link href="/cont/favorite" aria-label="Favorite" className="relative hidden sm:block">
             <Heart className="h-5 w-5" />
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
+              0
+            </span>
           </Link>
           <Link href="/cos" aria-label="Coș" className="relative">
             <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
-            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[#023757]">
+            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
               0
             </span>
           </Link>
@@ -134,29 +137,48 @@ export function Navbar() {
             className="absolute inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-[#023757] text-white shadow-2xl">
-            <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
-              <Image src="/logo.png" alt="Poseidon Baits" width={150} height={40} className="h-9 w-auto" />
+          <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-white text-[var(--color-primary)] shadow-2xl">
+            <div className="flex items-center justify-between px-5 pb-4 pt-6">
+              <div className="flex items-center gap-4">
+                <Link
+                  href="/autentificare"
+                  aria-label="Cont"
+                  onClick={() => setMobileOpen(false)}
+                  className="transition hover:text-[var(--color-primary-hover)]"
+                >
+                  <User className="h-6 w-6" />
+                </Link>
+                <Link
+                  href="/cont/favorite"
+                  aria-label="Favorite"
+                  onClick={() => setMobileOpen(false)}
+                  className="relative transition hover:text-[var(--color-primary-hover)]"
+                >
+                  <Heart className="h-6 w-6" />
+                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
+                    0
+                  </span>
+                </Link>
+              </div>
+
               <button
                 type="button"
                 aria-label="Închide"
                 onClick={() => setMobileOpen(false)}
+                className="transition hover:text-[var(--color-primary-hover)]"
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-4 py-6">
-              <p className="mb-3 text-xs font-bold uppercase tracking-wider text-white/50">
-                Categorii
-              </p>
-              <ul className="space-y-1">
+            <div className="flex-1 overflow-y-auto px-5 py-4">
+              <ul className="space-y-1.5">
                 {NAV_CATEGORIES.map((cat) => (
                   <li key={cat.slug}>
                     <Link
                       href={`/categorie/${cat.slug}`}
                       onClick={() => setMobileOpen(false)}
-                      className="block rounded-md px-3 py-2 text-sm font-medium uppercase tracking-wide hover:bg-white/10"
+                      className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
                     >
                       {cat.name}
                     </Link>
@@ -166,56 +188,25 @@ export function Navbar() {
                   <Link
                     href="/magazin"
                     onClick={() => setMobileOpen(false)}
-                    className="block rounded-md px-3 py-2 text-sm font-medium uppercase tracking-wide hover:bg-white/10"
+                    className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
                   >
                     Toate produsele
                   </Link>
                 </li>
               </ul>
-
-              <p className="mb-3 mt-8 text-xs font-bold uppercase tracking-wider text-white/50">
-                Cont
-              </p>
-              <ul className="space-y-1">
-                <li>
-                  <Link
-                    href="/autentificare"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-white/10"
-                  >
-                    <User className="h-4 w-4" /> Autentificare
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/cont/favorite"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-white/10"
-                  >
-                    <Heart className="h-4 w-4" /> Favorite
-                  </Link>
-                </li>
-                <li>
-                  <Link
-                    href="/contact"
-                    onClick={() => setMobileOpen(false)}
-                    className="flex items-center gap-2 rounded-md px-3 py-2 text-sm hover:bg-white/10"
-                  >
-                    <Phone className="h-4 w-4" /> Contact
-                  </Link>
-                </li>
-              </ul>
             </div>
 
-            <div className="border-t border-white/10 px-4 py-4">
+            <div className="border-t border-black/8 px-5 py-4">
               <a
                 href={SITE.phoneHref}
-                className="flex items-center gap-2 text-sm font-medium"
+                className="flex items-center gap-2 text-sm font-medium text-[var(--color-primary)]"
               >
-                <Phone className="h-4 w-4 text-[var(--color-secondary)]" />
+                <Phone className="h-4 w-4 text-[var(--color-primary-light)]" />
                 {SITE.phone}
               </a>
-              <p className="mt-1 text-xs text-white/60">{SITE.address}</p>
+              <p className="mt-1 text-xs text-[color:color-mix(in_srgb,var(--color-primary)_60%,transparent)]">
+                {SITE.address}
+              </p>
             </div>
           </aside>
         </div>
