@@ -1,9 +1,9 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
-import { NAV_CATEGORIES, SITE } from "@/lib/constants";
+import { SITE, type NavCategory } from "@/lib/constants";
 
-export function Footer() {
+export function Footer({ categories }: { categories: NavCategory[] }) {
   return (
     <footer className="mt-20 bg-[var(--color-primary-dark)] text-white/80">
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-4 lg:px-6">
@@ -38,7 +38,7 @@ export function Footer() {
             Categorii
           </h3>
           <ul className="space-y-2 text-sm">
-            {NAV_CATEGORIES.slice(0, 6).map((cat) => (
+            {categories.slice(0, 6).map((cat) => (
               <li key={cat.slug}>
                 <Link
                   href={`/categorie/${cat.slug}`}

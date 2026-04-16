@@ -1,16 +1,14 @@
 import Link from "next/link";
 import Image from "next/image";
+import type { VisibleCategory } from "@/lib/db/queries";
 
-const CATEGORIES = [
-  { name: "Pop-ups", slug: "pop-ups" },
-  { name: "Wafters", slug: "wafters" },
-  { name: "Boilies", slug: "boilies" },
-  { name: "Groundbait", slug: "groundbait" },
-  { name: "Pelete", slug: "pelete" },
-  { name: "Mix PVA", slug: "mix-pva" },
-];
+export function CategoryShowcase({
+  categories,
+}: {
+  categories: VisibleCategory[];
+}) {
+  if (categories.length === 0) return null;
 
-export function CategoryShowcase() {
   return (
     <section className="relative overflow-hidden py-14">
       <div className="absolute inset-0">
@@ -34,30 +32,26 @@ export function CategoryShowcase() {
               Descoperă categoriile
             </h2>
           </div>
-          <Link
-            href="/magazin"
-            className="hidden !text-white visited:!text-white hover:!text-white/80 text-sm font-semibold uppercase tracking-wider transition sm:block"
-          >
-            <span className="!text-white visited:!text-white">
-              Vezi toate →
-            </span>
-          </Link>
         </div>
 
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
-          {CATEGORIES.map((cat, i) => (
+          {categories.map((cat, i) => (
             <Link
               key={cat.slug}
               href={`/categorie/${cat.slug}`}
               className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl sm:aspect-square"
             >
               <Image
-                src="/backgroundcategorii.png"
+                src={cat.imageUrl ?? "/backgroundcategorii.png"}
                 alt={cat.name}
                 fill
                 sizes="(min-width: 1024px) 33vw, 50vw"
                 className="object-cover transition duration-700 group-hover:scale-110"
-                style={{ objectPosition: `${(i * 20) % 100}% center` }}
+                style={
+                  cat.imageUrl
+                    ? undefined
+                    : { objectPosition: `${(i * 20) % 100}% center` }
+                }
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] to-transparent" />
               <div className="relative z-10 w-full p-4 text-center sm:p-5">

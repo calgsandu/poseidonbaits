@@ -13,7 +13,9 @@ export const SITE = {
   },
 };
 
-export const NAV_CATEGORIES: { name: string; slug: string }[] = [
+export type NavCategory = { name: string; slug: string };
+
+export const NAV_CATEGORIES: NavCategory[] = [
   { name: "Pop-ups", slug: "pop-ups" },
   { name: "Wafters", slug: "wafters" },
   { name: "Boilies", slug: "boilies" },

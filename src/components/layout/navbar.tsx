@@ -4,9 +4,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Heart, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
 import { useState } from "react";
-import { NAV_CATEGORIES, SITE } from "@/lib/constants";
+import { SITE, type NavCategory } from "@/lib/constants";
 
-export function Navbar() {
+export function Navbar({ categories }: { categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
 
@@ -110,25 +110,21 @@ export function Navbar() {
       )}
 
       {/* Desktop category nav */}
-      <nav className="hidden border-t border-white/10 lg:block">
-        <div className="mx-auto flex max-w-7xl items-center justify-center gap-6 px-6 py-3 text-[13px] font-semibold uppercase tracking-wider xl:gap-10">
-          {NAV_CATEGORIES.map((cat) => (
-            <Link
-              key={cat.slug}
-              href={`/categorie/${cat.slug}`}
-              className="transition hover:text-[var(--color-secondary)]"
-            >
-              {cat.name}
-            </Link>
-          ))}
-          <Link
-            href="/magazin"
-            className="transition hover:text-[var(--color-secondary)]"
-          >
-            Toate categoriile
-          </Link>
-        </div>
-      </nav>
+      {categories.length > 0 && (
+        <nav className="hidden border-t border-white/10 lg:block">
+          <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-center gap-x-5 gap-y-2 px-6 py-3 text-[13px] font-semibold uppercase tracking-wider xl:gap-x-8">
+            {categories.map((cat) => (
+              <Link
+                key={cat.slug}
+                href={`/categorie/${cat.slug}`}
+                className="whitespace-nowrap transition hover:text-[var(--color-secondary)]"
+              >
+                {cat.name}
+              </Link>
+            ))}
+          </div>
+        </nav>
+      )}
 
       {/* Mobile drawer */}
       {mobileOpen && (
@@ -173,7 +169,7 @@ export function Navbar() {
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
               <ul className="space-y-1.5">
-                {NAV_CATEGORIES.map((cat) => (
+                {categories.map((cat) => (
                   <li key={cat.slug}>
                     <Link
                       href={`/categorie/${cat.slug}`}
@@ -184,15 +180,6 @@ export function Navbar() {
                     </Link>
                   </li>
                 ))}
-                <li>
-                  <Link
-                    href="/magazin"
-                    onClick={() => setMobileOpen(false)}
-                    className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
-                  >
-                    Toate produsele
-                  </Link>
-                </li>
               </ul>
             </div>
 
