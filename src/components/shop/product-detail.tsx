@@ -1,0 +1,277 @@
+"use client";
+
+import Image from "next/image";
+import { useMemo, useState } from "react";
+import { Check, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
+
+const PLACEHOLDER = "/backgroundcategorii.png";
+
+type Props = { product: ProductDetail };
+
+function matchesSelection(
+  variant: ProductDetailVariant,
+  selected: Record<number, number | null>,
+): boolean {
+  for (const [typeIdStr, valueId] of Object.entries(selected)) {
+    if (valueId === null) continue;
+    const typeId = Number(typeIdStr);
+    const opt = variant.options.find((o) => o.typeId === typeId);
+    if (!opt || opt.valueId !== valueId) return false;
+  }
+  return true;
+}
+
+export function ProductDetail({ product }: Props) {
+  const firstVariant = product.variants[0];
+  const initialSelected = useMemo<Record<number, number | null>>(() => {
+    const obj: Record<number, number | null> = {};
+    for (const t of product.optionTypes) {
+      obj[t.typeId] = firstVariant?.options.find(
+        (o) => o.typeId === t.typeId,
+      )?.valueId ?? null;
+    }
+    return obj;
+  }, [product.optionTypes, firstVariant]);
+
+  const [selected, setSelected] = useState(initialSelected);
+  const [activeImage, setActiveImage] = useState(0);
+  const [quantity, setQuantity] = useState(1);
+  const [added, setAdded] = useState(false);
+
+  const selectedVariant = useMemo<ProductDetailVariant | null>(() => {
+    const fullySelected = product.optionTypes.every(
+      (t) => selected[t.typeId] !== null && selected[t.typeId] !== undefined,
+    );
+    if (!fullySelected || product.variants.length === 0) return null;
+    return (
+      product.variants.find((v) => matchesSelection(v, selected)) ?? null
+    );
+  }, [product.optionTypes, product.variants, selected]);
+
+  const price = selectedVariant?.price ?? product.basePrice;
+  const comparePrice =
+    selectedVariant?.compareAtPrice ?? product.compareAtPrice;
+
+  const maxStock = selectedVariant?.stock ?? 99;
+  const inStock = selectedVariant ? selectedVariant.stock > 0 : false;
+
+  const images =
+    product.images.length > 0
+      ? product.images.map((i) => ({ url: i.url, alt: i.altText ?? product.name }))
+      : [{ url: PLACEHOLDER, alt: product.name }];
+
+  const isValueDisabled = (typeId: number, valueId: number): boolean => {
+    const probe: Record<number, number | null> = { ...selected, [typeId]: valueId };
+    return !product.variants.some((v) => matchesSelection(v, probe));
+  };
+
+  const toggleValue = (typeId: number, valueId: number) => {
+    setSelected((prev) => ({
+      ...prev,
+      [typeId]: prev[typeId] === valueId ? null : valueId,
+    }));
+    setAdded(false);
+  };
+
+  const onAddToCart = () => {
+    if (!selectedVariant || !inStock) return;
+    setAdded(true);
+    setTimeout(() => setAdded(false), 2000);
+  };
+
+  return (
+    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
+      <div className="flex flex-col gap-4">
+        <div className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none">
+          <Image
+            src={images[activeImage]?.url ?? PLACEHOLDER}
+            alt={images[activeImage]?.alt ?? product.name}
+            fill
+            sizes="(min-width: 1024px) 50vw, (min-width: 768px) 90vw, 100vw"
+            className="object-cover"
+            priority
+          />
+          <button
+            type="button"
+            aria-label="Adaugă la favorite"
+            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-white/95 text-[var(--color-primary)] shadow-sm transition hover:border-rose-400 hover:text-rose-500"
+          >
+            <Heart className="h-5 w-5" />
+          </button>
+          <div className="absolute left-4 top-4 flex flex-col gap-2">
+            {product.isNew && (
+              <span className="rounded-full bg-[var(--color-neon)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                Nou
+              </span>
+            )}
+            {product.promotionLabel && (
+              <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
+                {product.promotionLabel}
+              </span>
+            )}
+          </div>
+        </div>
+        {images.length > 1 && (
+          <div className="flex flex-wrap gap-3">
+            {images.map((img, i) => (
+              <button
+                key={img.url + i}
+                type="button"
+                onClick={() => setActiveImage(i)}
+                aria-label={`Imaginea ${i + 1}`}
+                className={`relative h-20 w-20 overflow-hidden rounded-xl ring-2 transition ${
+                  i === activeImage
+                    ? "ring-[var(--color-secondary)]"
+                    : "ring-black/10 hover:ring-black/30"
+                }`}
+              >
+                <Image
+                  src={img.url}
+                  alt={img.alt}
+                  fill
+                  sizes="80px"
+                  className="object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <div className="flex flex-col gap-6">
+        <div>
+          {product.category && (
+            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
+              {product.category.name}
+            </p>
+          )}
+          <h1 className="font-display mt-2 text-3xl uppercase leading-tight tracking-wide text-[var(--color-primary)] sm:text-4xl">
+            {product.name}
+          </h1>
+          {product.weight && (
+            <p className="mt-2 text-sm text-[var(--color-text-muted)]">
+              {product.weight}
+            </p>
+          )}
+        </div>
+
+        <div className="flex items-baseline gap-3">
+          <span className="font-display text-4xl text-[var(--color-primary)]">
+            {price} lei
+          </span>
+          {comparePrice && comparePrice > price && (
+            <span className="text-lg text-[var(--color-text-muted)] line-through">
+              {comparePrice} lei
+            </span>
+          )}
+        </div>
+
+        {product.optionTypes.map((t) => {
+          const currentValueId = selected[t.typeId];
+          return (
+            <div key={t.typeId}>
+              <div className="mb-2 flex items-center justify-between">
+                <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
+                  {t.typeName}
+                </h3>
+                {currentValueId !== null && currentValueId !== undefined && (
+                  <span className="text-sm text-[var(--color-primary)]">
+                    {t.values.find((v) => v.id === currentValueId)?.value}
+                  </span>
+                )}
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {t.values.map((v) => {
+                  const isSelected = currentValueId === v.id;
+                  const disabled = !isSelected && isValueDisabled(t.typeId, v.id);
+                  return (
+                    <button
+                      key={v.id}
+                      type="button"
+                      disabled={disabled}
+                      onClick={() => toggleValue(t.typeId, v.id)}
+                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                        isSelected
+                          ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
+                          : disabled
+                            ? "cursor-not-allowed border-black/10 bg-white text-[var(--color-text-muted)] line-through opacity-50"
+                            : "border-black/10 bg-white text-[var(--color-primary)] hover:border-[var(--color-primary)]"
+                      }`}
+                    >
+                      {v.value}
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          );
+        })}
+
+        {product.variants.length > 0 && !selectedVariant && (
+          <p className="text-sm text-rose-600">
+            Această combinație nu este disponibilă. Alege alte opțiuni.
+          </p>
+        )}
+
+        <div className="flex flex-wrap items-center gap-3">
+          <div className="flex items-center rounded-full border border-black/10 bg-white">
+            <button
+              type="button"
+              aria-label="Scade cantitate"
+              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+              className="flex h-10 w-10 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
+            >
+              <Minus className="h-4 w-4" />
+            </button>
+            <span className="min-w-[2rem] text-center font-display text-base text-[var(--color-primary)] sm:min-w-[2.5rem] sm:text-lg">
+              {quantity}
+            </span>
+            <button
+              type="button"
+              aria-label="Crește cantitate"
+              onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
+              className="flex h-10 w-10 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
+            >
+              <Plus className="h-4 w-4" />
+            </button>
+          </div>
+
+          <button
+            type="button"
+            disabled={
+              product.variants.length > 0 && (!selectedVariant || !inStock)
+            }
+            onClick={onAddToCart}
+            className="flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider"
+          >
+            {added ? (
+              <>
+                <Check className="h-4 w-4" />
+                Adăugat în coș
+              </>
+            ) : (
+              <>
+                <ShoppingCart className="h-4 w-4" />
+                Adaugă în coș
+              </>
+            )}
+          </button>
+
+        </div>
+
+      </div>
+
+      {product.description && (
+        <div className="border-t border-black/10 pt-6 lg:col-span-2">
+          <h2 className="font-display mb-3 text-lg uppercase tracking-wide text-[var(--color-primary)]">
+            Descriere
+          </h2>
+          <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--color-primary)]/90 lg:max-w-5xl lg:text-lg lg:leading-8">
+            {product.description}
+          </p>
+        </div>
+      )}
+    </div>
+  );
+}

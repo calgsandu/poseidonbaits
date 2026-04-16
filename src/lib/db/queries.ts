@@ -262,3 +262,289 @@ export async function getCategoryPriceBounds(categoryId: number) {
   const max = rows[0]?.maxPrice ? Number(rows[0].maxPrice) : 0;
   return { min, max };
 }
+
+export type ProductDetailImage = {
+  id: string;
+  url: string;
+  altText: string | null;
+  isPrimary: boolean;
+  sortOrder: number;
+};
+
+export type ProductDetailOption = {
+  typeId: number;
+  typeName: string;
+  typeSlug: string;
+  valueId: number;
+  value: string;
+};
+
+export type ProductDetailVariant = {
+  id: string;
+  sku: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  sortOrder: number;
+  options: ProductDetailOption[];
+};
+
+export type ProductDetailOptionType = {
+  typeId: number;
+  typeName: string;
+  typeSlug: string;
+  sortOrder: number;
+  values: { id: number; value: string; sortOrder: number }[];
+};
+
+export type ProductDetail = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  basePrice: number;
+  compareAtPrice: number | null;
+  isNew: boolean;
+  isFeatured: boolean;
+  promotionLabel: string | null;
+  weight: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  category: { id: number; name: string; slug: string } | null;
+  images: ProductDetailImage[];
+  optionTypes: ProductDetailOptionType[];
+  variants: ProductDetailVariant[];
+};
+
+export async function getProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
+  const productRows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      description: products.description,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      seoTitle: products.seoTitle,
+      seoDescription: products.seoDescription,
+      categoryId: categories.id,
+      categoryName: categories.name,
+      categorySlug: categories.slug,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(eq(products.slug, slug), eq(products.isActive, true)))
+    .limit(1);
+
+  const p = productRows[0];
+  if (!p) return null;
+
+  const imageRows = await db
+    .select({
+      id: productImages.id,
+      url: productImages.url,
+      altText: productImages.altText,
+      isPrimary: productImages.isPrimary,
+      sortOrder: productImages.sortOrder,
+    })
+    .from(productImages)
+    .where(eq(productImages.productId, p.id))
+    .orderBy(
+      desc(productImages.isPrimary),
+      asc(productImages.sortOrder),
+      asc(productImages.id),
+    );
+
+  const variantRows = await db
+    .select({
+      id: productVariants.id,
+      sku: productVariants.sku,
+      price: productVariants.price,
+      compareAtPrice: productVariants.compareAtPrice,
+      stock: productVariants.stock,
+      sortOrder: productVariants.sortOrder,
+    })
+    .from(productVariants)
+    .where(
+      and(
+        eq(productVariants.productId, p.id),
+        eq(productVariants.isActive, true),
+      ),
+    )
+    .orderBy(asc(productVariants.sortOrder), asc(productVariants.id));
+
+  const variantIds = variantRows.map((v) => v.id);
+  const optionRows =
+    variantIds.length === 0
+      ? []
+      : await db
+          .select({
+            variantId: productVariantOptions.variantId,
+            typeId: variantOptionTypes.id,
+            typeName: variantOptionTypes.name,
+            typeSlug: variantOptionTypes.slug,
+            valueId: variantOptionValues.id,
+            value: variantOptionValues.value,
+            typeSortOrder: variantOptionValues.sortOrder,
+          })
+          .from(productVariantOptions)
+          .innerJoin(
+            variantOptionTypes,
+            eq(variantOptionTypes.id, productVariantOptions.optionTypeId),
+          )
+          .innerJoin(
+            variantOptionValues,
+            eq(variantOptionValues.id, productVariantOptions.optionValueId),
+          )
+          .where(inArray(productVariantOptions.variantId, variantIds));
+
+  const variants: ProductDetailVariant[] = variantRows.map((v) => ({
+    id: v.id,
+    sku: v.sku,
+    price: Number(v.price),
+    compareAtPrice: v.compareAtPrice !== null ? Number(v.compareAtPrice) : null,
+    stock: v.stock,
+    sortOrder: v.sortOrder,
+    options: optionRows
+      .filter((o) => o.variantId === v.id)
+      .map((o) => ({
+        typeId: o.typeId,
+        typeName: o.typeName,
+        typeSlug: o.typeSlug,
+        valueId: o.valueId,
+        value: o.value,
+      })),
+  }));
+
+  const typeMap = new Map<number, ProductDetailOptionType>();
+  for (const o of optionRows) {
+    let t = typeMap.get(o.typeId);
+    if (!t) {
+      t = {
+        typeId: o.typeId,
+        typeName: o.typeName,
+        typeSlug: o.typeSlug,
+        sortOrder: 0,
+        values: [],
+      };
+      typeMap.set(o.typeId, t);
+    }
+    if (!t.values.some((x) => x.id === o.valueId)) {
+      t.values.push({
+        id: o.valueId,
+        value: o.value,
+        sortOrder: o.typeSortOrder,
+      });
+    }
+  }
+  const optionTypes = Array.from(typeMap.values())
+    .map((t) => ({
+      ...t,
+      values: t.values.sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.value.localeCompare(b.value),
+      ),
+    }))
+    .sort((a, b) => a.typeName.localeCompare(b.typeName));
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    basePrice: Number(p.basePrice),
+    compareAtPrice: p.compareAtPrice !== null ? Number(p.compareAtPrice) : null,
+    isNew: p.isNew,
+    isFeatured: p.isFeatured,
+    promotionLabel: p.promotionLabel,
+    weight: p.weight,
+    seoTitle: p.seoTitle,
+    seoDescription: p.seoDescription,
+    category:
+      p.categoryId && p.categoryName && p.categorySlug
+        ? { id: p.categoryId, name: p.categoryName, slug: p.categorySlug }
+        : null,
+    images: imageRows,
+    optionTypes,
+    variants,
+  };
+}
+
+export async function getRelatedProducts(
+  categoryId: number,
+  excludeProductId: string,
+  limit = 4,
+): Promise<CategoryProductCard[]> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(
+      and(
+        eq(products.categoryId, categoryId),
+        eq(products.isActive, true),
+        sql`${products.id} <> ${excludeProductId}`,
+      ),
+    )
+    .orderBy(
+      desc(products.isFeatured),
+      asc(products.sortOrder),
+      asc(products.name),
+    )
+    .limit(limit);
+
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+}
