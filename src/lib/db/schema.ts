@@ -212,6 +212,7 @@ export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   orderNumber: varchar("order_number", { length: 20 }).notNull().unique(),
   userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  guestEmail: varchar("guest_email", { length: 255 }),
   status: orderStatusEnum("status").notNull().default("pending"),
   subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
   shippingCost: decimal("shipping_cost", { precision: 10, scale: 2 }).notNull().default("0"),

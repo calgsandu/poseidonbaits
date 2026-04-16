@@ -61,6 +61,7 @@ export default async function ProductPage({ params }: PageProps) {
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
               {related.map((p) => {
                 const card: ProductCardData = {
+                  id: p.id,
                   slug: p.slug,
                   name: p.name,
                   category: p.categoryName ?? product.category?.name ?? "",
@@ -70,6 +71,7 @@ export default async function ProductPage({ params }: PageProps) {
                   image: p.imageUrl ?? "/backgroundcategorii.png",
                   isNew: p.isNew,
                   discountLabel: p.promotionLabel ?? undefined,
+                  weight: p.weight ?? undefined,
                 };
                 return <ProductCard key={p.id} product={card} />;
               })}

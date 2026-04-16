@@ -4,6 +4,9 @@ import Image from "next/image";
 import { useMemo, useState } from "react";
 import { Check, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
+import { useCartStore } from "@/lib/stores/cart-store";
+import { useWishlistStore } from "@/lib/stores/wishlist-store";
+import { useHydrated } from "@/lib/stores/use-hydrated";
 
 const PLACEHOLDER = "/backgroundcategorii.png";
 
@@ -38,6 +41,13 @@ export function ProductDetail({ product }: Props) {
   const [activeImage, setActiveImage] = useState(0);
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
+
+  const addToCart = useCartStore((s) => s.addItem);
+  const toggleWishlist = useWishlistStore((s) => s.toggle);
+  const isWishlisted = useWishlistStore((s) =>
+    s.items.some((i) => i.slug === product.slug),
+  );
+  const hydrated = useHydrated();
 
   const selectedVariant = useMemo<ProductDetailVariant | null>(() => {
     const fullySelected = product.optionTypes.every(
@@ -74,10 +84,46 @@ export function ProductDetail({ product }: Props) {
     setAdded(false);
   };
 
+  const primaryImageUrl = images[0]?.url ?? null;
+  const optionsLabel = selectedVariant
+    ? selectedVariant.options
+        .map((o) => `${o.typeName}: ${o.value}`)
+        .join(" · ") || null
+    : null;
+
   const onAddToCart = () => {
-    if (!selectedVariant || !inStock) return;
+    if (product.variants.length > 0 && (!selectedVariant || !inStock)) return;
+    addToCart({
+      productId: product.id,
+      variantId: selectedVariant?.id ?? null,
+      slug: product.slug,
+      name: product.name,
+      categoryName: product.category?.name ?? null,
+      unitPrice: price,
+      compareAtPrice: comparePrice ?? null,
+      imageUrl: primaryImageUrl,
+      weight: product.weight ?? null,
+      optionsLabel,
+      quantity,
+      maxStock: selectedVariant?.stock ?? 99,
+    });
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
+  };
+
+  const onToggleWishlist = () => {
+    toggleWishlist({
+      productId: product.id,
+      slug: product.slug,
+      name: product.name,
+      categoryName: product.category?.name ?? null,
+      basePrice: product.basePrice,
+      compareAtPrice: product.compareAtPrice ?? null,
+      imageUrl: primaryImageUrl,
+      weight: product.weight ?? null,
+      isNew: product.isNew,
+      promotionLabel: product.promotionLabel ?? null,
+    });
   };
 
   return (
@@ -94,10 +140,24 @@ export function ProductDetail({ product }: Props) {
           />
           <button
             type="button"
-            aria-label="Adaugă la favorite"
-            className="absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border border-black/10 bg-white/95 text-[var(--color-primary)] shadow-sm transition hover:border-rose-400 hover:text-rose-500"
+            aria-label={
+              hydrated && isWishlisted
+                ? "Elimină de la favorite"
+                : "Adaugă la favorite"
+            }
+            aria-pressed={hydrated && isWishlisted}
+            onClick={onToggleWishlist}
+            className={`absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-white/95 shadow-sm transition ${
+              hydrated && isWishlisted
+                ? "border-rose-400 text-rose-500"
+                : "border-black/10 text-[var(--color-primary)] hover:border-rose-400 hover:text-rose-500"
+            }`}
           >
-            <Heart className="h-5 w-5" />
+            <Heart
+              className={`h-5 w-5 ${
+                hydrated && isWishlisted ? "fill-rose-500" : ""
+              }`}
+            />
           </button>
           <div className="absolute left-4 top-4 flex flex-col gap-2">
             {product.isNew && (

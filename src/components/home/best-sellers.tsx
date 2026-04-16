@@ -3,6 +3,7 @@ import { ProductCard, type ProductCardData } from "@/components/shop/product-car
 
 const FEATURED: ProductCardData[] = [
   {
+    id: "mock-pop-up-duchesse",
     slug: "pop-up-duchesse",
     name: "Pop-up Duchesse",
     category: "Pop-ups",
@@ -12,6 +13,7 @@ const FEATURED: ProductCardData[] = [
     isNew: true,
   },
   {
+    id: "mock-wafters-mulberry",
     slug: "wafters-mulberry",
     name: "Wafters Mulberry",
     category: "Wafters",
@@ -22,6 +24,7 @@ const FEATURED: ProductCardData[] = [
     discountLabel: "-20%",
   },
   {
+    id: "mock-boilies-squid-prune",
     slug: "boilies-squid-prune",
     name: "Boilies Squid & Prună",
     category: "Boilies Competition",
@@ -30,6 +33,7 @@ const FEATURED: ProductCardData[] = [
     image: "/hero1.png",
   },
   {
+    id: "mock-tigernuts-large",
     slug: "tigernuts-large",
     name: "Tigernuts Large",
     category: "Semințe",
@@ -38,6 +42,7 @@ const FEATURED: ProductCardData[] = [
     image: "/hero3.png",
   },
   {
+    id: "mock-porumb-aromatizat-mango",
     slug: "porumb-aromatizat-mango",
     name: "Porumb Aromatizat Mango",
     category: "Semințe",
@@ -46,6 +51,7 @@ const FEATURED: ProductCardData[] = [
     image: "/hero1.png",
   },
   {
+    id: "mock-porumb-aromatizat-usturoi",
     slug: "porumb-aromatizat-usturoi",
     name: "Porumb Aromatizat Usturoi",
     category: "Semințe",
@@ -54,6 +60,7 @@ const FEATURED: ProductCardData[] = [
     image: "/backgroundcategorii.png",
   },
   {
+    id: "mock-wafters-squid-ananas",
     slug: "wafters-squid-ananas",
     name: "Wafters Squid & Ananas",
     category: "Wafters",
@@ -62,6 +69,7 @@ const FEATURED: ProductCardData[] = [
     image: "/hero2.png",
   },
   {
+    id: "mock-groundbait-fishmeal-squid",
     slug: "groundbait-fishmeal-squid",
     name: "Groundbait Fishmeal & Squid",
     category: "Groundbait",

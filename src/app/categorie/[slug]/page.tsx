@@ -137,6 +137,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
               <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {items.map((p) => {
                   const card: ProductCardData = {
+                    id: p.id,
                     slug: p.slug,
                     name: p.name,
                     category: p.categoryName ?? category.name,
@@ -146,6 +147,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                     image: p.imageUrl ?? "/backgroundcategorii.png",
                     isNew: p.isNew,
                     discountLabel: p.promotionLabel ?? undefined,
+                    weight: p.weight ?? undefined,
                   };
                   return <ProductCard key={p.id} product={card} />;
                 })}

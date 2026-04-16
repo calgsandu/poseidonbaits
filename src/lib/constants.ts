@@ -1,3 +1,8 @@
+export const SHIPPING = {
+  defaultCost: 50,
+  freeThreshold: 500,
+};
+
 export const SITE = {
   name: "POSEIDON BAITS",
   legalName: "SRL POSEIDON BAITS",

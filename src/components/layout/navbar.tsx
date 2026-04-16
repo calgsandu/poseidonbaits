@@ -14,10 +14,18 @@ import {
 } from "lucide-react";
 import { useState } from "react";
 import { SITE, type NavCategory } from "@/lib/constants";
+import { useCartCount } from "@/lib/stores/cart-store";
+import { useWishlistCount } from "@/lib/stores/wishlist-store";
+import { useHydrated } from "@/lib/stores/use-hydrated";
 
 export function Navbar({ categories }: { categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
+  const hydrated = useHydrated();
+  const cartCount = useCartCount();
+  const wishlistCount = useWishlistCount();
+  const cartBadge = hydrated ? cartCount : 0;
+  const wishlistBadge = hydrated ? wishlistCount : 0;
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-primary)] text-white shadow-lg shadow-black/20">
@@ -91,15 +99,19 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
 
           <Link href="/cont/favorite" aria-label="Favorite" className="relative hidden sm:block">
             <Heart className="h-5 w-5" />
-            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
-              0
-            </span>
+            {wishlistBadge > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
+                {wishlistBadge}
+              </span>
+            )}
           </Link>
           <Link href="/cos" aria-label="Coș" className="relative">
             <ShoppingCart className="h-5 w-5 sm:h-6 sm:w-6" />
-            <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
-              0
-            </span>
+            {cartBadge > 0 && (
+              <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
+                {cartBadge}
+              </span>
+            )}
           </Link>
           <Link href="/autentificare" aria-label="Cont" className="hidden sm:block">
             <User className="h-5 w-5" />
@@ -168,9 +180,11 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
                   className="relative transition hover:text-[var(--color-primary-hover)]"
                 >
                   <Heart className="h-6 w-6" />
-                  <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
-                    0
-                  </span>
+                  {wishlistBadge > 0 && (
+                    <span className="absolute -right-2 -top-2 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
+                      {wishlistBadge}
+                    </span>
+                  )}
                 </Link>
               </div>
 

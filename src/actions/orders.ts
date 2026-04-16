@@ -1,0 +1,206 @@
+"use server";
+
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import {
+  orderItems,
+  orderStatusHistory,
+  orders,
+  productVariants,
+  products,
+} from "@/lib/db/schema";
+import { SHIPPING } from "@/lib/constants";
+
+const cartItemSchema = z.object({
+  productId: z.string().uuid(),
+  variantId: z.string().uuid().nullable(),
+  quantity: z.number().int().positive().max(99),
+  optionsLabel: z.string().nullable().optional(),
+});
+
+const placeOrderSchema = z.object({
+  email: z.string().email("Email invalid"),
+  fullName: z.string().trim().min(2, "Nume prea scurt").max(255),
+  phone: z.string().trim().min(6, "Telefon invalid").max(20),
+  street: z.string().trim().min(3, "Adresa este obligatorie"),
+  city: z.string().trim().min(2, "Oraș obligatoriu").max(100),
+  region: z.string().trim().max(100).optional().nullable(),
+  postalCode: z.string().trim().max(20).optional().nullable(),
+  country: z.string().trim().min(2).max(100).default("Moldova"),
+  notes: z.string().trim().max(1000).optional().nullable(),
+  items: z.array(cartItemSchema).min(1, "Coșul este gol"),
+});
+
+export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
+export type PlaceOrderResult =
+  | { ok: true; orderNumber: string }
+  | { ok: false; error: string };
+
+function generateOrderNumber(): string {
+  const year = new Date().getFullYear();
+  const rand = Math.floor(Math.random() * 100000)
+    .toString()
+    .padStart(5, "0");
+  return `PB-${year}-${rand}`;
+}
+
+export async function placeOrder(
+  raw: PlaceOrderInput,
+): Promise<PlaceOrderResult> {
+  const parsed = placeOrderSchema.safeParse(raw);
+  if (!parsed.success) {
+    const first = parsed.error.issues[0];
+    return { ok: false, error: first?.message ?? "Date invalide" };
+  }
+  const input = parsed.data;
+
+  const variantIds = input.items
+    .map((i) => i.variantId)
+    .filter((v): v is string => !!v);
+  const productIds = input.items.map((i) => i.productId);
+
+  const variantRows = variantIds.length
+    ? await db
+        .select({
+          id: productVariants.id,
+          productId: productVariants.productId,
+          price: productVariants.price,
+          stock: productVariants.stock,
+          isActive: productVariants.isActive,
+        })
+        .from(productVariants)
+        .where(inArray(productVariants.id, variantIds))
+    : [];
+
+  const productRows = await db
+    .select({
+      id: products.id,
+      name: products.name,
+      basePrice: products.basePrice,
+      isActive: products.isActive,
+    })
+    .from(products)
+    .where(inArray(products.id, productIds));
+
+  const variantById = new Map(variantRows.map((v) => [v.id, v]));
+  const productById = new Map(productRows.map((p) => [p.id, p]));
+
+  let subtotal = 0;
+  const resolved: Array<{
+    productId: string;
+    variantId: string | null;
+    productName: string;
+    variantInfo: unknown;
+    quantity: number;
+    unitPrice: number;
+    totalPrice: number;
+  }> = [];
+
+  for (const item of input.items) {
+    const product = productById.get(item.productId);
+    if (!product || !product.isActive) {
+      return { ok: false, error: "Unul din produse nu mai este disponibil." };
+    }
+
+    let unitPrice: number;
+    if (item.variantId) {
+      const variant = variantById.get(item.variantId);
+      if (!variant || !variant.isActive || variant.productId !== item.productId) {
+        return {
+          ok: false,
+          error: `Varianta selectată pentru ${product.name} nu este disponibilă.`,
+        };
+      }
+      if (variant.stock < item.quantity) {
+        return {
+          ok: false,
+          error: `Stoc insuficient pentru ${product.name}.`,
+        };
+      }
+      unitPrice = Number(variant.price);
+    } else {
+      unitPrice = Number(product.basePrice);
+    }
+
+    const totalPrice = unitPrice * item.quantity;
+    subtotal += totalPrice;
+
+    resolved.push({
+      productId: item.productId,
+      variantId: item.variantId,
+      productName: product.name,
+      variantInfo: item.optionsLabel ? { label: item.optionsLabel } : null,
+      quantity: item.quantity,
+      unitPrice,
+      totalPrice,
+    });
+  }
+
+  const freeShipping = subtotal >= SHIPPING.freeThreshold;
+  const shippingCost = freeShipping ? 0 : SHIPPING.defaultCost;
+  const total = subtotal + shippingCost;
+
+  const orderNumber = generateOrderNumber();
+  const [inserted] = await db
+    .insert(orders)
+    .values({
+      orderNumber,
+      userId: null,
+      guestEmail: input.email,
+      status: "pending",
+      subtotal: subtotal.toFixed(2),
+      shippingCost: shippingCost.toFixed(2),
+      discountAmount: "0",
+      total: total.toFixed(2),
+      currency: "MDL",
+      shippingName: input.fullName,
+      shippingPhone: input.phone,
+      shippingStreet: input.street,
+      shippingCity: input.city,
+      shippingRegion: input.region ?? null,
+      shippingPostalCode: input.postalCode ?? null,
+      shippingCountry: input.country,
+      notes: input.notes ?? null,
+    })
+    .returning({ id: orders.id, orderNumber: orders.orderNumber });
+
+  if (!inserted) {
+    return { ok: false, error: "Nu am putut salva comanda. Încearcă din nou." };
+  }
+
+  await db.insert(orderItems).values(
+    resolved.map((r) => ({
+      orderId: inserted.id,
+      productId: r.productId,
+      variantId: r.variantId,
+      productName: r.productName,
+      variantInfo: r.variantInfo,
+      quantity: r.quantity,
+      unitPrice: r.unitPrice.toFixed(2),
+      totalPrice: r.totalPrice.toFixed(2),
+    })),
+  );
+
+  for (const r of resolved) {
+    if (!r.variantId) continue;
+    await db
+      .update(productVariants)
+      .set({ stock: sql`${productVariants.stock} - ${r.quantity}` })
+      .where(
+        and(
+          eq(productVariants.id, r.variantId),
+          sql`${productVariants.stock} >= ${r.quantity}`,
+        ),
+      );
+  }
+
+  await db.insert(orderStatusHistory).values({
+    orderId: inserted.id,
+    oldStatus: null,
+    newStatus: "pending",
+    note: "Comandă plasată",
+  });
+
+  return { ok: true, orderNumber: inserted.orderNumber };
+}
