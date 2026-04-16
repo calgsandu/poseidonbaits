@@ -2,6 +2,9 @@ import "dotenv/config";
 import { eq } from "drizzle-orm";
 import { db } from "./index";
 import {
+  blogPostTags,
+  blogPosts,
+  blogTags,
   categories,
   categoryOptionTypes,
   productImages,
@@ -771,6 +774,248 @@ async function upsertProducts(
   }
 }
 
+type BlogPostSeed = {
+  title: string;
+  slug: string;
+  excerpt: string;
+  content: string;
+  coverImageUrl: string;
+  publishedDaysAgo: number;
+  tagSlugs: string[];
+};
+
+const BLOG_TAGS: { name: string; slug: string }[] = [
+  { name: "Competiții", slug: "competitii" },
+  { name: "Capturi", slug: "capturi" },
+  { name: "Ghiduri", slug: "ghiduri" },
+  { name: "Nadă", slug: "nada" },
+  { name: "Echipament", slug: "echipament" },
+  { name: "Noutăți", slug: "noutati" },
+];
+
+const BLOG_POSTS: BlogPostSeed[] = [
+  {
+    title: "Locul 1 la Cupa Dunării 2026 — relatarea completă",
+    slug: "locul-1-cupa-dunarii-2026",
+    excerpt:
+      "Trei zile, 48 de ore de pescuit non-stop, 14 echipe la start. Cum am reușit să urcăm pe prima treaptă folosind doar nadă Poseidon Baits.",
+    content: `La începutul lui aprilie am participat la Cupa Dunării 2026, una dintre cele mai dure competiții de pescuit la crap din regiune. 14 echipe, 48 de ore de pescuit continuu, standuri alese prin tragere la sorți.
+
+Strategia noastră a pornit de la nada. Am folosit boilies de 20 mm pe aroma Squid & Prună pentru momire și pop-up-uri de 12 mm pe Duchesse ca "hook bait" — un mix care ne-a dat cele mai bune rezultate la antrenamentele dinaintea competiției.
+
+Primele 12 ore au fost slabe. Peștii erau activi dar evitau zona noastră. Am schimbat complet abordarea: am mutat momirea la 80 de metri spre marginea gropii, am redus cantitatea de boilies și am adăugat câteva kilograme de pelete 6 mm.
+
+Schimbarea a funcționat. În următoarele 18 ore am prins 11 crapi, cel mai mare de 14.8 kg. Echipa clasată pe locul 2 a încheiat cu 7 pești și diferență de aproape 20 kg la greutate totală.
+
+Mulțumiri tuturor care ne-au susținut — și tuturor clienților care folosesc zilnic produsele noastre. Fiecare captură a voastră ne motivează să facem nadă din ce în ce mai bună.`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 2,
+    tagSlugs: ["competitii", "capturi"],
+  },
+  {
+    title: "Cum alegi pop-up-ul potrivit pentru fiecare anotimp",
+    slug: "cum-alegi-pop-up-potrivit",
+    excerpt:
+      "Diametrul, aroma și flotabilitatea contează mai mult decât crezi. Un ghid practic pentru a reduce timpul până la prima mușcătură.",
+    content: `Pop-up-urile nu sunt toate la fel. Diferența dintre o zi reușită și una pierdută poate sta într-un singur milimetru de diametru sau într-o aromă aleasă greșit.
+
+**Primăvara** — apa este rece, crapul e precaut. Mergi pe pop-up-uri de 10 mm cu arome dulci-fructate: Mulberry, Duchesse, Căpșună. Flotabilitate medie, montate pe cârlig lung.
+
+**Vara** — apa e caldă, metabolismul peștelui e la maxim. Pop-up-uri de 12 mm cu arome puternice: Squid & Cranberry, Monster Crab, Krill. Flotabilitate maximă pentru a ieși din covorul de vegetație de pe fund.
+
+**Toamna** — trecerea. Aici experimentează: 10 mm dimineața, 12 mm după-amiaza. Arome intermediare ca Mango sau Ananas & Banana funcționează perfect.
+
+**Iarna** — pop-up-uri mici, de 8 mm, pe arome discrete (Natural, Porumb). Flotabilitate redusă, fir subțire, răbdare multă.
+
+Regulă simplă: cu cât temperatura apei este mai mică, cu atât aroma trebuie să fie mai subtilă și diametrul mai mic. Poseidon Baits îți oferă toată gama — testează și alege pentru apa ta.`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 8,
+    tagSlugs: ["ghiduri", "nada"],
+  },
+  {
+    title: "Captură de vis: crap de 18.2 kg pe boilies Squid & Prună",
+    slug: "captura-18kg-squid-pruna",
+    excerpt:
+      "Andrei din Chișinău ne-a trimis imaginile. Boilies de 24 mm, 6 ore de luptă și un pește care va rămâne în memoria tuturor.",
+    content: `Am primit zilele trecute un email de la Andrei, un client fidel din Chișinău. Fotografia atașată ne-a lăsat fără cuvinte: un crap de 18.2 kg, prins pe lacul Cotu Morii, cu boilies pentru nădit Squid & Prună de 24 mm.
+
+"Am folosit nada voastră timp de 3 zile, câte 2 kg pe zi," ne scrie Andrei. "Am crezut că exagerez cu cantitatea, dar în a treia seară am avut prima mușcătură serioasă. Lupta a durat aproape 6 ore — la un moment dat am crezut că s-a rupt firul și peștele a plecat."
+
+Combo-ul folosit de Andrei:
+- Boilies Squid & Prună 24 mm pentru nădă
+- Boilies tare Squid & Prună 20 mm pentru cârlig
+- Pop-up 12 mm Squid & Cranberry ca "wafter" deasupra cârligului
+
+Andrei, felicitări pentru captură și mulțumim pentru încredere. Un premiu cadou e deja pe drum către tine.`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 15,
+    tagSlugs: ["capturi"],
+  },
+  {
+    title: "Lansare: aromă nouă — Ananas & Banana la pop-ups",
+    slug: "lansare-ananas-banana",
+    excerpt:
+      "După șase luni de teste în lacuri diferite, adăugăm oficial în gamă aroma Ananas & Banana. Disponibilă la 10 mm și 12 mm.",
+    content: `Vara trecută am început să testăm o aromă nouă, care combină ananasul copt cu banana — un profil fructat tropical care, surprinzător, a funcționat excelent și în apele reci.
+
+După 6 luni de teste, în peste 40 de sesiuni de pescuit, am decis să adăugăm oficial Ananas & Banana în gamă. Este disponibilă acum la:
+- Pop-ups 10 mm
+- Pop-ups 12 mm
+- Wafters 8 mm dumbells
+
+**De ce funcționează?**
+Profilul dulce-acrișor atrage rapid atenția peștelui, iar compoziția îl ține în zonă mai mult timp decât aromele monocromatice. O alegere excelentă pentru sesiuni scurte (6-12 ore).
+
+**Recomandare:**
+Combină cu boilies tare Squid & Cranberry pentru nădă — contrastul dintre fructe tropicale și crustaceu declanșează mușcături chiar și pe pești precauți.
+
+Disponibilă online de săptămâna viitoare. Stoc limitat la primul lot.`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 22,
+    tagSlugs: ["noutati", "nada"],
+  },
+  {
+    title: "Echipamentul de bază pentru un weekend la crap",
+    slug: "echipament-weekend-crap",
+    excerpt:
+      "Ce să nu uiți acasă. O listă verificată de echipa noastră după zeci de sesiuni pe lacurile din Moldova și România.",
+    content: `Dacă ieși prima oară la un weekend de pescuit la crap, lista asta îți poate salva toate cele 48 de ore. Am pus cap la cap ce folosim noi constant — nu e "top 10", e ceea ce trebuie să ai.
+
+**Obligatoriu:**
+1. 2-3 lansete 3.6m / 3.5 lbs cu mulinete 8000-10000
+2. Suport hard (rod pod sau banksticks) cu senzori sonori
+3. Saltea de primire largă, anti-alunecare
+4. Juvelnic mare și sac de cântărire
+5. Cântar digital (până la 30 kg)
+
+**Nadă — de la Poseidon Baits 😉:**
+- 3-5 kg boilies pentru nădit (20-24 mm)
+- 1 pachet boilies tare pentru cârlig
+- 2-3 tipuri de pop-ups (arome diferite)
+- Pelete 6 mm, 1-2 kg
+- Aditiv lichid (melasă sau CSL)
+
+**De confort:**
+- Cort/bivvy rezistent la vânt
+- Saltea gonflabilă sau pat pliant
+- Lanternă cu cap + lanternă de rezervă
+- 15L de apă minerală + mâncare pentru 72h
+
+**Nu uita:**
+- Trusa de montaje (ace, inele, plumbi, fire)
+- Trusa medicală de bază
+- Documentele + permisul
+
+Un weekend bine pregătit înseamnă pești mai mulți și stres zero.`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 30,
+    tagSlugs: ["ghiduri", "echipament"],
+  },
+  {
+    title: "Poseidon Baits Cup 2026 — înscrieri deschise",
+    slug: "poseidon-baits-cup-2026",
+    excerpt:
+      "5-7 iunie, lacul Costești-Stânca. 20 de standuri, premii în bani și produse, team Poseidon Baits prezent la prize-giving.",
+    content: `Anul acesta organizăm prima ediție a competiției Poseidon Baits Cup, pe lacul Costești-Stânca. Scopul: să adunăm comunitatea celor care folosesc zilnic nadă de competiție și să dăm ocazia echipelor amatoare să pescuiască la același nivel cu cele profesioniste.
+
+**Detalii:**
+- **Când:** 5-7 iunie 2026
+- **Unde:** lacul Costești-Stânca, sector competiție
+- **Standuri:** 20 (40 concurenți)
+- **Taxă:** 600 lei / echipă (include cazare în bivvy și 3 mese calde)
+- **Premii:**
+  - Locul 1: 15.000 lei + produse Poseidon Baits
+  - Locul 2: 8.000 lei + produse
+  - Locul 3: 4.000 lei + produse
+  - Cel mai mare crap: 5.000 lei
+  - Cea mai mare greutate: 3.000 lei
+
+**Reguli:**
+- 2 concurenți per echipă
+- Maxim 3 lansete / echipă
+- Nadă liberă (orice producător)
+- Pește vedetă: doar crapul, 3+ kg
+
+**Înscrieri:** trimite un email la cup@poseidonbaits.md cu numele echipei, date de contact și dovada achitării taxei. Locurile se închid la 40 de participanți.
+
+Te așteptăm!`,
+    coverImageUrl: "/backgroundcategorii.png",
+    publishedDaysAgo: 45,
+    tagSlugs: ["competitii", "noutati"],
+  },
+];
+
+async function upsertBlog() {
+  const tagSlugToId: Record<string, number> = {};
+  for (const t of BLOG_TAGS) {
+    const existing = await db
+      .select({ id: blogTags.id })
+      .from(blogTags)
+      .where(eq(blogTags.slug, t.slug))
+      .limit(1);
+    if (existing[0]) {
+      tagSlugToId[t.slug] = existing[0].id;
+    } else {
+      const [row] = await db
+        .insert(blogTags)
+        .values({ name: t.name, slug: t.slug })
+        .returning({ id: blogTags.id });
+      if (row) tagSlugToId[t.slug] = row.id;
+    }
+  }
+
+  for (const post of BLOG_POSTS) {
+    const publishedAt = new Date(
+      Date.now() - post.publishedDaysAgo * 24 * 60 * 60 * 1000,
+    );
+
+    const existing = await db
+      .select({ id: blogPosts.id })
+      .from(blogPosts)
+      .where(eq(blogPosts.slug, post.slug))
+      .limit(1);
+
+    let postId: string;
+    if (existing[0]) {
+      postId = existing[0].id;
+      await db
+        .update(blogPosts)
+        .set({
+          title: post.title,
+          excerpt: post.excerpt,
+          content: post.content,
+          coverImageUrl: post.coverImageUrl,
+          status: "published",
+          publishedAt,
+          updatedAt: new Date(),
+        })
+        .where(eq(blogPosts.id, postId));
+      await db.delete(blogPostTags).where(eq(blogPostTags.postId, postId));
+    } else {
+      const [row] = await db
+        .insert(blogPosts)
+        .values({
+          title: post.title,
+          slug: post.slug,
+          excerpt: post.excerpt,
+          content: post.content,
+          coverImageUrl: post.coverImageUrl,
+          status: "published",
+          publishedAt,
+        })
+        .returning({ id: blogPosts.id });
+      if (!row) continue;
+      postId = row.id;
+    }
+
+    for (const ts of post.tagSlugs) {
+      const tagId = tagSlugToId[ts];
+      if (!tagId) continue;
+      await db.insert(blogPostTags).values({ postId, tagId });
+    }
+  }
+}
+
 async function main() {
   console.log("→ Seeding variant option types & values...");
   const { typeSlugToId, valueKeyToId } = await upsertOptionTypes();
@@ -785,6 +1030,10 @@ async function main() {
   console.log("→ Seeding products, variants & images...");
   await upsertProducts(catSlugToId, typeSlugToId, valueKeyToId);
   console.log(`  ${PRODUCTS.length} products`);
+
+  console.log("→ Seeding blog posts & tags...");
+  await upsertBlog();
+  console.log(`  ${BLOG_POSTS.length} posts, ${BLOG_TAGS.length} tags`);
 
   console.log("✅ Seed complete");
 }

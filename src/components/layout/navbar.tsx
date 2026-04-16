@@ -2,7 +2,16 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, Menu, Phone, Search, ShoppingCart, User, X } from "lucide-react";
+import {
+  Heart,
+  Menu,
+  Newspaper,
+  Phone,
+  Search,
+  ShoppingCart,
+  User,
+  X,
+} from "lucide-react";
 import { useState } from "react";
 import { SITE, type NavCategory } from "@/lib/constants";
 
@@ -55,6 +64,14 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
 
         {/* Right side */}
         <div className="ml-auto flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/blog"
+            className="hidden items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-3.5 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-white lg:flex"
+          >
+            <Newspaper className="h-4 w-4" />
+            <span>Blog</span>
+          </Link>
+
           <a
             href={SITE.phoneHref}
             className="hidden items-center gap-2 text-sm font-medium lg:flex"
@@ -168,6 +185,14 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
+              <Link
+                href="/blog"
+                onClick={() => setMobileOpen(false)}
+                className="mb-4 flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2.5 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-[var(--color-primary)] hover:text-white"
+              >
+                <Newspaper className="h-4 w-4" />
+                Blog
+              </Link>
               <ul className="space-y-1.5">
                 {categories.map((cat) => (
                   <li key={cat.slug}>

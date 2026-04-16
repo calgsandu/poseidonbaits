@@ -1,6 +1,9 @@
-import { and, asc, desc, eq, gte, inArray, lte, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, ne, sql } from "drizzle-orm";
 import { db } from "./index";
 import {
+  blogPostTags,
+  blogPosts,
+  blogTags,
   categories,
   categoryOptionTypes,
   productImages,
@@ -547,4 +550,125 @@ export async function getRelatedProducts(
     imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
     createdAt: r.createdAt,
   }));
+}
+
+// ===== BLOG =====
+
+export type BlogPostCard = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  coverImageUrl: string | null;
+  publishedAt: Date | null;
+  createdAt: Date;
+  tags: { slug: string; name: string }[];
+};
+
+export type BlogPostDetail = BlogPostCard & {
+  content: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+
+async function attachTagsToPosts<T extends { id: string }>(posts: T[]) {
+  if (posts.length === 0) return new Map<string, { slug: string; name: string }[]>();
+  const rows = await db
+    .select({
+      postId: blogPostTags.postId,
+      slug: blogTags.slug,
+      name: blogTags.name,
+    })
+    .from(blogPostTags)
+    .innerJoin(blogTags, eq(blogTags.id, blogPostTags.tagId))
+    .where(
+      inArray(
+        blogPostTags.postId,
+        posts.map((p) => p.id),
+      ),
+    )
+    .orderBy(asc(blogTags.name));
+  const map = new Map<string, { slug: string; name: string }[]>();
+  for (const r of rows) {
+    const list = map.get(r.postId) ?? [];
+    list.push({ slug: r.slug, name: r.name });
+    map.set(r.postId, list);
+  }
+  return map;
+}
+
+export async function getPublishedBlogPosts(limit = 24): Promise<BlogPostCard[]> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+    })
+    .from(blogPosts)
+    .where(eq(blogPosts.status, "published"))
+    .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+    .limit(limit);
+
+  const tagMap = await attachTagsToPosts(rows);
+  return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
+}
+
+export async function getBlogPostBySlug(
+  slug: string,
+): Promise<BlogPostDetail | null> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      content: blogPosts.content,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+      seoTitle: blogPosts.seoTitle,
+      seoDescription: blogPosts.seoDescription,
+    })
+    .from(blogPosts)
+    .where(
+      and(eq(blogPosts.slug, slug), eq(blogPosts.status, "published")),
+    )
+    .limit(1);
+  const p = rows[0];
+  if (!p) return null;
+
+  const tagMap = await attachTagsToPosts([p]);
+  return { ...p, tags: tagMap.get(p.id) ?? [] };
+}
+
+export async function getRelatedBlogPosts(
+  excludePostId: string,
+  limit = 3,
+): Promise<BlogPostCard[]> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+    })
+    .from(blogPosts)
+    .where(
+      and(
+        eq(blogPosts.status, "published"),
+        ne(blogPosts.id, excludePostId),
+      ),
+    )
+    .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+    .limit(limit);
+
+  const tagMap = await attachTagsToPosts(rows);
+  return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
 }
