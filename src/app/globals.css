@@ -1,5 +1,6 @@
 @import url("https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@400;500;600;700&family=Bebas+Neue&family=Gothic+A1:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+@import "@neondatabase/auth/ui/tailwind";
 
 :root {
   --background: #023757;

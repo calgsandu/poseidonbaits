@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import "./globals.css";
+import { AuthProvider } from "@/components/auth/auth-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
 import { getVisibleCategories } from "@/lib/db/queries";
@@ -25,11 +26,13 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="ro" className="h-full antialiased">
+    <html lang="ro" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
-        <Navbar categories={navCategories} />
-        <main className="flex-1">{children}</main>
-        <Footer categories={navCategories} />
+        <AuthProvider>
+          <Navbar categories={navCategories} />
+          <main className="flex-1">{children}</main>
+          <Footer categories={navCategories} />
+        </AuthProvider>
       </body>
     </html>
   );

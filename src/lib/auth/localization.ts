@@ -1,0 +1,30 @@
+export const authLocalization = {
+  EMAIL: "Email",
+  EMAIL_REQUIRED: "Emailul este obligatoriu",
+  FORGOT_PASSWORD: "Resetare parolă",
+  FORGOT_PASSWORD_ACTION: "Trimite link-ul de resetare",
+  FORGOT_PASSWORD_DESCRIPTION:
+    "Introdu adresa de email și îți trimitem imediat instrucțiunile de resetare.",
+  FORGOT_PASSWORD_EMAIL:
+    "Ți-am trimis un email cu link-ul pentru resetarea parolei.",
+  FORGOT_PASSWORD_LINK: "Ai uitat parola?",
+  NAME: "Nume",
+  NEW_PASSWORD: "Parolă nouă",
+  OR_CONTINUE_WITH: "sau continuă cu",
+  PASSWORD: "Parolă",
+  PASSWORD_REQUIRED: "Parola este obligatorie",
+  REQUEST_FAILED: "Cererea nu a putut fi procesată",
+  RESET_PASSWORD: "Alege o parolă nouă",
+  RESET_PASSWORD_ACTION: "Salvează parola nouă",
+  RESET_PASSWORD_DESCRIPTION: "Introdu noua parolă pentru contul tău.",
+  RESET_PASSWORD_SUCCESS: "Parola a fost schimbată cu succes.",
+  SIGN_IN: "Autentificare",
+  SIGN_IN_ACTION: "Intră în cont",
+  SIGN_IN_DESCRIPTION: "Introdu datele tale pentru a accesa contul Poseidon Baits.",
+  SIGN_IN_WITH: "Continuă cu",
+  SIGN_OUT: "Deconectare",
+  SIGN_UP: "Creează cont",
+  SIGN_UP_ACTION: "Creează contul",
+  SIGN_UP_DESCRIPTION:
+    "Deschide-ți un cont pentru comenzi rapide, favorite și istoric.",
+} as const;

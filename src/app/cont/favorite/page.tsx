@@ -1,10 +1,14 @@
 import { WishlistView } from "@/components/shop/wishlist-view";
+import { requireAuth } from "@/lib/auth/helpers";
 
 export const metadata = {
   title: "Produse favorite — Poseidon Baits",
 };
+export const dynamic = "force-dynamic";
 
-export default function WishlistPage() {
+export default async function WishlistPage() {
+  await requireAuth();
+
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">

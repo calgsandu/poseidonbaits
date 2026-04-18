@@ -639,7 +639,7 @@ async function upsertCategories(typeSlugToId: Record<string, number>) {
         })
         .where(eq(categories.id, id));
     } else {
-      const [inserted] = await db
+      const insertedRows = await db
         .insert(categories)
         .values({
           name: c.name,
@@ -648,7 +648,13 @@ async function upsertCategories(typeSlugToId: Record<string, number>) {
           sortOrder: c.sortOrder,
           isVisible: true,
         })
-        .returning();
+        .returning({ id: categories.id });
+
+      const inserted = insertedRows[0];
+      if (!inserted) {
+        throw new Error(`Failed to insert category ${c.slug}`);
+      }
+
       id = inserted.id;
     }
     catSlugToId[c.slug] = id;
@@ -707,7 +713,7 @@ async function upsertProducts(
         })
         .where(eq(products.id, productId));
     } else {
-      const [inserted] = await db
+      const insertedRows = await db
         .insert(products)
         .values({
           name: p.name,
@@ -723,7 +729,13 @@ async function upsertProducts(
           promotionLabel: p.promotionLabel ?? null,
           weight: p.weight ?? null,
         })
-        .returning();
+        .returning({ id: products.id });
+
+      const inserted = insertedRows[0];
+      if (!inserted) {
+        throw new Error(`Failed to insert product ${p.slug}`);
+      }
+
       productId = inserted.id;
     }
 

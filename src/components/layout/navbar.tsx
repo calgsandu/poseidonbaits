@@ -6,6 +6,7 @@ import {
   Heart,
   Menu,
   Newspaper,
+  Package,
   Phone,
   Search,
   ShoppingCart,
@@ -13,6 +14,10 @@ import {
   X,
 } from "lucide-react";
 import { useState } from "react";
+import { SignOutButton } from "@/components/auth/sign-out-button";
+import { UserMenu } from "@/components/auth/user-menu";
+import { authClient } from "@/lib/auth/client";
+import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 import { SITE, type NavCategory } from "@/lib/constants";
 import { useCartCount } from "@/lib/stores/cart-store";
 import { useWishlistCount } from "@/lib/stores/wishlist-store";
@@ -22,10 +27,12 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [mobileSearch, setMobileSearch] = useState(false);
   const hydrated = useHydrated();
+  const { data: session } = authClient.useSession();
   const cartCount = useCartCount();
   const wishlistCount = useWishlistCount();
   const cartBadge = hydrated ? cartCount : 0;
   const wishlistBadge = hydrated ? wishlistCount : 0;
+  const initials = getUserInitials(session?.user?.name, session?.user?.email);
 
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-primary)] text-white shadow-lg shadow-black/20">
@@ -109,9 +116,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
               {cartBadge}
             </span>
           </Link>
-          <Link href="/autentificare" aria-label="Cont" className="hidden sm:block">
-            <User className="h-5 w-5" />
-          </Link>
+          <UserMenu />
         </div>
       </div>
 
@@ -162,14 +167,6 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
             <div className="flex items-center justify-between px-5 pb-4 pt-6">
               <div className="flex items-center gap-3">
                 <Link
-                  href="/autentificare"
-                  aria-label="Cont"
-                  onClick={() => setMobileOpen(false)}
-                  className="transition hover:text-[var(--color-primary-hover)]"
-                >
-                  <User className="h-6 w-6" />
-                </Link>
-                <Link
                   href="/cont/favorite"
                   aria-label="Favorite"
                   onClick={() => setMobileOpen(false)}
@@ -201,6 +198,56 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
             </div>
 
             <div className="flex-1 overflow-y-auto px-5 py-4">
+              {session?.user ? (
+                <div className="mb-5 rounded-[1.75rem] border border-black/6 bg-[var(--color-surface)] p-3">
+                  <Link
+                    href="/cont"
+                    onClick={() => setMobileOpen(false)}
+                    className="block rounded-[1.3rem] bg-white px-4 py-4 shadow-sm transition hover:bg-sky-50"
+                  >
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary-light)]">
+                      Cont activ
+                    </p>
+                    <div className="mt-3 flex items-center gap-3">
+                      <div className="flex h-11 w-11 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-sm font-bold text-white">
+                        {initials}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="truncate text-sm font-semibold">
+                          {getUserDisplayName(session.user.name)}
+                        </p>
+                        <p className="truncate text-xs text-[var(--color-text-muted)]">
+                          {session.user.email}
+                        </p>
+                      </div>
+                    </div>
+                  </Link>
+
+                  <div className="mt-2 grid gap-1">
+                    <Link
+                      href="/cont/comenzi"
+                      onClick={() => setMobileOpen(false)}
+                      className="flex items-center gap-3 rounded-2xl px-3 py-3 text-sm font-medium transition hover:bg-white"
+                    >
+                      <Package className="h-4 w-4" />
+                      Comenzile mele
+                    </Link>
+                    <SignOutButton
+                      className="flex items-center gap-3 rounded-2xl px-3 py-3 text-left text-sm font-medium text-rose-600 transition hover:bg-white"
+                    />
+                  </div>
+                </div>
+              ) : (
+                <Link
+                  href="/autentificare"
+                  onClick={() => setMobileOpen(false)}
+                  className="mb-5 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-3 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)]"
+                >
+                  <User className="h-4 w-4" />
+                  Intră în cont
+                </Link>
+              )}
+
               <ul className="space-y-1.5">
                 {categories.map((cat) => (
                   <li key={cat.slug}>

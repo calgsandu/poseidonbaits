@@ -15,6 +15,13 @@
       "when": 1776371741990,
       "tag": "0001_striped_mandarin",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776467187733,
+      "tag": "0002_wandering_black_queen",
+      "breakpoints": true
     }
   ]
 }
