@@ -108,7 +108,7 @@ export function ProductDetail({ product }: Props) {
       maxStock: selectedVariant?.stock ?? 99,
     });
     setAdded(true);
-    setTimeout(() => setAdded(false), 2000);
+    setTimeout(() => setAdded(false), 5000);
   };
 
   const onToggleWishlist = () => {
@@ -303,7 +303,11 @@ export function ProductDetail({ product }: Props) {
               product.variants.length > 0 && (!selectedVariant || !inStock)
             }
             onClick={onAddToCart}
-            className="flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-xs font-bold uppercase tracking-[0.12em] text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider"
+            className={`flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] transition disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider ${
+              added
+                ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_22px_rgba(210,255,67,0.55)]"
+                : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+            }`}
           >
             {added ? (
               <>

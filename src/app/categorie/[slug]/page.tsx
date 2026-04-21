@@ -114,7 +114,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           </p>
         </div>
 
-        <div className="mb-4 flex items-center justify-between gap-3 lg:hidden">
+        <div className="mb-4 flex items-center justify-end gap-3 lg:hidden">
           <FilterSidebar filters={filters} priceBounds={priceBounds} />
         </div>
 

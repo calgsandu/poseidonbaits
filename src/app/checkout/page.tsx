@@ -1,10 +1,33 @@
 import { CheckoutView } from "@/components/shop/checkout-view";
+import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+import { getDefaultAddressForUser } from "@/lib/db/account-queries";
+
+export const dynamic = "force-dynamic";
 
 export const metadata = {
   title: "Finalizare comandă — Poseidon Baits",
 };
 
-export default function CheckoutPage() {
+export default async function CheckoutPage() {
+  const currentUser = await getCurrentUserWithProfile();
+  const defaultAddress = currentUser
+    ? await getDefaultAddressForUser(currentUser.session.user.id)
+    : null;
+
+  const initialValues = currentUser
+    ? {
+        email: currentUser.session.user.email ?? "",
+        fullName:
+          defaultAddress?.fullName ?? currentUser.session.user.name ?? "",
+        phone: defaultAddress?.phone ?? currentUser.profile?.phone ?? "",
+        street: defaultAddress?.street ?? "",
+        city: defaultAddress?.city ?? "",
+        region: defaultAddress?.region ?? "",
+        postalCode: defaultAddress?.postalCode ?? "",
+        notes: "",
+      }
+    : null;
+
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
@@ -16,7 +39,10 @@ export default function CheckoutPage() {
         </p>
 
         <div className="mt-8">
-          <CheckoutView />
+          <CheckoutView
+            initialValues={initialValues}
+            isAuthenticated={!!currentUser}
+          />
         </div>
       </div>
     </div>

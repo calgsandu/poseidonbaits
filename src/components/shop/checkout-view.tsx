@@ -22,7 +22,7 @@ type FormState = {
   notes: string;
 };
 
-const initialForm: FormState = {
+const emptyForm: FormState = {
   email: "",
   fullName: "",
   phone: "",
@@ -33,17 +33,42 @@ const initialForm: FormState = {
   notes: "",
 };
 
-export function CheckoutView() {
+type CheckoutViewProps = {
+  initialValues?: FormState | null;
+  isAuthenticated?: boolean;
+};
+
+export function CheckoutView({
+  initialValues,
+  isAuthenticated = false,
+}: CheckoutViewProps = {}) {
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
   const clear = useCartStore((s) => s.clear);
   const router = useRouter();
-  const [form, setForm] = useState<FormState>(initialForm);
+  const [form, setForm] = useState<FormState>(
+    () => initialValues ?? emptyForm,
+  );
   const [error, setError] = useState<string | null>(null);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [pending, startTransition] = useTransition();
 
   if (!hydrated) {
     return <div className="h-64 rounded-2xl bg-white ring-1 ring-black/5" />;
+  }
+
+  if (pending || isSubmitting) {
+    return (
+      <div className="flex min-h-[420px] flex-col items-center justify-center rounded-2xl bg-white p-10 text-center shadow-sm ring-1 ring-black/5">
+        <div className="h-10 w-10 animate-spin rounded-full border-4 border-[var(--color-surface)] border-t-[var(--color-primary)]" />
+        <p className="mt-5 font-display text-xl uppercase tracking-wide">
+          Verificăm comanda
+        </p>
+        <p className="mt-2 max-w-md text-sm text-[var(--color-text-muted)]">
+          Te redirecționăm imediat ce checkout-ul este confirmat.
+        </p>
+      </div>
+    );
   }
 
   if (items.length === 0) {
@@ -72,7 +97,10 @@ export function CheckoutView() {
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    if (pending || isSubmitting) return;
+
     setError(null);
+    setIsSubmitting(true);
     const payload = {
       email: form.email.trim(),
       fullName: form.fullName.trim(),
@@ -95,6 +123,7 @@ export function CheckoutView() {
       const result = await placeOrder(payload);
       if (!result.ok) {
         setError(result.error);
+        setIsSubmitting(false);
         return;
       }
       clear();
@@ -113,6 +142,12 @@ export function CheckoutView() {
           <h2 className="font-display text-xl uppercase tracking-wide">
             Date de contact
           </h2>
+          {isAuthenticated && (
+            <p className="mt-2 text-xs text-[var(--color-text-muted)]">
+              Datele sunt pre-completate din contul tău. Le poți ajusta pentru
+              această comandă.
+            </p>
+          )}
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
             <Field
               label="Nume complet"
@@ -265,10 +300,10 @@ export function CheckoutView() {
 
           <button
             type="submit"
-            disabled={pending}
+            disabled={pending || isSubmitting}
             className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] hover:text-white focus-visible:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:text-white"
           >
-            {pending ? "Se procesează..." : "Plasează comanda"}
+            {pending || isSubmitting ? "Se procesează..." : "Plasează comanda"}
           </button>
           <Link
             href="/cos"

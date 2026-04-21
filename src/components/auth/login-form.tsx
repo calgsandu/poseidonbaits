@@ -5,7 +5,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { signInWithCredentials } from "@/actions/auth";
+import { authClient } from "@/lib/auth/client";
+import { getSafeRedirectPath } from "@/lib/auth/redirects";
 import { signInSchema, type SignInInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
 
@@ -29,7 +30,6 @@ export function LoginForm({
     formState: { errors, isSubmitting },
     handleSubmit,
     register,
-    setError,
   } = useForm<SignInInput>({
     defaultValues: { email: "", password: "", redirectTo },
     resolver: zodResolver(signInSchema),
@@ -39,18 +39,18 @@ export function LoginForm({
     setFormError(null);
 
     startTransition(async () => {
-      const result = await signInWithCredentials(values);
+      const { error } = await authClient.signIn.email({
+        email: values.email,
+        password: values.password,
+      });
 
-      if (!result.ok) {
-        setFormError(result.message);
-        for (const [field, messages] of Object.entries(result.fieldErrors ?? {})) {
-          if (!messages?.[0]) continue;
-          setError(field as keyof SignInInput, { message: messages[0], type: "server" });
-        }
+      if (error) {
+        setFormError("Emailul sau parola sunt incorecte.");
         return;
       }
 
-      router.replace(result.redirectTo);
+      const safeRedirect = getSafeRedirectPath(values.redirectTo);
+      router.replace(safeRedirect);
       router.refresh();
     });
   });

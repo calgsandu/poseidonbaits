@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowLeft, PackageSearch } from "lucide-react";
 import { requireAuth } from "@/lib/auth/helpers";
@@ -8,6 +9,8 @@ export const dynamic = "force-dynamic";
 export const metadata = {
   title: "Comenzile mele — Poseidon Baits",
 };
+
+const PLACEHOLDER = "/backgroundcategorii.png";
 
 const ORDER_STATUS: Record<
   | "pending"
@@ -67,7 +70,7 @@ export default async function AccountOrdersPage() {
 
   return (
     <div className="min-h-[calc(100vh-11rem)] bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-6xl px-4 py-10 lg:px-6 lg:py-14">
+      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
         <Link
           href="/cont"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[var(--color-primary-light)] transition hover:text-[var(--color-primary)]"
@@ -115,20 +118,43 @@ export default async function AccountOrdersPage() {
           <div className="mt-8 grid gap-4">
             {orders.map((order) => {
               const status = ORDER_STATUS[order.status];
+              const itemCount = order.items.reduce(
+                (sum, i) => sum + i.quantity,
+                0,
+              );
 
               return (
                 <article
                   key={order.id}
-                  className="rounded-[2rem] border border-black/5 bg-white p-5 shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg sm:p-6"
+                  className="overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
                 >
-                  <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                    <div>
-                      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
-                        Număr comandă
-                      </p>
-                      <h2 className="mt-2 font-display text-3xl uppercase tracking-[0.05em]">
-                        {order.orderNumber}
-                      </h2>
+                  <div className="flex flex-col gap-4 border-b border-black/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
+                    <div className="grid gap-4 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
+                          Număr comandă
+                        </p>
+                        <h2 className="mt-1 break-words font-display text-xl uppercase tracking-[0.05em] sm:text-3xl">
+                          {order.orderNumber}
+                        </h2>
+                      </div>
+                      <div className="hidden h-10 w-px bg-black/10 sm:block" />
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                          Dată
+                        </p>
+                        <p className="mt-1 text-sm font-semibold break-words">
+                          {formatDate(order.createdAt)}
+                        </p>
+                      </div>
+                      <div className="min-w-0">
+                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                          Total
+                        </p>
+                        <p className="mt-1 text-sm font-semibold break-words">
+                          {formatMoney(order.total, order.currency)}
+                        </p>
+                      </div>
                     </div>
 
                     <span
@@ -138,28 +164,51 @@ export default async function AccountOrdersPage() {
                     </span>
                   </div>
 
-                  <dl className="mt-6 grid gap-4 sm:grid-cols-3">
-                    <div className="rounded-2xl bg-[var(--color-surface)] px-4 py-3">
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-                        Dată
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold">{formatDate(order.createdAt)}</dd>
-                    </div>
-                    <div className="rounded-2xl bg-[var(--color-surface)] px-4 py-3">
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-                        Total
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold">
-                        {formatMoney(order.total, order.currency)}
-                      </dd>
-                    </div>
-                    <div className="rounded-2xl bg-[var(--color-surface)] px-4 py-3">
-                      <dt className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-                        Cont
-                      </dt>
-                      <dd className="mt-2 text-sm font-semibold">Comandă salvată în profil</dd>
-                    </div>
-                  </dl>
+                  <div className="p-4 sm:p-6">
+                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                      Produse ({itemCount})
+                    </p>
+                    {order.items.length === 0 ? (
+                      <p className="mt-3 text-sm text-[var(--color-text-muted)]">
+                        Produsele acestei comenzi nu mai sunt disponibile.
+                      </p>
+                    ) : (
+                      <ul className="mt-3 grid gap-3">
+                        {order.items.map((item) => (
+                          <li
+                            key={item.id}
+                            className="flex flex-col gap-3 rounded-2xl bg-[var(--color-surface)] p-3 min-[480px]:flex-row min-[480px]:items-center min-[480px]:gap-4"
+                          >
+                            <div className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl bg-white">
+                              <Image
+                                src={item.imageUrl ?? PLACEHOLDER}
+                                alt={item.productName}
+                                fill
+                                sizes="56px"
+                                className="object-cover"
+                              />
+                            </div>
+                            <div className="min-w-0 flex-1">
+                              <p className="text-sm font-semibold leading-tight break-words">
+                                {item.productName}
+                              </p>
+                              {item.variantInfo && (
+                                <p className="mt-1 text-xs leading-relaxed break-words text-[var(--color-text-muted)]">
+                                  {item.variantInfo}
+                                </p>
+                              )}
+                              <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
+                                {item.quantity} × {formatMoney(item.unitPrice, order.currency)}
+                              </p>
+                            </div>
+                            <p className="text-sm font-semibold min-[480px]:shrink-0">
+                              {formatMoney(item.totalPrice, order.currency)}
+                            </p>
+                          </li>
+                        ))}
+                      </ul>
+                    )}
+                  </div>
                 </article>
               );
             })}

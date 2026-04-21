@@ -2,7 +2,8 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { Heart, ShoppingCart } from "lucide-react";
+import { Check, Heart, ShoppingCart } from "lucide-react";
+import { useEffect, useRef, useState } from "react";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -45,6 +46,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   const active = hydrated && isWishlisted;
+  const [added, setAdded] = useState(false);
+  const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    return () => {
+      if (addedTimer.current) clearTimeout(addedTimer.current);
+    };
+  }, []);
 
   const onAddToCart = () => {
     addToCart({
@@ -61,6 +70,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       quantity: 1,
       maxStock: 99,
     });
+    setAdded(true);
+    if (addedTimer.current) clearTimeout(addedTimer.current);
+    addedTimer.current = setTimeout(() => setAdded(false), 5000);
   };
 
   return (
@@ -132,9 +144,17 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             type="button"
             onClick={onAddToCart}
             aria-label={`Adaugă ${product.name} în coș`}
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-sm transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white sm:h-11 sm:w-11"
+            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm transition sm:h-11 sm:w-11 ${
+              added
+                ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
+                : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+            }`}
           >
-            <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
+            {added ? (
+              <Check className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+            ) : (
+              <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
+            )}
           </button>
         </div>
       </div>

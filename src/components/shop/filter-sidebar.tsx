@@ -5,16 +5,19 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { CategoryFilterType } from "@/lib/db/queries";
 
+type CategoryFilterOption = { id: number; name: string; slug: string };
+
 type Props = {
   filters: CategoryFilterType[];
   priceBounds: { min: number; max: number };
+  categories?: CategoryFilterOption[];
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-export function FilterSidebar({ filters, priceBounds }: Props) {
+export function FilterSidebar({ filters, priceBounds, categories }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
@@ -89,14 +92,34 @@ export function FilterSidebar({ filters, priceBounds }: Props) {
     });
   };
 
+  const selectedCategoryIds = useMemo(() => {
+    const raw = searchParams.get("cat");
+    if (!raw) return new Set<number>();
+    return new Set(
+      raw
+        .split(",")
+        .map((s) => Number(s))
+        .filter((n) => Number.isFinite(n) && n > 0),
+    );
+  }, [searchParams]);
+
+  const toggleCategory = (categoryId: number) => {
+    const current = new Set(selectedCategoryIds);
+    if (current.has(categoryId)) current.delete(categoryId);
+    else current.add(categoryId);
+    updateParam("cat", current.size === 0 ? null : Array.from(current).join(","));
+  };
+
   const hasActiveFilters =
     !!currentPriceMin ||
     !!currentPriceMax ||
+    selectedCategoryIds.size > 0 ||
     filters.some((f) => searchParams.get(`opt_${f.typeSlug}`));
 
   const activeFilterCount =
     (currentPriceMin ? 1 : 0) +
     (currentPriceMax ? 1 : 0) +
+    selectedCategoryIds.size +
     filters.reduce(
       (count, f) => count + (selectedByType[f.typeId]?.size ?? 0),
       0,
@@ -229,6 +252,66 @@ export function FilterSidebar({ filters, priceBounds }: Props) {
         </section>
       )}
 
+      {categories && categories.length > 0 && (
+        <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
+          <div className="mb-3 flex items-center justify-between gap-3">
+            <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+              Categorii
+            </h3>
+            {selectedCategoryIds.size > 0 && (
+              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+                {selectedCategoryIds.size}
+              </span>
+            )}
+          </div>
+          <ul className="space-y-1.5">
+            {categories.map((c) => {
+              const checked = selectedCategoryIds.has(c.id);
+              return (
+                <li key={c.id}>
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] transition ${
+                      checked
+                        ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
+                        : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+                    }`}
+                  >
+                    <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleCategory(c.id)}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className="h-4 w-4 rounded-[4px] border-2 bg-white transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-secondary)]"
+                        style={{
+                          borderColor: checked
+                            ? "var(--color-primary)"
+                            : "var(--color-primary-light)",
+                        }}
+                      />
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="pointer-events-none absolute h-3 w-3 text-[var(--color-primary)] opacity-0 transition peer-checked:opacity-100"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 8.5l3.2 3.2L13 5" />
+                      </svg>
+                    </span>
+                    <span className="leading-snug">{c.name}</span>
+                  </label>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      )}
+
       {filters.map((f) => (
         <section
           key={f.typeId}
@@ -249,13 +332,40 @@ export function FilterSidebar({ filters, priceBounds }: Props) {
               const checked = selectedByType[f.typeId]?.has(v.id) ?? false;
               return (
                 <li key={v.id}>
-                  <label className="flex cursor-pointer items-center gap-3 rounded-xl px-2 py-2 text-sm text-[var(--color-primary)] transition hover:bg-[var(--color-surface)]">
-                    <input
-                      type="checkbox"
-                      checked={checked}
-                      onChange={() => toggleOption(f.typeSlug, v.id)}
-                      className="h-4 w-4 rounded border-black/20 text-[var(--color-secondary)] focus:ring-[var(--color-secondary)]"
-                    />
+                  <label
+                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] transition ${
+                      checked
+                        ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
+                        : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+                    }`}
+                  >
+                    <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
+                      <input
+                        type="checkbox"
+                        checked={checked}
+                        onChange={() => toggleOption(f.typeSlug, v.id)}
+                        className="peer sr-only"
+                      />
+                      <span
+                        className="h-4 w-4 rounded-[4px] border-2 bg-white transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-secondary)]"
+                        style={{
+                          borderColor: checked
+                            ? "var(--color-primary)"
+                            : "var(--color-primary-light)",
+                        }}
+                      />
+                      <svg
+                        viewBox="0 0 16 16"
+                        className="pointer-events-none absolute h-3 w-3 text-[var(--color-primary)] opacity-0 transition peer-checked:opacity-100"
+                        fill="none"
+                        stroke="currentColor"
+                        strokeWidth={2.5}
+                        strokeLinecap="round"
+                        strokeLinejoin="round"
+                      >
+                        <path d="M3 8.5l3.2 3.2L13 5" />
+                      </svg>
+                    </span>
                     <span className="leading-snug">{v.value}</span>
                   </label>
                 </li>
@@ -302,7 +412,7 @@ export function FilterSidebar({ filters, priceBounds }: Props) {
             className="absolute inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute right-0 top-0 flex h-full w-80 max-w-[90vw] flex-col bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xl">
+          <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[90vw] flex-col bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xl">
             <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
               <h2 className="font-display text-lg uppercase">Filtre</h2>
               <button

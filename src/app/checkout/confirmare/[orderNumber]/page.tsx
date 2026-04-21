@@ -154,7 +154,7 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/magazin"
-              className="flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)]"
+              className="flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
             >
               Continuă cumpărăturile
             </Link>

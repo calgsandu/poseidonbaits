@@ -1,4 +1,4 @@
-import { and, asc, desc, eq, gte, inArray, lte, ne, sql } from "drizzle-orm";
+import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -249,6 +249,216 @@ export async function getProductsByCategory(
   }));
 
   return { items, total };
+}
+
+export type ShopProductFilters = {
+  categoryIds?: number[];
+  priceMin?: number;
+  priceMax?: number;
+  search?: string;
+  sort?: "featured" | "price-asc" | "price-desc" | "newest";
+  page?: number;
+  pageSize?: number;
+};
+
+export async function getShopProducts(
+  filters: ShopProductFilters = {},
+): Promise<{ items: CategoryProductCard[]; total: number }> {
+  const {
+    categoryIds,
+    priceMin,
+    priceMax,
+    search,
+    sort = "featured",
+    page = 1,
+    pageSize = 24,
+  } = filters;
+
+  const conds = [eq(products.isActive, true)];
+  if (categoryIds && categoryIds.length > 0) {
+    conds.push(inArray(products.categoryId, categoryIds));
+  }
+  if (typeof priceMin === "number") {
+    conds.push(gte(products.basePrice, priceMin.toString()));
+  }
+  if (typeof priceMax === "number") {
+    conds.push(lte(products.basePrice, priceMax.toString()));
+  }
+  const trimmedSearch = search?.trim();
+  if (trimmedSearch) {
+    const tokens = trimmedSearch
+      .split(/\s+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+    const STRIP_FROM = "ăâîșşțţ- ";
+    const STRIP_TO = "aaisstt";
+    const SPACE_FROM = "ăâîșşțţ-";
+    const SPACE_TO = "aaisstt ";
+    const stripNormalize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[ăâ]/g, "a")
+        .replace(/î/g, "i")
+        .replace(/[șş]/g, "s")
+        .replace(/[țţ]/g, "t")
+        .replace(/[\s-]/g, "");
+    const spaceNormalize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[ăâ]/g, "a")
+        .replace(/î/g, "i")
+        .replace(/[șş]/g, "s")
+        .replace(/[țţ]/g, "t")
+        .replace(/-/g, " ");
+    const FUZZY_THRESHOLD = 0.5;
+    for (const token of tokens) {
+      const stripped = stripNormalize(token);
+      const spaced = spaceNormalize(token);
+      const ilikePattern = `%${stripped}%`;
+      const canFuzzy = stripped.length >= 4;
+      const tokenCond = or(
+        sql`translate(lower(${products.name}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(coalesce(${products.description}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(${products.slug}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(coalesce(${products.weight}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`EXISTS (
+          SELECT 1 FROM ${categories} c
+          WHERE c.id = ${products.categoryId}
+            AND translate(lower(c.name), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}
+        )`,
+        sql`EXISTS (
+          SELECT 1 FROM ${productVariants} pv
+          JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id
+          JOIN ${variantOptionValues} vov ON vov.id = pvo.option_value_id
+          WHERE pv.product_id = ${products.id}
+            AND translate(lower(vov.value), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}
+        )`,
+        ...(canFuzzy
+          ? [
+              sql`word_similarity(${spaced}, translate(lower(${products.name}), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
+              sql`word_similarity(${spaced}, translate(lower(coalesce(${products.description}, '')), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
+              sql`EXISTS (
+                SELECT 1 FROM ${categories} c
+                WHERE c.id = ${products.categoryId}
+                  AND word_similarity(${spaced}, translate(lower(c.name), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}
+              )`,
+              sql`EXISTS (
+                SELECT 1 FROM ${productVariants} pv
+                JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id
+                JOIN ${variantOptionValues} vov ON vov.id = pvo.option_value_id
+                WHERE pv.product_id = ${products.id}
+                  AND word_similarity(${spaced}, translate(lower(vov.value), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}
+              )`,
+            ]
+          : []),
+      );
+      if (tokenCond) conds.push(tokenCond);
+    }
+  }
+
+  const orderBy = (() => {
+    switch (sort) {
+      case "price-asc":
+        return [asc(products.basePrice), asc(products.name)];
+      case "price-desc":
+        return [desc(products.basePrice), asc(products.name)];
+      case "newest":
+        return [desc(products.createdAt), asc(products.name)];
+      case "featured":
+      default:
+        return [
+          desc(products.isFeatured),
+          asc(products.sortOrder),
+          asc(products.name),
+        ];
+    }
+  })();
+
+  const where = and(...conds);
+
+  const totalRows = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(products)
+    .where(where);
+  const total = totalRows[0]?.count ?? 0;
+
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const items: CategoryProductCard[] = rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+
+  return { items, total };
+}
+
+export async function getShopPriceBounds(categoryIds?: number[]) {
+  const conds = [eq(products.isActive, true)];
+  if (categoryIds && categoryIds.length > 0) {
+    conds.push(inArray(products.categoryId, categoryIds));
+  }
+  const rows = await db
+    .select({
+      minPrice: sql<string | null>`min(${products.basePrice})`,
+      maxPrice: sql<string | null>`max(${products.basePrice})`,
+    })
+    .from(products)
+    .where(and(...conds));
+  const min = rows[0]?.minPrice ? Number(rows[0].minPrice) : 0;
+  const max = rows[0]?.maxPrice ? Number(rows[0].maxPrice) : 0;
+  return { min, max };
 }
 
 export async function getCategoryPriceBounds(categoryId: number) {

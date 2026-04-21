@@ -11,10 +11,16 @@ import {
   products,
 } from "@/lib/db/schema";
 import { SHIPPING } from "@/lib/constants";
+import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 
 const cartItemSchema = z.object({
-  productId: z.string().uuid(),
-  variantId: z.string().uuid().nullable(),
+  productId: z
+    .string()
+    .uuid("Coșul conține un produs invalid sau expirat. Adaugă produsul din nou."),
+  variantId: z
+    .string()
+    .uuid("Coșul conține o variantă invalidă sau expirată. Adaugă produsul din nou.")
+    .nullable(),
   quantity: z.number().int().positive().max(99),
   optionsLabel: z.string().nullable().optional(),
 });
@@ -50,10 +56,21 @@ export async function placeOrder(
 ): Promise<PlaceOrderResult> {
   const parsed = placeOrderSchema.safeParse(raw);
   if (!parsed.success) {
+    const cartIdIssue = parsed.error.issues.find((issue) => {
+      const path = issue.path.join(".");
+      return path.endsWith("productId") || path.endsWith("variantId");
+    });
+    if (cartIdIssue) {
+      return { ok: false, error: cartIdIssue.message };
+    }
+
     const first = parsed.error.issues[0];
     return { ok: false, error: first?.message ?? "Date invalide" };
   }
   const input = parsed.data;
+
+  const currentUser = await getCurrentUserWithProfile();
+  const userId = currentUser?.session.user.id ?? null;
 
   const variantIds = input.items
     .map((i) => i.variantId)
@@ -146,8 +163,8 @@ export async function placeOrder(
     .insert(orders)
     .values({
       orderNumber,
-      userId: null,
-      guestEmail: input.email,
+      userId,
+      guestEmail: userId ? null : input.email,
       status: "pending",
       subtotal: subtotal.toFixed(2),
       shippingCost: shippingCost.toFixed(2),
@@ -199,6 +216,7 @@ export async function placeOrder(
     orderId: inserted.id,
     oldStatus: null,
     newStatus: "pending",
+    changedBy: userId,
     note: "Comandă plasată",
   });
 
