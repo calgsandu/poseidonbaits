@@ -3,14 +3,29 @@ import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { Navbar } from "@/components/layout/navbar";
 import { Footer } from "@/components/layout/footer";
-import { getVisibleCategories } from "@/lib/db/queries";
-import { NAV_CATEGORIES } from "@/lib/constants";
+import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
+import { NAV_CATEGORIES, type NavCategory } from "@/lib/constants";
 
 export const metadata: Metadata = {
   title: "Poseidon Baits — Nadă profesională pentru pescuit",
   description:
     "SRL Poseidon Baits — magazin online de nadă profesională pentru carp fishing. Testate în regim de competiție. Cantemir, Moldova.",
 };
+
+function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
+  const parents = flat.filter((c) => !c.parentId);
+  return parents.map((p) => {
+    const subcategories = flat
+      .filter((c) => c.parentId === p.id)
+      .sort((a, b) => a.sortOrder - b.sortOrder || a.name.localeCompare(b.name))
+      .map((c) => ({ name: c.name, slug: c.slug }));
+    return {
+      name: p.name,
+      slug: p.slug,
+      ...(subcategories.length > 0 ? { subcategories } : {}),
+    };
+  });
+}
 
 export default async function RootLayout({
   children,
@@ -19,7 +34,7 @@ export default async function RootLayout({
   try {
     const dbCategories = await getVisibleCategories();
     if (dbCategories.length > 0) {
-      navCategories = dbCategories.map((c) => ({ name: c.name, slug: c.slug }));
+      navCategories = buildNavTree(dbCategories);
     }
   } catch {
     // DB unreachable — fall back to NAV_CATEGORIES so the site still renders.

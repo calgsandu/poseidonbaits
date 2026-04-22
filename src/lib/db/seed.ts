@@ -1,5 +1,5 @@
 import "dotenv/config";
-import { eq } from "drizzle-orm";
+import { and, eq, inArray, notInArray } from "drizzle-orm";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -15,14 +15,38 @@ import {
   variantOptionValues,
 } from "./schema";
 
+// ─── helpers ───────────────────────────────────────────────────────────────
+
+function toSlug(s: string) {
+  return s
+    .toLowerCase()
+    .replace(/ă|â/g, "a")
+    .replace(/î/g, "i")
+    .replace(/ș|ş/g, "s")
+    .replace(/ț|ţ/g, "t")
+    .replace(/&/g, "si")
+    .replace(/\//g, "-")
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-|-$/g, "");
+}
+
+// ─── types ──────────────────────────────────────────────────────────────────
+
 type OptionTypeSeed = { name: string; slug: string; values: string[] };
 
 type CategorySeed = {
   name: string;
   slug: string;
+  parentSlug?: string;
   description: string;
   sortOrder: number;
   optionTypeSlugs: string[];
+};
+
+type VariantSeed = {
+  price: number;
+  stock?: number;
+  options: Array<{ typeSlug: string; value: string }>;
 };
 
 type ProductSeed = {
@@ -38,12 +62,10 @@ type ProductSeed = {
   promotionLabel?: string;
   weight?: string;
   imageUrl: string;
-  variants: Array<{
-    price: number;
-    stock?: number;
-    options: Array<{ typeSlug: string; value: string }>;
-  }>;
+  variants: VariantSeed[];
 };
+
+// ─── option types ────────────────────────────────────────────────────────────
 
 const OPTION_TYPES: OptionTypeSeed[] = [
   {
@@ -70,509 +92,823 @@ const OPTION_TYPES: OptionTypeSeed[] = [
       "TARE GLAZURATE",
       "HALF-HALF",
       "SOLUBILE",
-      "Solubil",
-      "Semi-solubil",
-      "Tare Melci",
-      "Rotund",
-      "Dumbells",
+      "Standard",
+      "Mixed",
+      "Large",
+      "Sălbatică XXL",
     ],
   },
   {
     name: "Gramaj",
     slug: "gramaj",
-    values: ["0.8 kg", "1 kg", "1.3 kg", "3 kg", "20 kg"],
+    values: ["250 gr", "0.8 kg", "1 kg", "1.3 kg", "3 kg", "20 kg/box", "1 l"],
   },
-  { name: "Volum", slug: "volum", values: ["30 ml", "250 ml", "500 ml"] },
   {
-    name: "Aromă",
-    slug: "aroma",
-    values: [
-      "Duchesse",
-      "Mulberry",
-      "Mango",
-      "Tutti Frutti",
-      "Ananas & Banana",
-      "Squid & Cranberry",
-      "Squid & Prună",
-      "Monster Crab",
-      "Krill",
-      "Usturoi",
-      "Piersic & Piper Negru",
-      "Porumb",
-      "Trandafir",
-      "Căpșună",
-      "Scopex",
-      "Natural",
-      "Ananas",
-      "Prună",
-    ],
+    name: "Volum",
+    slug: "volum",
+    values: ["30 ml", "250 ml", "500 ml"],
   },
 ];
 
+// ─── categories ─────────────────────────────────────────────────────────────
+
 const CATEGORIES: CategorySeed[] = [
+  // ── top-level ──────────────────────────────────────────────────────────────
   {
     name: "Pop-ups",
     slug: "pop-ups",
     description: "Nadă flotantă pentru prezentări perfecte, testată în competiții.",
     sortOrder: 10,
-    optionTypeSlugs: ["diametru", "tip", "aroma"],
+    optionTypeSlugs: ["diametru"],
   },
   {
     name: "Wafters",
     slug: "wafters",
     description: "Nadă neutru-echilibrată, ideală pentru montaje pop-up sensibile.",
     sortOrder: 20,
-    optionTypeSlugs: ["diametru", "aroma"],
+    optionTypeSlugs: ["diametru"],
   },
   {
-    name: "Boilies",
-    slug: "boilies",
-    description: "Boilies de cârlig și pentru nădit, în game solubile și tari.",
+    name: "Alune Tigrate",
+    slug: "alune-tigrate",
+    description: "Alune tigrate, semințe preparate și produse derivate pentru carp.",
     sortOrder: 30,
-    optionTypeSlugs: ["diametru", "tip", "gramaj", "aroma"],
+    optionTypeSlugs: [],
   },
   {
-    name: "Groundbait",
-    slug: "groundbait",
-    description: "Pastă solubilă și mixuri pentru nădire rapidă.",
+    name: "Boilies de Cârlig",
+    slug: "boilies-carlig",
+    description: "Boilies de cârlig Competition, testate în regim de competiție.",
     sortOrder: 40,
-    optionTypeSlugs: ["gramaj", "aroma"],
+    optionTypeSlugs: ["tip", "diametru"],
   },
   {
-    name: "MIX p-u PVA",
-    slug: "mix-pva",
-    description: "Mixuri uscate pentru săculeți PVA, perfect calibrate.",
+    name: "Cânepă",
+    slug: "canepa",
+    description: "Semințe de cânepă și derivate pentru momire.",
     sortOrder: 50,
-    optionTypeSlugs: ["gramaj", "aroma"],
+    optionTypeSlugs: ["gramaj"],
+  },
+  {
+    name: "Mix pentru PVA",
+    slug: "mix-pva",
+    description: "Mixuri uscate pentru săculeți și pungi PVA.",
+    sortOrder: 60,
+    optionTypeSlugs: ["gramaj"],
+  },
+  {
+    name: "Boilies pentru Nădit",
+    slug: "boilies-nadit",
+    description: "Boilies pentru nădire în cantități mari — solubil, semi-solubil și tare.",
+    sortOrder: 70,
+    optionTypeSlugs: [],
   },
   {
     name: "Pelete",
     slug: "pelete",
     description: "Pelete aromate pentru nădire și PVA.",
-    sortOrder: 60,
-    optionTypeSlugs: ["diametru", "gramaj", "aroma"],
-  },
-  {
-    name: "Semințe",
-    slug: "seminte",
-    description: "Alune tigrate, cânepă și semințe preparate pentru carp.",
-    sortOrder: 70,
-    optionTypeSlugs: ["tip", "gramaj", "aroma"],
-  },
-  {
-    name: "Feeder",
-    slug: "feeder",
-    description: "Nadă pentru pescuitul la feeder.",
     sortOrder: 80,
-    optionTypeSlugs: ["gramaj", "aroma"],
+    optionTypeSlugs: [],
   },
   {
-    name: "Pasta",
+    name: "Pastă Solubilă",
     slug: "pasta-solubila",
     description: "Pastă solubilă pentru îmbrăcarea momelilor.",
     sortOrder: 90,
-    optionTypeSlugs: ["gramaj", "aroma"],
+    optionTypeSlugs: ["gramaj"],
   },
   {
-    name: "Aditivi",
-    slug: "aditivi",
-    description: "Melasă, sirop de porumb, arome spray și aditivi lichizi.",
+    name: "Aditivi Lichizi",
+    slug: "aditivi-lichizi",
+    description: "Melasă, CSL, sirop de porumb și aditivi lichizi aromatizați.",
     sortOrder: 100,
-    optionTypeSlugs: ["volum", "aroma"],
+    optionTypeSlugs: [],
+  },
+  {
+    name: "Arome Spray",
+    slug: "arome-spray",
+    description: "Arome lichide concentrate spray 30 ml.",
+    sortOrder: 110,
+    optionTypeSlugs: ["volum"],
+  },
+
+  // ── Alune Tigrate ► subcategories ─────────────────────────────────────────
+  {
+    name: "Tigernuts Uscate",
+    slug: "tigernuts-uscate",
+    parentSlug: "alune-tigrate",
+    description: "Alune tigrate uscate Standard, Mixed și Large.",
+    sortOrder: 31,
+    optionTypeSlugs: ["tip", "gramaj"],
+  },
+  {
+    name: "Alune pentru Cârlig",
+    slug: "alune-carlig",
+    parentSlug: "alune-tigrate",
+    description: "Alune tigrate aromatizate, borcan 120 gr vacuum.",
+    sortOrder: 32,
+    optionTypeSlugs: ["tip"],
+  },
+  {
+    name: "Produse Derivate",
+    slug: "derivate-alune",
+    parentSlug: "alune-tigrate",
+    description: "Extract, făină, spărtură și mixuri din alune tigrate preparate.",
+    sortOrder: 33,
+    optionTypeSlugs: ["gramaj"],
+  },
+
+  // ── Boilies pentru Nădit ► subcategories ──────────────────────────────────
+  {
+    name: "Solubil 24mm",
+    slug: "boilies-nadit-solubil",
+    parentSlug: "boilies-nadit",
+    description: "Boilies pentru nădit solubil 24 mm.",
+    sortOrder: 71,
+    optionTypeSlugs: ["gramaj"],
+  },
+  {
+    name: "Semi-Solubil",
+    slug: "boilies-nadit-semi-solubil",
+    parentSlug: "boilies-nadit",
+    description: "Boilies pentru nădit semi-solubil 20 mm și 24 mm.",
+    sortOrder: 72,
+    optionTypeSlugs: ["diametru", "gramaj"],
+  },
+  {
+    name: "Tare",
+    slug: "boilies-nadit-tare",
+    parentSlug: "boilies-nadit",
+    description: "Boilies pentru nădit tare 16 mm, 20 mm, 24 mm.",
+    sortOrder: 73,
+    optionTypeSlugs: ["diametru", "gramaj"],
+  },
+  {
+    name: "Tare Melci",
+    slug: "boilies-nadit-tare-melci",
+    parentSlug: "boilies-nadit",
+    description: "Boilies pentru nădit tare melci 16 mm și 20 mm.",
+    sortOrder: 74,
+    optionTypeSlugs: ["diametru", "gramaj"],
+  },
+
+  // ── Pelete ► subcategories ─────────────────────────────────────────────────
+  {
+    name: "Method Feeder 2-3mm",
+    slug: "pelete-method-feeder",
+    parentSlug: "pelete",
+    description: "Pelete Method Feeder 2-3 mm.",
+    sortOrder: 81,
+    optionTypeSlugs: ["gramaj"],
+  },
+  {
+    name: "Crap & Amur 4-6mm",
+    slug: "pelete-crap-amur",
+    parentSlug: "pelete",
+    description: "Pelete Method Crap & Amur 4-6 mm.",
+    sortOrder: 82,
+    optionTypeSlugs: ["gramaj"],
+  },
+
+  // ── Aditivi Lichizi ► subcategories ───────────────────────────────────────
+  {
+    name: "Melasă",
+    slug: "melasa",
+    parentSlug: "aditivi-lichizi",
+    description: "Melasă lichidă în diferite arome.",
+    sortOrder: 101,
+    optionTypeSlugs: ["volum"],
+  },
+  {
+    name: "CSL",
+    slug: "csl",
+    parentSlug: "aditivi-lichizi",
+    description: "Corn Steep Liquor — atractant proteic puternic.",
+    sortOrder: 102,
+    optionTypeSlugs: ["volum"],
+  },
+  {
+    name: "Sirop de Porumb",
+    slug: "sirop-porumb",
+    parentSlug: "aditivi-lichizi",
+    description: "Sirop de porumb dulce-atrăgător.",
+    sortOrder: 103,
+    optionTypeSlugs: ["volum"],
+  },
+  {
+    name: "Aditivi Clasici",
+    slug: "aditivi-clasici",
+    parentSlug: "aditivi-lichizi",
+    description: "Aditivi lichizi clasici în diferite arome.",
+    sortOrder: 104,
+    optionTypeSlugs: ["volum"],
   },
 ];
 
-const PRODUCTS: ProductSeed[] = [
+// Slugs that exist in old seed and should be hidden (replaced by new structure)
+const OLD_CATEGORY_SLUGS = ["boilies", "groundbait", "feeder", "seminte", "aditivi"];
+
+// ─── products ────────────────────────────────────────────────────────────────
+
+// Pop-ups: each aroma = 1 product, variants = diametru (45 lei each)
+const POP_UP_AROMAS = [
+  "Duchesse",
+  "Mulberry",
+  "Mango",
+  "Tutti Frutti",
+  "Ananas & Banana",
+  "Squid & Cranberry",
+  "Krill",
+  "Usturoi",
+  "Piersic & Piper Negru",
+  "Trandafir Duo Roz/Orange",
+  "Porumb",
+  "Bubble Gum Duo Roș/Alb",
+  "Fructe de Pădure Duo Roș/Galben",
+  "Amur & Novac Flumino",
+  "Căpșună Flumino",
+];
+
+const POP_UP_DIAMETERS = ["8 mm", "10 mm", "12 mm", "10 mm dumbells"];
+
+const popUpProducts: ProductSeed[] = POP_UP_AROMAS.map((aroma, i) => ({
+  name: `Pop-up ${aroma}`,
+  slug: `pop-up-${toSlug(aroma)}`,
+  categorySlug: "pop-ups",
+  description: `Pop-up ${aroma} 22 gr — nadă flotantă testată în competiții.`,
+  basePrice: 45,
+  isFeatured: i < 3,
+  isNew: i === 0,
+  weight: "22 gr",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: POP_UP_DIAMETERS.map((d) => ({
+    price: 45,
+    stock: 20,
+    options: [{ typeSlug: "diametru", value: d }],
+  })),
+}));
+
+// Wafters: each aroma = 1 product, variants = diametru (45 lei each)
+// Note: Mulberry #17 has no 5-7mm bandum in pricelist — skipped for that aroma
+const WAFTER_AROMAS = [
+  "Duchesse",
+  "Mulberry",
+  "Mango",
+  "Tutti Frutti",
+  "Ananas & Banana",
+  "Squid & Cranberry",
+  "Krill",
+  "Usturoi",
+  "Piersic & Piper Negru",
+  "Trandafir Duo Roz/Orange",
+  "Porumb",
+  "Bubble Gum Duo Roș/Alb",
+  "Fructe de Pădure Duo Roș/Galben",
+  "Amur & Novac Flumino",
+  "Căpșună",
+];
+
+const WAFTER_DIAMETERS = ["5-7 mm bandum", "8 mm dumbells", "10 mm dumbells"];
+
+const wafterProducts: ProductSeed[] = WAFTER_AROMAS.map((aroma, i) => ({
+  name: `Wafters ${aroma}`,
+  slug: `wafters-${toSlug(aroma)}`,
+  categorySlug: "wafters",
+  description: `Wafters ${aroma} 22 gr — plutire neutră pentru montaje discrete.`,
+  basePrice: 45,
+  isFeatured: i < 2,
+  weight: "22 gr",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: WAFTER_DIAMETERS.map(
+    (d) => ({ price: 45, stock: 15, options: [{ typeSlug: "diametru", value: d }] }),
+  ),
+}));
+
+// Boilies de Cârlig: each aroma = 1 product with 13 variants
+// HALF-HALF is 52 lei for Squid&Pruna, Monster Crab, Tiger Nuts; 50 for Squid&Cranberry
+function boiliesCarligVariants(halfHalfPrice: number): VariantSeed[] {
+  const v: VariantSeed[] = [];
+  for (const d of ["10 mm", "14 mm", "16 mm", "20 mm"]) {
+    v.push({ price: 50, stock: 15, options: [{ typeSlug: "tip", value: "TARE" }, { typeSlug: "diametru", value: d }] });
+  }
+  for (const d of ["10 mm", "14 mm", "16 mm", "20 mm"]) {
+    v.push({ price: 50, stock: 15, options: [{ typeSlug: "tip", value: "TARE GLAZURATE" }, { typeSlug: "diametru", value: d }] });
+  }
+  for (const d of ["14 mm", "16 mm", "20 mm"]) {
+    v.push({ price: halfHalfPrice, stock: 10, options: [{ typeSlug: "tip", value: "HALF-HALF" }, { typeSlug: "diametru", value: d }] });
+  }
+  for (const d of ["16 mm", "20 mm"]) {
+    v.push({ price: 50, stock: 10, options: [{ typeSlug: "tip", value: "SOLUBILE" }, { typeSlug: "diametru", value: d }] });
+  }
+  return v;
+}
+
+const boiliesCarligProducts: ProductSeed[] = [
   {
-    name: "Pop-up Duchesse",
-    slug: "pop-up-duchesse",
-    categorySlug: "pop-ups",
-    description: "Pop-up floral-dulce, arome intense de Duchesse.",
-    basePrice: 49,
+    name: "Boilies de Cârlig Squid & Cranberry Competition",
+    slug: "boilies-carlig-squid-cranberry",
+    categorySlug: "boilies-carlig",
+    description: "Boilies de cârlig Squid & Cranberry Competition — profil fishmeal cu note fructate.",
+    basePrice: 50,
     isFeatured: true,
-    isNew: true,
-    weight: "22 gr",
-    imageUrl: "/hero2.png",
-    variants: [
-      {
-        price: 49,
-        stock: 20,
-        options: [
-          { typeSlug: "diametru", value: "10 mm" },
-          { typeSlug: "tip", value: "Rotund" },
-          { typeSlug: "aroma", value: "Duchesse" },
-        ],
-      },
-      {
-        price: 49,
-        stock: 15,
-        options: [
-          { typeSlug: "diametru", value: "12 mm" },
-          { typeSlug: "tip", value: "Rotund" },
-          { typeSlug: "aroma", value: "Duchesse" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Pop-up Ananas & Banana",
-    slug: "pop-up-ananas-banana",
-    categorySlug: "pop-ups",
-    description: "Combinație tropicală cu note dulci-acrișoare.",
-    basePrice: 49,
-    isFeatured: true,
-    weight: "22 gr",
-    imageUrl: "/hero3.png",
-    variants: [
-      {
-        price: 49,
-        options: [
-          { typeSlug: "diametru", value: "8 mm" },
-          { typeSlug: "tip", value: "Rotund" },
-          { typeSlug: "aroma", value: "Ananas & Banana" },
-        ],
-      },
-      {
-        price: 49,
-        options: [
-          { typeSlug: "diametru", value: "12 mm" },
-          { typeSlug: "tip", value: "Rotund" },
-          { typeSlug: "aroma", value: "Ananas & Banana" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Pop-up Mulberry",
-    slug: "pop-up-mulberry",
-    categorySlug: "pop-ups",
-    description: "Aromă de dud copt, foarte apreciată vara.",
-    basePrice: 45,
-    compareAtPrice: 55,
     isPromotion: true,
-    promotionLabel: "-18%",
-    weight: "22 gr",
+    promotionLabel: "Bestseller",
+    weight: "250 gr",
     imageUrl: "/hero1.png",
-    variants: [
-      {
-        price: 45,
-        options: [
-          { typeSlug: "diametru", value: "10 mm" },
-          { typeSlug: "tip", value: "Rotund" },
-          { typeSlug: "aroma", value: "Mulberry" },
-        ],
-      },
-    ],
+    variants: boiliesCarligVariants(50),
   },
   {
-    name: "Wafters Mulberry",
-    slug: "wafters-mulberry",
-    categorySlug: "wafters",
-    description: "Wafters cu plutire neutră pentru prezentări discrete.",
-    basePrice: 45,
-    isFeatured: true,
-    weight: "45 gr",
-    imageUrl: "/backgroundcategorii.png",
-    variants: [
-      {
-        price: 45,
-        options: [
-          { typeSlug: "diametru", value: "10 mm dumbells" },
-          { typeSlug: "aroma", value: "Mulberry" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Wafters Squid & Cranberry",
-    slug: "wafters-squid-cranberry",
-    categorySlug: "wafters",
-    description: "Profil fishmeal intens cu note fructate.",
-    basePrice: 45,
-    isNew: true,
-    weight: "45 gr",
-    imageUrl: "/hero2.png",
-    variants: [
-      {
-        price: 45,
-        options: [
-          { typeSlug: "diametru", value: "8 mm dumbells" },
-          { typeSlug: "aroma", value: "Squid & Cranberry" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Boilies Competition Squid & Prună",
-    slug: "boilies-competition-squid-pruna",
-    categorySlug: "boilies",
-    description: "Boilies de cârlig de competiție, premiate pe parcursul sezonului.",
+    name: "Boilies de Cârlig Squid & Prună & Piper Negru Competition",
+    slug: "boilies-carlig-squid-pruna-piper",
+    categorySlug: "boilies-carlig",
+    description: "Boilies de cârlig Squid & Prună & Piper Negru Competition — combinație câștigătoare.",
     basePrice: 50,
     isFeatured: true,
     weight: "250 gr",
-    imageUrl: "/hero1.png",
-    variants: [
-      {
-        price: 50,
-        options: [
-          { typeSlug: "diametru", value: "20 mm" },
-          { typeSlug: "tip", value: "TARE" },
-          { typeSlug: "aroma", value: "Squid & Prună" },
-        ],
-      },
-      {
-        price: 52,
-        options: [
-          { typeSlug: "diametru", value: "20 mm" },
-          { typeSlug: "tip", value: "HALF-HALF" },
-          { typeSlug: "aroma", value: "Squid & Prună" },
-        ],
-      },
-      {
-        price: 50,
-        options: [
-          { typeSlug: "diametru", value: "16 mm" },
-          { typeSlug: "tip", value: "SOLUBILE" },
-          { typeSlug: "aroma", value: "Squid & Prună" },
-        ],
-      },
-    ],
+    imageUrl: "/hero2.png",
+    variants: boiliesCarligVariants(52),
   },
   {
-    name: "Boilies Nădit Scopex",
-    slug: "boilies-nadit-scopex",
-    categorySlug: "boilies",
-    description: "Boilies pentru nădire în cantități mari, aromă clasică Scopex.",
-    basePrice: 90,
-    weight: "3 kg",
+    name: "Boilies de Cârlig Monster Crab Competition",
+    slug: "boilies-carlig-monster-crab",
+    categorySlug: "boilies-carlig",
+    description: "Boilies de cârlig Monster Crab Competition — atractant puternic pentru crap mare.",
+    basePrice: 50,
+    weight: "250 gr",
     imageUrl: "/hero3.png",
-    variants: [
-      {
-        price: 90,
-        options: [
-          { typeSlug: "diametru", value: "20 mm" },
-          { typeSlug: "tip", value: "Tare Melci" },
-          { typeSlug: "gramaj", value: "3 kg" },
-          { typeSlug: "aroma", value: "Scopex" },
-        ],
-      },
-      {
-        price: 30,
-        options: [
-          { typeSlug: "diametru", value: "20 mm" },
-          { typeSlug: "tip", value: "Solubil" },
-          { typeSlug: "gramaj", value: "0.8 kg" },
-          { typeSlug: "aroma", value: "Scopex" },
-        ],
-      },
-    ],
+    variants: boiliesCarligVariants(52),
   },
   {
-    name: "Groundbait Fishmeal & Squid",
-    slug: "groundbait-fishmeal-squid",
-    categorySlug: "groundbait",
-    description: "Mix de nădă fishmeal pentru carp mari.",
-    basePrice: 44,
-    compareAtPrice: 55,
-    isPromotion: true,
-    promotionLabel: "-20%",
-    weight: "1 kg",
-    imageUrl: "/hero3.png",
-    variants: [
-      {
-        price: 44,
-        options: [
-          { typeSlug: "gramaj", value: "1 kg" },
-          { typeSlug: "aroma", value: "Squid & Cranberry" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "MIX PVA Monster Crab",
-    slug: "mix-pva-monster-crab",
-    categorySlug: "mix-pva",
-    description: "Mix uscat special pentru săculeți PVA.",
-    basePrice: 28,
-    weight: "0.8 kg",
+    name: "Boilies de Cârlig Tiger Nuts Competition",
+    slug: "boilies-carlig-tiger-nuts",
+    categorySlug: "boilies-carlig",
+    description: "Boilies de cârlig Tiger Nuts Competition — aromă clasică de alune tigrate.",
+    basePrice: 50,
+    isNew: true,
+    weight: "250 gr",
     imageUrl: "/hero1.png",
-    variants: [
-      {
-        price: 28,
-        options: [
-          { typeSlug: "gramaj", value: "0.8 kg" },
-          { typeSlug: "aroma", value: "Monster Crab" },
-        ],
-      },
-      {
-        price: 40,
-        options: [
-          { typeSlug: "gramaj", value: "1.3 kg" },
-          { typeSlug: "aroma", value: "Monster Crab" },
-        ],
-      },
-    ],
+    variants: boiliesCarligVariants(52),
   },
+];
+
+// Cânepă: fiecare produs = tip de produs diferit
+const canepaProducts: ProductSeed[] = [
   {
-    name: "Pelete Halibut Krill",
-    slug: "pelete-halibut-krill",
-    categorySlug: "pelete",
-    description: "Pelete Halibut bogate în krill, perfect pentru momit.",
-    basePrice: 35,
+    name: "Semințe de Cânepă",
+    slug: "seminte-canepa",
+    categorySlug: "canepa",
+    description: "Semințe de cânepă crude, 1 kg.",
+    basePrice: 75,
     weight: "1 kg",
     imageUrl: "/hero2.png",
+    variants: [{ price: 75, stock: 30, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Semințe de Cânepă Preparată",
+    slug: "seminte-canepa-preparata",
+    categorySlug: "canepa",
+    description: "Semințe de cânepă preparate (fierte și fermentate), 1 kg.",
+    basePrice: 78,
+    weight: "1 kg",
+    imageUrl: "/hero3.png",
+    variants: [{ price: 78, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Semințe de Cânepă Preparată Cili",
+    slug: "seminte-canepa-preparata-cili",
+    categorySlug: "canepa",
+    description: "Semințe de cânepă preparate cu extract de chilli, 1 kg.",
+    basePrice: 78,
+    weight: "1 kg",
+    imageUrl: "/hero1.png",
+    variants: [{ price: 78, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Făină de Cânepă Prăjită",
+    slug: "faina-canepa-prajita",
+    categorySlug: "canepa",
+    description: "Făină de cânepă prăjită — atractant nutritiv puternic, 1 kg.",
+    basePrice: 80,
+    weight: "1 kg",
+    imageUrl: "/hero2.png",
+    variants: [{ price: 80, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+];
+
+// Mix PVA: fiecare aromă = produs separat, variante = gramaj
+const MIX_PVA_AROMAS = [
+  { name: "Tigernuts Competition", price08: 0, price13: 110 },
+  { name: "Squid & Cranberry Competition", price08: 0, price13: 0 },
+  { name: "Squid & Prună & Piper Competition", price08: 0, price13: 0 },
+  { name: "Monster Crab Competition", price08: 0, price13: 0 },
+  { name: "Prună", price08: 0, price13: 0 },
+  { name: "Căpșună", price08: 0, price13: 0 },
+  { name: "Krill", price08: 0, price13: 0 },
+  { name: "Miere & Usturoi", price08: 0, price13: 0 },
+];
+
+const mixPvaProducts: ProductSeed[] = MIX_PVA_AROMAS.map((a, i) => ({
+  name: `Mix PVA ${a.name}`,
+  slug: `mix-pva-${toSlug(a.name)}`,
+  categorySlug: "mix-pva",
+  description: `Mix uscat pentru săculeți și pungi PVA — ${a.name}.`,
+  basePrice: a.price13 > 0 ? a.price13 : a.price08,
+  weight: "0.8 kg / 1.3 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    ...(a.price08 > 0 ? [{ price: a.price08, stock: 15, options: [{ typeSlug: "gramaj", value: "0.8 kg" }] }] : [
+      { price: 0, stock: 15, options: [{ typeSlug: "gramaj", value: "0.8 kg" }] },
+    ]),
+    { price: a.price13, stock: 15, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] },
+  ],
+}));
+
+// Tigernuts Uscate
+const tigernutsUscateProducts: ProductSeed[] = [
+  {
+    name: "Tigernuts Standard",
+    slug: "tigernuts-standard",
+    categorySlug: "tigernuts-uscate",
+    description: "Alune tigrate standard, selectate, uscate.",
+    basePrice: 57,
+    weight: "1 kg / 20 kg/box",
+    imageUrl: "/hero3.png",
     variants: [
-      {
-        price: 35,
-        options: [
-          { typeSlug: "diametru", value: "8 mm" },
-          { typeSlug: "gramaj", value: "1 kg" },
-          { typeSlug: "aroma", value: "Krill" },
-        ],
-      },
-      {
-        price: 30,
-        options: [
-          { typeSlug: "diametru", value: "8 mm" },
-          { typeSlug: "gramaj", value: "0.8 kg" },
-          { typeSlug: "aroma", value: "Krill" },
-        ],
-      },
+      { price: 57, stock: 50, options: [{ typeSlug: "tip", value: "Standard" }, { typeSlug: "gramaj", value: "1 kg" }] },
+      { price: 54, stock: 5, options: [{ typeSlug: "tip", value: "Standard" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
+    ],
+  },
+  {
+    name: "Tigernuts Mixed",
+    slug: "tigernuts-mixed",
+    categorySlug: "tigernuts-uscate",
+    description: "Alune tigrate mixed (amestec dimensiuni), uscate.",
+    basePrice: 62,
+    weight: "1 kg / 20 kg/box",
+    imageUrl: "/hero1.png",
+    variants: [
+      { price: 62, stock: 40, options: [{ typeSlug: "tip", value: "Mixed" }, { typeSlug: "gramaj", value: "1 kg" }] },
+      { price: 59, stock: 5, options: [{ typeSlug: "tip", value: "Mixed" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
     ],
   },
   {
     name: "Tigernuts Large",
     slug: "tigernuts-large",
-    categorySlug: "seminte",
-    description: "Alune tigrate mari, selecționate, gata de folosire.",
-    basePrice: 65,
-    isFeatured: true,
-    weight: "1 kg",
-    imageUrl: "/hero3.png",
-    variants: [
-      {
-        price: 65,
-        options: [
-          { typeSlug: "tip", value: "TARE" },
-          { typeSlug: "gramaj", value: "1 kg" },
-          { typeSlug: "aroma", value: "Natural" },
-        ],
-      },
-      {
-        price: 900,
-        options: [
-          { typeSlug: "tip", value: "TARE" },
-          { typeSlug: "gramaj", value: "20 kg" },
-          { typeSlug: "aroma", value: "Natural" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Alune pentru cârlig Ananas",
-    slug: "alune-carlig-ananas",
-    categorySlug: "seminte",
-    description: "Alune tigrate aromatizate, preparate pentru cârlig.",
-    basePrice: 25,
-    weight: "200 gr",
+    categorySlug: "tigernuts-uscate",
+    description: "Alune tigrate Large (selectate mari), uscate.",
+    basePrice: 0,
+    weight: "20 kg/box",
     imageUrl: "/hero2.png",
     variants: [
-      {
-        price: 25,
-        options: [
-          { typeSlug: "tip", value: "Dumbells" },
-          { typeSlug: "aroma", value: "Ananas" },
-        ],
-      },
-      {
-        price: 25,
-        options: [
-          { typeSlug: "tip", value: "Dumbells" },
-          { typeSlug: "aroma", value: "Prună" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Feeder Mix Porumb",
-    slug: "feeder-mix-porumb",
-    categorySlug: "feeder",
-    description: "Nadă specială pentru feeder.",
-    basePrice: 40,
-    weight: "1 kg",
-    imageUrl: "/hero1.png",
-    variants: [
-      {
-        price: 40,
-        options: [
-          { typeSlug: "gramaj", value: "1 kg" },
-          { typeSlug: "aroma", value: "Porumb" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Pastă solubilă Căpșună",
-    slug: "pasta-solubila-capsuna",
-    categorySlug: "pasta-solubila",
-    description: "Pastă solubilă pentru îmbrăcarea momelilor.",
-    basePrice: 30,
-    weight: "0.8 kg",
-    imageUrl: "/hero2.png",
-    variants: [
-      {
-        price: 30,
-        options: [
-          { typeSlug: "gramaj", value: "0.8 kg" },
-          { typeSlug: "aroma", value: "Căpșună" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Aromă spray Tutti Frutti",
-    slug: "aroma-spray-tutti-frutti",
-    categorySlug: "aditivi",
-    description: "Aromă concentrată spray 30 ml pentru boost rapid.",
-    basePrice: 45,
-    weight: "30 ml",
-    imageUrl: "/hero3.png",
-    variants: [
-      {
-        price: 45,
-        options: [
-          { typeSlug: "volum", value: "30 ml" },
-          { typeSlug: "aroma", value: "Tutti Frutti" },
-        ],
-      },
-    ],
-  },
-  {
-    name: "Melasă lichidă",
-    slug: "melasa-lichida",
-    categorySlug: "aditivi",
-    description: "Melasă pură pentru boost nutritiv.",
-    basePrice: 55,
-    weight: "500 ml",
-    imageUrl: "/hero1.png",
-    variants: [
-      {
-        price: 30,
-        options: [
-          { typeSlug: "volum", value: "250 ml" },
-          { typeSlug: "aroma", value: "Natural" },
-        ],
-      },
-      {
-        price: 55,
-        options: [
-          { typeSlug: "volum", value: "500 ml" },
-          { typeSlug: "aroma", value: "Natural" },
-        ],
-      },
+      { price: 0, stock: 0, options: [{ typeSlug: "tip", value: "Large" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
     ],
   },
 ];
+
+// Alune pentru Cârlig: fiecare aromă = produs, variante = tip (Standard / Sălbatică XXL)
+const ALUNE_CARLIG_AROMAS = ["Natural", "Scopex", "Ananas", "Mango", "Prună"];
+
+const aluneCarligProducts: ProductSeed[] = ALUNE_CARLIG_AROMAS.map((aroma, i) => ({
+  name: `Alune Tigrate pentru Cârlig ${aroma}`,
+  slug: `alune-carlig-${toSlug(aroma)}`,
+  categorySlug: "alune-carlig",
+  description: `Alune tigrate pentru cârlig aromatizate ${aroma} — borcan 120 gr vacuum.`,
+  basePrice: 35,
+  weight: "120 gr",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    { price: 35, stock: 25, options: [{ typeSlug: "tip", value: "Standard" }] },
+    { price: 40, stock: 20, options: [{ typeSlug: "tip", value: "Sălbatică XXL" }] },
+  ],
+}));
+
+// Produse Derivate din Alune Tigrate
+const derivateAluneProducts: ProductSeed[] = [
+  {
+    name: "Tigernuts Extract",
+    slug: "tigernuts-extract",
+    categorySlug: "derivate-alune",
+    description: "Extract de alune tigrate 1 l — 8 unități per cutie.",
+    basePrice: 210,
+    weight: "1 l",
+    imageUrl: "/hero1.png",
+    variants: [{ price: 210, stock: 20, options: [{ typeSlug: "gramaj", value: "1 l" }] }],
+  },
+  {
+    name: "Făină de Alune Tigrate",
+    slug: "faina-alune-tigrate",
+    categorySlug: "derivate-alune",
+    description: "Făină de alune tigrate, 1 kg.",
+    basePrice: 60,
+    weight: "1 kg",
+    imageUrl: "/hero2.png",
+    variants: [{ price: 60, stock: 30, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Spărtură de Alune Tigrate Standard",
+    slug: "spartura-alune-tigrate-standard",
+    categorySlug: "derivate-alune",
+    description: "Spărtură de alune tigrate Standard, uscate, 1 kg.",
+    basePrice: 60,
+    weight: "1 kg",
+    imageUrl: "/hero3.png",
+    variants: [{ price: 60, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Mix de Alune Tigrate Preparate",
+    slug: "mix-alune-tigrate-preparate",
+    categorySlug: "derivate-alune",
+    description: "Mix de alune tigrate preparate (fierte și fermentate), 1 kg.",
+    basePrice: 87,
+    weight: "1 kg",
+    imageUrl: "/hero1.png",
+    variants: [{ price: 87, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Spărtură de Alune Tigrate Preparate",
+    slug: "spartura-alune-tigrate-preparate",
+    categorySlug: "derivate-alune",
+    description: "Spărtură de alune tigrate preparate, 1 kg.",
+    basePrice: 87,
+    weight: "1 kg",
+    imageUrl: "/hero2.png",
+    variants: [{ price: 87, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+  {
+    name: "Mix de Semințe Preparate",
+    slug: "mix-seminte-preparate",
+    categorySlug: "derivate-alune",
+    description: "Mix de semințe preparate (alune tigrate, porumb, cânepă), 1 kg.",
+    basePrice: 30,
+    weight: "1 kg",
+    imageUrl: "/hero3.png",
+    variants: [{ price: 30, stock: 40, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
+  },
+];
+
+// Boilies pentru Nădit: arome × subcategorii
+const BOILIES_NADIT_AROMAS = [
+  "Căpșună", "Trandafir", "Mango", "Porumb", "Scopex", "Frankfurther",
+  "Squid & Fructe de Pădure", "Krill",
+  "Tigernuts Competition", "Squid & Cranberry Competition",
+  "Squid & Prună & Piper Competition", "Monster Crab Competition",
+];
+
+function boiliesNaditVariants(diametre: string[]): VariantSeed[] {
+  const v: VariantSeed[] = [];
+  for (const d of diametre) {
+    v.push({ price: 0, stock: 10, options: [{ typeSlug: "diametru", value: d }, { typeSlug: "gramaj", value: "0.8 kg" }] });
+    v.push({ price: 0, stock: 10, options: [{ typeSlug: "diametru", value: d }, { typeSlug: "gramaj", value: "3 kg" }] });
+  }
+  return v;
+}
+
+const boiliesNaditSolubilProducts: ProductSeed[] = BOILIES_NADIT_AROMAS.map((aroma, i) => ({
+  name: `Boilies Nădit Solubil ${aroma}`,
+  slug: `boilies-nadit-solubil-${toSlug(aroma)}`,
+  categorySlug: "boilies-nadit-solubil",
+  description: `Boilies pentru nădit solubil 24 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 3 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: boiliesNaditVariants(["24 mm"]),
+}));
+
+const boiliesNaditSemiSolubilProducts: ProductSeed[] = BOILIES_NADIT_AROMAS.map((aroma, i) => ({
+  name: `Boilies Nădit Semi-Solubil ${aroma}`,
+  slug: `boilies-nadit-semi-solubil-${toSlug(aroma)}`,
+  categorySlug: "boilies-nadit-semi-solubil",
+  description: `Boilies pentru nădit semi-solubil 20 mm și 24 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 3 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: boiliesNaditVariants(["20 mm", "24 mm"]),
+}));
+
+const boiliesNaditTareProducts: ProductSeed[] = BOILIES_NADIT_AROMAS.map((aroma, i) => ({
+  name: `Boilies Nădit Tare ${aroma}`,
+  slug: `boilies-nadit-tare-${toSlug(aroma)}`,
+  categorySlug: "boilies-nadit-tare",
+  description: `Boilies pentru nădit tare 16 mm, 20 mm, 24 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 3 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: boiliesNaditVariants(["16 mm", "20 mm", "24 mm"]),
+}));
+
+const boiliesNaditTareMelciProducts: ProductSeed[] = BOILIES_NADIT_AROMAS.map((aroma, i) => ({
+  name: `Boilies Nădit Tare Melci ${aroma}`,
+  slug: `boilies-nadit-tare-melci-${toSlug(aroma)}`,
+  categorySlug: "boilies-nadit-tare-melci",
+  description: `Boilies pentru nădit tare melci 16 mm și 20 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 3 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: boiliesNaditVariants(["16 mm", "20 mm"]),
+}));
+
+// Pelete
+const PELETE_AROMAS = [
+  "Căpșună", "Trandafir", "Krill", "Mango", "Scopex", "Green Betain Flumino",
+  "Squid & Cranberry Competition", "Squid & Prună & Piper Competition",
+  "Monster Crab Competition", "Tigernuts Competition",
+];
+
+const peleteMethodFeederProducts: ProductSeed[] = PELETE_AROMAS.map((aroma, i) => ({
+  name: `Pelete Method Feeder ${aroma}`,
+  slug: `pelete-method-feeder-${toSlug(aroma)}`,
+  categorySlug: "pelete-method-feeder",
+  description: `Pelete Method Feeder 2-3 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 1 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    { price: 0, stock: 15, options: [{ typeSlug: "gramaj", value: "0.8 kg" }] },
+    { price: 0, stock: 15, options: [{ typeSlug: "gramaj", value: "1 kg" }] },
+  ],
+}));
+
+const peleteCrapAmurProducts: ProductSeed[] = PELETE_AROMAS.map((aroma, i) => ({
+  name: `Pelete Crap & Amur ${aroma}`,
+  slug: `pelete-crap-amur-${toSlug(aroma)}`,
+  categorySlug: "pelete-crap-amur",
+  description: `Pelete Method Crap & Amur 4-6 mm — ${aroma}.`,
+  basePrice: 0,
+  weight: "0.8 kg / 1 kg",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    { price: 0, stock: 15, options: [{ typeSlug: "gramaj", value: "0.8 kg" }] },
+    { price: 0, stock: 15, options: [{ typeSlug: "gramaj", value: "1 kg" }] },
+  ],
+}));
+
+// Pastă Solubilă
+const pastaSolubilaProduse: ProductSeed[] = [
+  { name: "Pastă Solubilă Squid & Cranberry", slug: "pasta-solubila-squid-cranberry", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Cranberry 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Squid & Prună & Piper Negru", slug: "pasta-solubila-squid-pruna-piper", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Prună & Piper Negru 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero2.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Monster Crab", slug: "pasta-solubila-monster-crab", categorySlug: "pasta-solubila", description: "Pastă solubilă Monster Crab 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero3.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Prună", slug: "pasta-solubila-pruna", categorySlug: "pasta-solubila", description: "Pastă solubilă Prună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Căpșună", slug: "pasta-solubila-capsuna", categorySlug: "pasta-solubila", description: "Pastă solubilă Căpșună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero2.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Krill", slug: "pasta-solubila-krill", categorySlug: "pasta-solubila", description: "Pastă solubilă Krill 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero3.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Miere & Usturoi", slug: "pasta-solubila-miere-usturoi", categorySlug: "pasta-solubila", description: "Pastă solubilă Miere & Usturoi 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+];
+
+// Melasă — subcategorie a Aditivi Lichizi
+const MELASA_AROME = ["Căpșună", "Trandafir", "Prună", "Usturoi", "Natural"];
+const melasaProduse: ProductSeed[] = MELASA_AROME.map((aroma, i) => ({
+  name: `Melasă ${aroma}`,
+  slug: `melasa-${toSlug(aroma)}`,
+  categorySlug: "melasa",
+  description: `Melasă lichidă ${aroma}.`,
+  basePrice: 0,
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    { price: 0, stock: 15, options: [{ typeSlug: "volum", value: "250 ml" }] },
+    { price: 0, stock: 15, options: [{ typeSlug: "volum", value: "500 ml" }] },
+  ],
+}));
+
+// CSL
+const cslProduse: ProductSeed[] = [
+  {
+    name: "CSL",
+    slug: "csl",
+    categorySlug: "csl",
+    description: "Corn Steep Liquor — atractant proteic puternic.",
+    basePrice: 0,
+    imageUrl: "/hero1.png",
+    variants: [
+      { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "250 ml" }] },
+      { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "500 ml" }] },
+    ],
+  },
+];
+
+// Sirop de Porumb
+const siropPorumbProduse: ProductSeed[] = [
+  {
+    name: "Sirop de Porumb",
+    slug: "sirop-de-porumb",
+    categorySlug: "sirop-porumb",
+    description: "Sirop de porumb dulce-atrăgător.",
+    basePrice: 0,
+    imageUrl: "/hero2.png",
+    variants: [
+      { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "250 ml" }] },
+      { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "500 ml" }] },
+    ],
+  },
+];
+
+// Aditivi Clasici
+const ADITIVI_CLASICI_AROME = [
+  "Ananas", "Prună", "Green Betain", "Trandafir", "Căpșună",
+  "Amur & Novac Flumino", "Mango", "Fructe de Pădure", "Mulberry",
+  "Scopex", "Squid & Cranberry Competition", "Squid & Prună & Piper Competition",
+  "Monster Crab Competition",
+];
+const aditiviClasiProduse: ProductSeed[] = ADITIVI_CLASICI_AROME.map((aroma, i) => ({
+  name: `Aditiv Lichid ${aroma}`,
+  slug: `aditiv-lichid-${toSlug(aroma)}`,
+  categorySlug: "aditivi-clasici",
+  description: `Aditiv lichid ${aroma}.`,
+  basePrice: 0,
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [
+    { price: 0, stock: 15, options: [{ typeSlug: "volum", value: "250 ml" }] },
+    { price: 0, stock: 15, options: [{ typeSlug: "volum", value: "500 ml" }] },
+  ],
+}));
+
+// Arome Spray
+const AROME_SPRAY_LIST = [
+  "Cranberry", "Squid", "Krill", "Scopex", "Porumb", "Scoică", "Frankfurter",
+  "Miere", "Căpșună", "Ananas", "Prună", "Arțar", "Tutti Frutti", "Banană",
+  "Portocală", "Mango", "Piersică", "Mulberry", "Monster Crab", "Cașcaval",
+];
+const aromeSpraProduse: ProductSeed[] = AROME_SPRAY_LIST.map((aroma, i) => ({
+  name: `Aromă Spray ${aroma}`,
+  slug: `aroma-spray-${toSlug(aroma)}`,
+  categorySlug: "arome-spray",
+  description: `Aromă lichidă concentrată spray ${aroma} — 30 ml.`,
+  basePrice: 0,
+  weight: "30 ml",
+  imageUrl: `/hero${(i % 3) + 1}.png`,
+  variants: [{ price: 0, stock: 20, options: [{ typeSlug: "volum", value: "30 ml" }] }],
+}));
+
+// ─── all products combined ────────────────────────────────────────────────────
+
+const PRODUCTS: ProductSeed[] = [
+  ...popUpProducts,
+  ...wafterProducts,
+  ...boiliesCarligProducts,
+  ...canepaProducts,
+  ...mixPvaProducts,
+  ...tigernutsUscateProducts,
+  ...aluneCarligProducts,
+  ...derivateAluneProducts,
+  ...boiliesNaditSolubilProducts,
+  ...boiliesNaditSemiSolubilProducts,
+  ...boiliesNaditTareProducts,
+  ...boiliesNaditTareMelciProducts,
+  ...peleteMethodFeederProducts,
+  ...peleteCrapAmurProducts,
+  ...pastaSolubilaProduse,
+  ...melasaProduse,
+  ...cslProduse,
+  ...siropPorumbProduse,
+  ...aditiviClasiProduse,
+  ...aromeSpraProduse,
+];
+
+// ─── cleanup ─────────────────────────────────────────────────────────────────
+
+async function cleanupOldData() {
+  const currentSlugs = PRODUCTS.map((p) => p.slug);
+
+  // Delete products not in current seed (cascades to productVariants → productVariantOptions, productImages)
+  const deleted = await db
+    .delete(products)
+    .where(notInArray(products.slug, currentSlugs))
+    .returning({ slug: products.slug });
+  if (deleted.length > 0) {
+    console.log(`  Deleted ${deleted.length} stale products:`, deleted.map((r) => r.slug).join(", "));
+  }
+
+  // Delete the old 'aroma' option type (cascades to optionValues → productVariantOptions, categoryOptionTypes)
+  const deletedTypes = await db
+    .delete(variantOptionTypes)
+    .where(eq(variantOptionTypes.slug, "aroma"))
+    .returning({ slug: variantOptionTypes.slug });
+  if (deletedTypes.length > 0) {
+    console.log("  Deleted option type: aroma (and its values)");
+  }
+
+  // Delete stale 'tip' values that are no longer used in the new seed
+  const staleValues = ["Rotund", "Dumbells", "Solubil", "Semi-solubil", "Tare Melci"];
+  const tipType = await db
+    .select({ id: variantOptionTypes.id })
+    .from(variantOptionTypes)
+    .where(eq(variantOptionTypes.slug, "tip"))
+    .limit(1);
+  if (tipType[0]) {
+    const deletedVals = await db
+      .delete(variantOptionValues)
+      .where(
+        and(
+          eq(variantOptionValues.optionTypeId, tipType[0].id),
+          inArray(variantOptionValues.value, staleValues),
+        ),
+      )
+      .returning({ value: variantOptionValues.value });
+    if (deletedVals.length > 0) {
+      console.log(`  Deleted stale tip values: ${deletedVals.map((r) => r.value).join(", ")}`);
+    }
+  }
+}
+
+// ─── seed functions ──────────────────────────────────────────────────────────
 
 async function upsertOptionTypes() {
   const typeSlugToId: Record<string, number> = {};
@@ -596,11 +932,11 @@ async function upsertOptionTypes() {
 
     let order = 0;
     for (const v of t.values) {
-      const existingVal = await db
+      const existingVals = await db
         .select()
         .from(variantOptionValues)
         .where(eq(variantOptionValues.optionTypeId, typeId));
-      const match = existingVal.find((row) => row.value === v);
+      const match = existingVals.find((row) => row.value === v);
       const key = `${t.slug}::${v}`;
       if (match) {
         valueKeyToId[key] = match.id;
@@ -619,7 +955,9 @@ async function upsertOptionTypes() {
 
 async function upsertCategories(typeSlugToId: Record<string, number>) {
   const catSlugToId: Record<string, number> = {};
-  for (const c of CATEGORIES) {
+
+  // Helper to upsert a single category
+  async function upsertOne(c: CategorySeed, parentId?: number) {
     const existing = await db
       .select()
       .from(categories)
@@ -634,28 +972,25 @@ async function upsertCategories(typeSlugToId: Record<string, number>) {
           name: c.name,
           description: c.description,
           sortOrder: c.sortOrder,
+          parentId: parentId ?? null,
           isVisible: true,
           updatedAt: new Date(),
         })
         .where(eq(categories.id, id));
     } else {
-      const insertedRows = await db
+      const [ins] = await db
         .insert(categories)
         .values({
           name: c.name,
           slug: c.slug,
           description: c.description,
           sortOrder: c.sortOrder,
+          parentId: parentId ?? null,
           isVisible: true,
         })
         .returning({ id: categories.id });
-
-      const inserted = insertedRows[0];
-      if (!inserted) {
-        throw new Error(`Failed to insert category ${c.slug}`);
-      }
-
-      id = inserted.id;
+      if (!ins) throw new Error(`Failed to insert category ${c.slug}`);
+      id = ins.id;
     }
     catSlugToId[c.slug] = id;
 
@@ -670,6 +1005,26 @@ async function upsertCategories(typeSlugToId: Record<string, number>) {
       order += 1;
     }
   }
+
+  // Pass 1: top-level categories (no parentSlug)
+  for (const c of CATEGORIES.filter((c) => !c.parentSlug)) {
+    await upsertOne(c);
+  }
+
+  // Pass 2: subcategories
+  for (const c of CATEGORIES.filter((c) => c.parentSlug)) {
+    const parentId = catSlugToId[c.parentSlug!];
+    await upsertOne(c, parentId);
+  }
+
+  // Hide old categories that are replaced by the new structure
+  if (OLD_CATEGORY_SLUGS.length > 0) {
+    await db
+      .update(categories)
+      .set({ isVisible: false })
+      .where(inArray(categories.slug, OLD_CATEGORY_SLUGS));
+  }
+
   return catSlugToId;
 }
 
@@ -681,9 +1036,7 @@ async function upsertProducts(
   for (const p of PRODUCTS) {
     const categoryId = catSlugToId[p.categorySlug];
     if (!categoryId) {
-      console.warn(
-        `Skipping product ${p.slug}: category ${p.categorySlug} not found`,
-      );
+      console.warn(`Skipping product ${p.slug}: category ${p.categorySlug} not found`);
       continue;
     }
 
@@ -713,7 +1066,7 @@ async function upsertProducts(
         })
         .where(eq(products.id, productId));
     } else {
-      const insertedRows = await db
+      const [ins] = await db
         .insert(products)
         .values({
           name: p.name,
@@ -730,13 +1083,8 @@ async function upsertProducts(
           weight: p.weight ?? null,
         })
         .returning({ id: products.id });
-
-      const inserted = insertedRows[0];
-      if (!inserted) {
-        throw new Error(`Failed to insert product ${p.slug}`);
-      }
-
-      productId = inserted.id;
+      if (!ins) throw new Error(`Failed to insert product ${p.slug}`);
+      productId = ins.id;
     }
 
     await db.delete(productImages).where(eq(productImages.productId, productId));
@@ -749,9 +1097,7 @@ async function upsertProducts(
       sortOrder: 0,
     });
 
-    await db
-      .delete(productVariants)
-      .where(eq(productVariants.productId, productId));
+    await db.delete(productVariants).where(eq(productVariants.productId, productId));
 
     let variantOrder = 0;
     for (const v of p.variants) {
@@ -770,9 +1116,7 @@ async function upsertProducts(
         const optionTypeId = typeSlugToId[opt.typeSlug];
         const optionValueId = valueKeyToId[`${opt.typeSlug}::${opt.value}`];
         if (!optionTypeId || !optionValueId) {
-          console.warn(
-            `Missing option mapping for ${p.slug}: ${opt.typeSlug}=${opt.value}`,
-          );
+          console.warn(`Missing option mapping for ${p.slug}: ${opt.typeSlug}=${opt.value}`);
           continue;
         }
         await db.insert(productVariantOptions).values({
@@ -785,6 +1129,8 @@ async function upsertProducts(
     }
   }
 }
+
+// ─── blog ─────────────────────────────────────────────────────────────────────
 
 type BlogPostSeed = {
   title: string;
@@ -817,9 +1163,7 @@ Strategia noastră a pornit de la nada. Am folosit boilies de 20 mm pe aroma Squ
 
 Primele 12 ore au fost slabe. Peștii erau activi dar evitau zona noastră. Am schimbat complet abordarea: am mutat momirea la 80 de metri spre marginea gropii, am redus cantitatea de boilies și am adăugat câteva kilograme de pelete 6 mm.
 
-Schimbarea a funcționat. În următoarele 18 ore am prins 11 crapi, cel mai mare de 14.8 kg. Echipa clasată pe locul 2 a încheiat cu 7 pești și diferență de aproape 20 kg la greutate totală.
-
-Mulțumiri tuturor care ne-au susținut — și tuturor clienților care folosesc zilnic produsele noastre. Fiecare captură a voastră ne motivează să facem nadă din ce în ce mai bună.`,
+Schimbarea a funcționat. În următoarele 18 ore am prins 11 crapi, cel mai mare de 14.8 kg. Echipa clasată pe locul 2 a încheiat cu 7 pești și diferență de aproape 20 kg la greutate totală.`,
     coverImageUrl: "/backgroundcategorii.png",
     publishedDaysAgo: 2,
     tagSlugs: ["competitii", "capturi"],
@@ -833,13 +1177,11 @@ Mulțumiri tuturor care ne-au susținut — și tuturor clienților care foloses
 
 **Primăvara** — apa este rece, crapul e precaut. Mergi pe pop-up-uri de 10 mm cu arome dulci-fructate: Mulberry, Duchesse, Căpșună. Flotabilitate medie, montate pe cârlig lung.
 
-**Vara** — apa e caldă, metabolismul peștelui e la maxim. Pop-up-uri de 12 mm cu arome puternice: Squid & Cranberry, Monster Crab, Krill. Flotabilitate maximă pentru a ieși din covorul de vegetație de pe fund.
+**Vara** — apa e caldă, metabolismul peștelui e la maxim. Pop-up-uri de 12 mm cu arome puternice: Squid & Cranberry, Monster Crab, Krill.
 
-**Toamna** — trecerea. Aici experimentează: 10 mm dimineața, 12 mm după-amiaza. Arome intermediare ca Mango sau Ananas & Banana funcționează perfect.
+**Toamna** — trecerea. Aici experimentează: 10 mm dimineața, 12 mm după-amiaza.
 
-**Iarna** — pop-up-uri mici, de 8 mm, pe arome discrete (Natural, Porumb). Flotabilitate redusă, fir subțire, răbdare multă.
-
-Regulă simplă: cu cât temperatura apei este mai mică, cu atât aroma trebuie să fie mai subtilă și diametrul mai mic. Poseidon Baits îți oferă toată gama — testează și alege pentru apa ta.`,
+**Iarna** — pop-up-uri mici, de 8 mm, pe arome discrete (Natural, Porumb). Flotabilitate redusă, fir subțire, răbdare multă.`,
     coverImageUrl: "/backgroundcategorii.png",
     publishedDaysAgo: 8,
     tagSlugs: ["ghiduri", "nada"],
@@ -851,106 +1193,36 @@ Regulă simplă: cu cât temperatura apei este mai mică, cu atât aroma trebuie
       "Andrei din Chișinău ne-a trimis imaginile. Boilies de 24 mm, 6 ore de luptă și un pește care va rămâne în memoria tuturor.",
     content: `Am primit zilele trecute un email de la Andrei, un client fidel din Chișinău. Fotografia atașată ne-a lăsat fără cuvinte: un crap de 18.2 kg, prins pe lacul Cotu Morii, cu boilies pentru nădit Squid & Prună de 24 mm.
 
-"Am folosit nada voastră timp de 3 zile, câte 2 kg pe zi," ne scrie Andrei. "Am crezut că exagerez cu cantitatea, dar în a treia seară am avut prima mușcătură serioasă. Lupta a durat aproape 6 ore — la un moment dat am crezut că s-a rupt firul și peștele a plecat."
+"Am folosit nada voastră timp de 3 zile, câte 2 kg pe zi," ne scrie Andrei. "Am crezut că exagerez cu cantitatea, dar în a treia seară am avut prima mușcătură serioasă. Lupta a durat aproape 6 ore."
 
 Combo-ul folosit de Andrei:
 - Boilies Squid & Prună 24 mm pentru nădă
 - Boilies tare Squid & Prună 20 mm pentru cârlig
 - Pop-up 12 mm Squid & Cranberry ca "wafter" deasupra cârligului
 
-Andrei, felicitări pentru captură și mulțumim pentru încredere. Un premiu cadou e deja pe drum către tine.`,
+Andrei, felicitări pentru captură și mulțumim pentru încredere!`,
     coverImageUrl: "/backgroundcategorii.png",
     publishedDaysAgo: 15,
     tagSlugs: ["capturi"],
   },
   {
-    title: "Lansare: aromă nouă — Ananas & Banana la pop-ups",
-    slug: "lansare-ananas-banana",
-    excerpt:
-      "După șase luni de teste în lacuri diferite, adăugăm oficial în gamă aroma Ananas & Banana. Disponibilă la 10 mm și 12 mm.",
-    content: `Vara trecută am început să testăm o aromă nouă, care combină ananasul copt cu banana — un profil fructat tropical care, surprinzător, a funcționat excelent și în apele reci.
-
-După 6 luni de teste, în peste 40 de sesiuni de pescuit, am decis să adăugăm oficial Ananas & Banana în gamă. Este disponibilă acum la:
-- Pop-ups 10 mm
-- Pop-ups 12 mm
-- Wafters 8 mm dumbells
-
-**De ce funcționează?**
-Profilul dulce-acrișor atrage rapid atenția peștelui, iar compoziția îl ține în zonă mai mult timp decât aromele monocromatice. O alegere excelentă pentru sesiuni scurte (6-12 ore).
-
-**Recomandare:**
-Combină cu boilies tare Squid & Cranberry pentru nădă — contrastul dintre fructe tropicale și crustaceu declanșează mușcături chiar și pe pești precauți.
-
-Disponibilă online de săptămâna viitoare. Stoc limitat la primul lot.`,
-    coverImageUrl: "/backgroundcategorii.png",
-    publishedDaysAgo: 22,
-    tagSlugs: ["noutati", "nada"],
-  },
-  {
-    title: "Echipamentul de bază pentru un weekend la crap",
-    slug: "echipament-weekend-crap",
-    excerpt:
-      "Ce să nu uiți acasă. O listă verificată de echipa noastră după zeci de sesiuni pe lacurile din Moldova și România.",
-    content: `Dacă ieși prima oară la un weekend de pescuit la crap, lista asta îți poate salva toate cele 48 de ore. Am pus cap la cap ce folosim noi constant — nu e "top 10", e ceea ce trebuie să ai.
-
-**Obligatoriu:**
-1. 2-3 lansete 3.6m / 3.5 lbs cu mulinete 8000-10000
-2. Suport hard (rod pod sau banksticks) cu senzori sonori
-3. Saltea de primire largă, anti-alunecare
-4. Juvelnic mare și sac de cântărire
-5. Cântar digital (până la 30 kg)
-
-**Nadă — de la Poseidon Baits 😉:**
-- 3-5 kg boilies pentru nădit (20-24 mm)
-- 1 pachet boilies tare pentru cârlig
-- 2-3 tipuri de pop-ups (arome diferite)
-- Pelete 6 mm, 1-2 kg
-- Aditiv lichid (melasă sau CSL)
-
-**De confort:**
-- Cort/bivvy rezistent la vânt
-- Saltea gonflabilă sau pat pliant
-- Lanternă cu cap + lanternă de rezervă
-- 15L de apă minerală + mâncare pentru 72h
-
-**Nu uita:**
-- Trusa de montaje (ace, inele, plumbi, fire)
-- Trusa medicală de bază
-- Documentele + permisul
-
-Un weekend bine pregătit înseamnă pești mai mulți și stres zero.`,
-    coverImageUrl: "/backgroundcategorii.png",
-    publishedDaysAgo: 30,
-    tagSlugs: ["ghiduri", "echipament"],
-  },
-  {
     title: "Poseidon Baits Cup 2026 — înscrieri deschise",
     slug: "poseidon-baits-cup-2026",
-    excerpt:
-      "5-7 iunie, lacul Costești-Stânca. 20 de standuri, premii în bani și produse, team Poseidon Baits prezent la prize-giving.",
-    content: `Anul acesta organizăm prima ediție a competiției Poseidon Baits Cup, pe lacul Costești-Stânca. Scopul: să adunăm comunitatea celor care folosesc zilnic nadă de competiție și să dăm ocazia echipelor amatoare să pescuiască la același nivel cu cele profesioniste.
+    excerpt: "5-7 iunie, lacul Costești-Stânca. 20 de standuri, premii în bani și produse.",
+    content: `Anul acesta organizăm prima ediție a competiției Poseidon Baits Cup, pe lacul Costești-Stânca.
 
 **Detalii:**
 - **Când:** 5-7 iunie 2026
-- **Unde:** lacul Costești-Stânca, sector competiție
+- **Unde:** lacul Costești-Stânca
 - **Standuri:** 20 (40 concurenți)
-- **Taxă:** 600 lei / echipă (include cazare în bivvy și 3 mese calde)
-- **Premii:**
-  - Locul 1: 15.000 lei + produse Poseidon Baits
-  - Locul 2: 8.000 lei + produse
-  - Locul 3: 4.000 lei + produse
-  - Cel mai mare crap: 5.000 lei
-  - Cea mai mare greutate: 3.000 lei
+- **Taxă:** 600 lei / echipă
 
-**Reguli:**
-- 2 concurenți per echipă
-- Maxim 3 lansete / echipă
-- Nadă liberă (orice producător)
-- Pește vedetă: doar crapul, 3+ kg
+**Premii:**
+- Locul 1: 15.000 lei + produse Poseidon Baits
+- Locul 2: 8.000 lei + produse
+- Locul 3: 4.000 lei + produse
 
-**Înscrieri:** trimite un email la cup@poseidonbaits.md cu numele echipei, date de contact și dovada achitării taxei. Locurile se închid la 40 de participanți.
-
-Te așteptăm!`,
+**Înscrieri:** trimite un email la cup@poseidonbaits.md.`,
     coverImageUrl: "/backgroundcategorii.png",
     publishedDaysAgo: 45,
     tagSlugs: ["competitii", "noutati"],
@@ -977,10 +1249,7 @@ async function upsertBlog() {
   }
 
   for (const post of BLOG_POSTS) {
-    const publishedAt = new Date(
-      Date.now() - post.publishedDaysAgo * 24 * 60 * 60 * 1000,
-    );
-
+    const publishedAt = new Date(Date.now() - post.publishedDaysAgo * 24 * 60 * 60 * 1000);
     const existing = await db
       .select({ id: blogPosts.id })
       .from(blogPosts)
@@ -992,29 +1261,13 @@ async function upsertBlog() {
       postId = existing[0].id;
       await db
         .update(blogPosts)
-        .set({
-          title: post.title,
-          excerpt: post.excerpt,
-          content: post.content,
-          coverImageUrl: post.coverImageUrl,
-          status: "published",
-          publishedAt,
-          updatedAt: new Date(),
-        })
+        .set({ title: post.title, excerpt: post.excerpt, content: post.content, coverImageUrl: post.coverImageUrl, status: "published", publishedAt, updatedAt: new Date() })
         .where(eq(blogPosts.id, postId));
       await db.delete(blogPostTags).where(eq(blogPostTags.postId, postId));
     } else {
       const [row] = await db
         .insert(blogPosts)
-        .values({
-          title: post.title,
-          slug: post.slug,
-          excerpt: post.excerpt,
-          content: post.content,
-          coverImageUrl: post.coverImageUrl,
-          status: "published",
-          publishedAt,
-        })
+        .values({ title: post.title, slug: post.slug, excerpt: post.excerpt, content: post.content, coverImageUrl: post.coverImageUrl, status: "published", publishedAt })
         .returning({ id: blogPosts.id });
       if (!row) continue;
       postId = row.id;
@@ -1028,20 +1281,22 @@ async function upsertBlog() {
   }
 }
 
+// ─── main ─────────────────────────────────────────────────────────────────────
+
 async function main() {
+  console.log("→ Cleaning up stale products & option types...");
+  await cleanupOldData();
+
   console.log("→ Seeding variant option types & values...");
   const { typeSlugToId, valueKeyToId } = await upsertOptionTypes();
-  console.log(
-    `  ${Object.keys(typeSlugToId).length} types, ${Object.keys(valueKeyToId).length} values`,
-  );
+  console.log(`  ${Object.keys(typeSlugToId).length} types, ${Object.keys(valueKeyToId).length} values`);
 
-  console.log("→ Seeding categories & category option types...");
+  console.log("→ Seeding categories & subcategories...");
   const catSlugToId = await upsertCategories(typeSlugToId);
   console.log(`  ${Object.keys(catSlugToId).length} categories`);
 
-  console.log("→ Seeding products, variants & images...");
+  console.log(`→ Seeding ${PRODUCTS.length} products...`);
   await upsertProducts(catSlugToId, typeSlugToId, valueKeyToId);
-  console.log(`  ${PRODUCTS.length} products`);
 
   console.log("→ Seeding blog posts & tags...");
   await upsertBlog();

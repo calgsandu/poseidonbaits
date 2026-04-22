@@ -5,7 +5,6 @@ import {
   blogPosts,
   blogTags,
   categories,
-  categoryOptionTypes,
   productImages,
   productVariantOptions,
   productVariants,
@@ -21,6 +20,7 @@ export type VisibleCategory = {
   imageUrl: string | null;
   description: string | null;
   sortOrder: number;
+  parentId: number | null;
 };
 
 export async function getVisibleCategories(): Promise<VisibleCategory[]> {
@@ -32,9 +32,27 @@ export async function getVisibleCategories(): Promise<VisibleCategory[]> {
       imageUrl: categories.imageUrl,
       description: categories.description,
       sortOrder: categories.sortOrder,
+      parentId: categories.parentId,
     })
     .from(categories)
     .where(eq(categories.isVisible, true))
+    .orderBy(asc(categories.sortOrder), asc(categories.name));
+  return rows;
+}
+
+export async function getSubcategories(parentId: number): Promise<VisibleCategory[]> {
+  const rows = await db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      imageUrl: categories.imageUrl,
+      description: categories.description,
+      sortOrder: categories.sortOrder,
+      parentId: categories.parentId,
+    })
+    .from(categories)
+    .where(and(eq(categories.parentId, parentId), eq(categories.isVisible, true)))
     .orderBy(asc(categories.sortOrder), asc(categories.name));
   return rows;
 }
@@ -56,45 +74,73 @@ export type CategoryFilterType = {
 };
 
 export async function getCategoryFilters(
-  categoryId: number,
+  categoryId: number | number[],
 ): Promise<CategoryFilterType[]> {
-  const typeRows = await db
-    .select({
+  const ids = Array.isArray(categoryId) ? categoryId : [categoryId];
+
+  // Only return option types & values actually used by active products/variants
+  // in the viewed categories. This dedupes types (same slug across subcategories)
+  // and hides values that don't apply to any product here.
+  const rows = await db
+    .selectDistinct({
       typeId: variantOptionTypes.id,
       typeName: variantOptionTypes.name,
       typeSlug: variantOptionTypes.slug,
-      sortOrder: categoryOptionTypes.sortOrder,
+      valueId: variantOptionValues.id,
+      value: variantOptionValues.value,
+      valueSortOrder: variantOptionValues.sortOrder,
     })
-    .from(categoryOptionTypes)
+    .from(products)
+    .innerJoin(productVariants, eq(productVariants.productId, products.id))
+    .innerJoin(
+      productVariantOptions,
+      eq(productVariantOptions.variantId, productVariants.id),
+    )
     .innerJoin(
       variantOptionTypes,
-      eq(variantOptionTypes.id, categoryOptionTypes.optionTypeId),
+      eq(variantOptionTypes.id, productVariantOptions.optionTypeId),
     )
-    .where(eq(categoryOptionTypes.categoryId, categoryId))
-    .orderBy(asc(categoryOptionTypes.sortOrder), asc(variantOptionTypes.name));
+    .innerJoin(
+      variantOptionValues,
+      eq(variantOptionValues.id, productVariantOptions.optionValueId),
+    )
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(productVariants.isActive, true),
+        ids.length === 1
+          ? eq(products.categoryId, ids[0]!)
+          : inArray(products.categoryId, ids),
+      ),
+    );
 
-  if (typeRows.length === 0) return [];
+  const byType = new Map<number, CategoryFilterType>();
+  for (const r of rows) {
+    let entry = byType.get(r.typeId);
+    if (!entry) {
+      entry = {
+        typeId: r.typeId,
+        typeName: r.typeName,
+        typeSlug: r.typeSlug,
+        values: [],
+      };
+      byType.set(r.typeId, entry);
+    }
+    if (!entry.values.some((v) => v.id === r.valueId)) {
+      entry.values.push({
+        id: r.valueId,
+        value: r.value,
+        sortOrder: r.valueSortOrder,
+      });
+    }
+  }
 
-  const typeIds = typeRows.map((t) => t.typeId);
-  const valueRows = await db
-    .select({
-      id: variantOptionValues.id,
-      value: variantOptionValues.value,
-      sortOrder: variantOptionValues.sortOrder,
-      optionTypeId: variantOptionValues.optionTypeId,
-    })
-    .from(variantOptionValues)
-    .where(inArray(variantOptionValues.optionTypeId, typeIds))
-    .orderBy(asc(variantOptionValues.sortOrder), asc(variantOptionValues.value));
-
-  return typeRows.map((t) => ({
-    typeId: t.typeId,
-    typeName: t.typeName,
-    typeSlug: t.typeSlug,
-    values: valueRows
-      .filter((v) => v.optionTypeId === t.typeId)
-      .map(({ id, value, sortOrder }) => ({ id, value, sortOrder })),
-  }));
+  const result = Array.from(byType.values());
+  for (const t of result) {
+    t.values.sort((a, b) => a.sortOrder - b.sortOrder || a.value.localeCompare(b.value));
+  }
+  result.sort((a, b) => a.typeName.localeCompare(b.typeName));
+  return result;
 }
 
 export type CategoryProductFilters = {
@@ -122,9 +168,10 @@ export type CategoryProductCard = {
 };
 
 export async function getProductsByCategory(
-  categoryId: number,
+  categoryIds: number | number[],
   filters: CategoryProductFilters = {},
 ): Promise<{ items: CategoryProductCard[]; total: number }> {
+  const ids = Array.isArray(categoryIds) ? categoryIds : [categoryIds];
   const {
     priceMin,
     priceMax,
@@ -135,7 +182,7 @@ export async function getProductsByCategory(
   } = filters;
 
   const conds = [
-    eq(products.categoryId, categoryId),
+    ids.length === 1 ? eq(products.categoryId, ids[0]!) : inArray(products.categoryId, ids),
     eq(products.isActive, true),
   ];
   if (typeof priceMin === "number") {
@@ -461,7 +508,8 @@ export async function getShopPriceBounds(categoryIds?: number[]) {
   return { min, max };
 }
 
-export async function getCategoryPriceBounds(categoryId: number) {
+export async function getCategoryPriceBounds(categoryId: number | number[]) {
+  const ids = Array.isArray(categoryId) ? categoryId : [categoryId];
   const rows = await db
     .select({
       minPrice: sql<string | null>`min(${products.basePrice})`,
@@ -469,7 +517,12 @@ export async function getCategoryPriceBounds(categoryId: number) {
     })
     .from(products)
     .where(
-      and(eq(products.categoryId, categoryId), eq(products.isActive, true)),
+      and(
+        ids.length === 1
+          ? eq(products.categoryId, ids[0]!)
+          : inArray(products.categoryId, ids),
+        eq(products.isActive, true),
+      ),
     );
   const min = rows[0]?.minPrice ? Number(rows[0].minPrice) : 0;
   const max = rows[0]?.maxPrice ? Number(rows[0].maxPrice) : 0;

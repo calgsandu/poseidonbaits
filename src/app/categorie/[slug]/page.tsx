@@ -7,6 +7,7 @@ import {
   getCategoryFilters,
   getCategoryPriceBounds,
   getProductsByCategory,
+  getSubcategories,
   type CategoryProductFilters,
 } from "@/lib/db/queries";
 
@@ -41,6 +42,11 @@ function parseSort(
   return "featured";
 }
 
+function parseString(v: string | string[] | undefined): string | undefined {
+  if (!v) return undefined;
+  return Array.isArray(v) ? v[0] : v;
+}
+
 export default async function CategoryPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
   const sp = await searchParams;
@@ -48,9 +54,30 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const category = await getCategoryBySlug(slug);
   if (!category) notFound();
 
+  // Fetch subcategories if this is a parent category
+  const subcategories = await getSubcategories(category.id);
+  const isParent = subcategories.length > 0;
+
+  // Determine which category IDs to query
+  // If subcat filter is active, only show that subcategory's products
+  // If viewing a parent, show products from all subcategories + the parent itself
+  const selectedSubcatSlug = parseString(sp.subcat);
+  let categoryIds: number[];
+
+  if (isParent) {
+    if (selectedSubcatSlug) {
+      const sub = subcategories.find((s) => s.slug === selectedSubcatSlug);
+      categoryIds = sub ? [sub.id] : [category.id, ...subcategories.map((s) => s.id)];
+    } else {
+      categoryIds = [category.id, ...subcategories.map((s) => s.id)];
+    }
+  } else {
+    categoryIds = [category.id];
+  }
+
   const [filters, priceBounds] = await Promise.all([
-    getCategoryFilters(category.id),
-    getCategoryPriceBounds(category.id),
+    getCategoryFilters(categoryIds),
+    getCategoryPriceBounds(categoryIds),
   ]);
 
   const optionValueIdsByType: Record<number, number[]> = {};
@@ -64,7 +91,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const priceMax = parseNumber(sp.priceMax);
   const sort = parseSort(sp.sort);
 
-  const { items, total } = await getProductsByCategory(category.id, {
+  const { items, total } = await getProductsByCategory(categoryIds, {
     priceMin,
     priceMax,
     optionValueIdsByType,
@@ -87,18 +114,39 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     return s ? `?${s}` : "";
   };
 
+  const subcatHref = (subcatSlug: string | null) => {
+    const p = new URLSearchParams(baseParams);
+    p.delete("page");
+    if (subcatSlug) {
+      p.set("subcat", subcatSlug);
+    } else {
+      p.delete("subcat");
+    }
+    const s = p.toString();
+    return `/categorie/${slug}${s ? `?${s}` : ""}`;
+  };
+
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
+        {/* Breadcrumb */}
         <nav className="mb-4 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
           <span className="mx-2">/</span>
+          {/* If this is a subcategory, show parent link */}
+          {category.parentId && (
+            <>
+              {/* We don't have the parent slug here easily, but the breadcrumb still works */}
+              <span>Categorie</span>
+              <span className="mx-2">/</span>
+            </>
+          )}
           <span>{category.name}</span>
         </nav>
 
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
               {category.name}
@@ -114,15 +162,47 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           </p>
         </div>
 
+        {/* Subcategory pills — only for parent categories */}
+        {isParent && (
+          <div className="mb-6 flex flex-wrap gap-2">
+            <Link
+              href={subcatHref(null)}
+              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                !selectedSubcatSlug
+                  ? "bg-[var(--color-primary)] text-white"
+                  : "bg-white text-[var(--color-primary)] border border-black/10 hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
+              }`}
+            >
+              Toate
+            </Link>
+            {subcategories.map((sub) => (
+              <Link
+                key={sub.slug}
+                href={subcatHref(sub.slug)}
+                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                  selectedSubcatSlug === sub.slug
+                    ? "bg-[var(--color-primary)] text-white"
+                    : "bg-white text-[var(--color-primary)] border border-black/10 hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
+                }`}
+              >
+                {sub.name}
+              </Link>
+            ))}
+          </div>
+        )}
+
+        {/* Mobile filter trigger */}
         <div className="mb-4 flex items-center justify-end gap-3 lg:hidden">
           <FilterSidebar filters={filters} priceBounds={priceBounds} />
         </div>
 
         <div className="flex gap-8">
+          {/* Desktop sidebar */}
           <div className="hidden lg:block">
             <FilterSidebar filters={filters} priceBounds={priceBounds} />
           </div>
 
+          {/* Product grid */}
           <div className="flex-1">
             {items.length === 0 ? (
               <div className="rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">

@@ -4,6 +4,8 @@ import Image from "next/image";
 import Link from "next/link";
 import {
   Check,
+  ChevronDown,
+  ChevronRight,
   Heart,
   Menu,
   Newspaper,
@@ -25,6 +27,119 @@ import { useCartFlash } from "@/lib/stores/use-cart-flash";
 import { useWishlistCount } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
+// ─── Desktop category item with optional dropdown ────────────────────────────
+
+function DesktopCatItem({ cat }: { cat: NavCategory }) {
+  const [open, setOpen] = useState(false);
+  const hasChildren = (cat.subcategories?.length ?? 0) > 0;
+
+  return (
+    <div
+      className="relative"
+      onMouseEnter={() => hasChildren && setOpen(true)}
+      onMouseLeave={() => setOpen(false)}
+    >
+      <Link
+        href={`/categorie/${cat.slug}`}
+        className="flex items-center gap-1 whitespace-nowrap py-1 leading-none transition hover:text-[var(--color-secondary)]"
+      >
+        {cat.name}
+        {hasChildren && (
+          <ChevronDown
+            className={`h-3 w-3 shrink-0 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+          />
+        )}
+      </Link>
+
+      {hasChildren && open && (
+        <div className="absolute left-0 top-full z-50 pt-1">
+          <div className="min-w-[200px] overflow-hidden rounded-xl border border-white/10 bg-[var(--color-primary-dark,#0B2545)] shadow-2xl shadow-black/40">
+            {cat.subcategories!.map((sub) => (
+              <Link
+                key={sub.slug}
+                href={`/categorie/${sub.slug}`}
+                className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+              >
+                {sub.name}
+                <ChevronRight className="h-3.5 w-3.5 opacity-40" />
+              </Link>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}
+
+// ─── Mobile category item with optional accordion ────────────────────────────
+
+function MobileCatItem({
+  cat,
+  onClose,
+}: {
+  cat: NavCategory;
+  onClose: () => void;
+}) {
+  const [expanded, setExpanded] = useState(false);
+  const hasChildren = (cat.subcategories?.length ?? 0) > 0;
+
+  if (!hasChildren) {
+    return (
+      <li>
+        <Link
+          href={`/categorie/${cat.slug}`}
+          onClick={onClose}
+          className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
+        >
+          {cat.name}
+        </Link>
+      </li>
+    );
+  }
+
+  return (
+    <li>
+      <div className="flex items-center">
+        <Link
+          href={`/categorie/${cat.slug}`}
+          onClick={onClose}
+          className="flex-1 rounded-l-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
+        >
+          {cat.name}
+        </Link>
+        <button
+          type="button"
+          aria-label={expanded ? "Restrânge" : "Extinde"}
+          onClick={() => setExpanded((v) => !v)}
+          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-r-md transition hover:bg-[var(--color-surface)]"
+        >
+          <ChevronDown
+            className={`h-4 w-4 text-[var(--color-primary-light)] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
+          />
+        </button>
+      </div>
+
+      {expanded && (
+        <ul className="ml-4 mt-1 space-y-0.5 border-l-2 border-[var(--color-primary-light)]/20 pl-3">
+          {cat.subcategories!.map((sub) => (
+            <li key={sub.slug}>
+              <Link
+                href={`/categorie/${sub.slug}`}
+                onClick={onClose}
+                className="block rounded-md px-2 py-2 text-[0.95rem] font-medium text-[var(--color-primary-light)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
+              >
+                {sub.name}
+              </Link>
+            </li>
+          ))}
+        </ul>
+      )}
+    </li>
+  );
+}
+
+// ─── Navbar ──────────────────────────────────────────────────────────────────
+
 export function Navbar({ categories }: { categories: NavCategory[] }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
@@ -45,6 +160,8 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
       : "h-9 w-9 text-white hover:text-[var(--color-neon)]"
   }`;
 
+  const closeMobile = () => setMobileOpen(false);
+
   return (
     <header className="sticky top-0 z-50 bg-[var(--color-primary)] text-white shadow-lg shadow-black/20">
       {/* Top bar */}
@@ -61,7 +178,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
           />
         </Link>
 
-        {/* Search — flex-grow on all sizes */}
+        {/* Search */}
         <form
           action="/magazin"
           onSubmit={() => setSearchFocused(false)}
@@ -141,10 +258,10 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
             </span>
           </Link>
 
-          {/* Desktop-only: Account (last) */}
+          {/* Desktop: Account */}
           <UserMenu />
 
-          {/* Mobile/Tablet: Hamburger (last) */}
+          {/* Mobile: Hamburger */}
           <button
             type="button"
             aria-label="Deschide meniul"
@@ -156,7 +273,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
         </div>
       </div>
 
-      {/* Search focus dim overlay */}
+      {/* Search focus overlay */}
       {searchFocused && (
         <div
           aria-hidden
@@ -171,32 +288,24 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
       {/* Desktop category nav */}
       {categories.length > 0 && (
         <nav className="hidden border-t border-white/10 lg:block">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-6 py-3 text-[13px] font-semibold uppercase tracking-wider">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-6 py-2.5 text-[10px] font-semibold uppercase tracking-[0.06em] xl:text-[11px]">
             {categories.map((cat) => (
-              <Link
-                key={cat.slug}
-                href={`/categorie/${cat.slug}`}
-                className="whitespace-nowrap transition hover:text-[var(--color-secondary)]"
-              >
-                {cat.name}
-              </Link>
+              <DesktopCatItem key={cat.slug} cat={cat} />
             ))}
           </div>
         </nav>
       )}
 
-      {/* Mobile drawer — from the right */}
+      {/* Mobile drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/60"
-            onClick={() => setMobileOpen(false)}
-          />
+          <div className="absolute inset-0 bg-black/60" onClick={closeMobile} />
           <aside className="absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-white text-[var(--color-primary)] shadow-2xl">
+            {/* Drawer header */}
             <div className="flex items-center justify-between px-5 pb-4 pt-6">
               <Link
                 href="/blog"
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMobile}
                 className="flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-[var(--color-primary)] hover:text-white"
               >
                 <Newspaper className="h-4 w-4" />
@@ -206,35 +315,29 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
               <button
                 type="button"
                 aria-label="Închide"
-                onClick={() => setMobileOpen(false)}
+                onClick={closeMobile}
                 className="transition hover:text-[var(--color-primary-hover)]"
               >
                 <X className="h-6 w-6" />
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto px-5 py-4">
-              <ul className="space-y-1.5">
+            {/* Categories list */}
+            <div className="flex-1 overflow-y-auto px-5 py-2">
+              <ul className="space-y-0.5">
                 {categories.map((cat) => (
-                  <li key={cat.slug}>
-                    <Link
-                      href={`/categorie/${cat.slug}`}
-                      onClick={() => setMobileOpen(false)}
-                      className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
-                    >
-                      {cat.name}
-                    </Link>
-                  </li>
+                  <MobileCatItem key={cat.slug} cat={cat} onClose={closeMobile} />
                 ))}
               </ul>
             </div>
 
+            {/* Footer: account + phone */}
             <div className="border-t border-black/8 px-5 py-4">
               {session?.user ? (
                 <div className="mb-3 rounded-[1.5rem] border border-black/6 bg-white p-3">
                   <Link
                     href="/cont"
-                    onClick={() => setMobileOpen(false)}
+                    onClick={closeMobile}
                     className="block rounded-[1.1rem] px-3 py-3 transition hover:bg-[var(--color-surface)]"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary-light)]">
@@ -258,7 +361,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
                   <div className="mt-2 grid gap-1">
                     <Link
                       href="/cont/comenzi"
-                      onClick={() => setMobileOpen(false)}
+                      onClick={closeMobile}
                       className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[var(--color-surface)]"
                     >
                       <Package className="h-4 w-4" />
@@ -270,7 +373,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
               ) : (
                 <Link
                   href="/autentificare"
-                  onClick={() => setMobileOpen(false)}
+                  onClick={closeMobile}
                   className="mb-3 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
                 >
                   <User className="h-4 w-4" />
