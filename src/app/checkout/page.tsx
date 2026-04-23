@@ -42,6 +42,7 @@ export default async function CheckoutPage() {
           <CheckoutView
             initialValues={initialValues}
             isAuthenticated={!!currentUser}
+            hasDefaultAddress={!!defaultAddress}
           />
         </div>
       </div>

@@ -1,0 +1,68 @@
+"use server";
+
+import { eq } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { db } from "@/lib/db";
+import { siteSettings } from "@/lib/db/schema";
+import { requireAdmin } from "@/lib/auth/helpers";
+import {
+  settingUpdateSchema,
+  type SettingUpdateInput,
+} from "@/lib/validations/admin";
+
+type Result = { ok: boolean; message: string };
+
+export async function upsertSetting(
+  values: SettingUpdateInput,
+): Promise<Result> {
+  await requireAdmin();
+  const parsed = settingUpdateSchema.safeParse(values);
+  if (!parsed.success) {
+    return { ok: false, message: "Date invalide." };
+  }
+
+  const { key, value, type } = parsed.data;
+
+  if (type === "number" && value.trim() && Number.isNaN(Number(value))) {
+    return { ok: false, message: "Valoarea trebuie să fie un număr." };
+  }
+  if (type === "boolean" && !["true", "false"].includes(value.trim())) {
+    return { ok: false, message: "Valoarea trebuie să fie true sau false." };
+  }
+  if (type === "json" && value.trim()) {
+    try {
+      JSON.parse(value);
+    } catch {
+      return { ok: false, message: "Valoare JSON invalidă." };
+    }
+  }
+
+  try {
+    await db
+      .insert(siteSettings)
+      .values({ key, value, type })
+      .onConflictDoUpdate({
+        target: siteSettings.key,
+        set: { value, type, updatedAt: new Date() },
+      });
+    revalidatePath("/admin/setari");
+    revalidatePath("/");
+    return { ok: true, message: "Setare salvată." };
+  } catch (error) {
+    console.error(error);
+    return { ok: false, message: "Eroare la salvare." };
+  }
+}
+
+export async function deleteSetting(key: string): Promise<Result> {
+  await requireAdmin();
+  try {
+    await db.delete(siteSettings).where(eq(siteSettings.key, key));
+    revalidatePath("/admin/setari");
+    revalidatePath("/");
+    return { ok: true, message: "Setare ștearsă." };
+  } catch (error) {
+    console.error(error);
+    return { ok: false, message: "Eroare la ștergere." };
+  }
+}

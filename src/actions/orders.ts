@@ -1,9 +1,10 @@
 "use server";
 
-import { and, eq, inArray, sql } from "drizzle-orm";
+import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
 import {
+  addresses,
   orderItems,
   orderStatusHistory,
   orders,
@@ -35,6 +36,7 @@ const placeOrderSchema = z.object({
   postalCode: z.string().trim().max(20).optional().nullable(),
   country: z.string().trim().min(2).max(100).default("Moldova"),
   notes: z.string().trim().max(1000).optional().nullable(),
+  saveAddress: z.boolean().optional().default(false),
   items: z.array(cartItemSchema).min(1, "Coșul este gol"),
 });
 
@@ -220,5 +222,77 @@ export async function placeOrder(
     note: "Comandă plasată",
   });
 
+  if (userId && input.saveAddress) {
+    await saveShippingAddressForUser(userId, input);
+  }
+
   return { ok: true, orderNumber: inserted.orderNumber };
+}
+
+async function saveShippingAddressForUser(
+  userId: string,
+  input: PlaceOrderInput,
+) {
+  const normalized = {
+    fullName: input.fullName,
+    phone: input.phone,
+    street: input.street,
+    city: input.city,
+    region: input.region ?? null,
+    postalCode: input.postalCode ?? null,
+    country: input.country,
+  };
+
+  const [existingDefault] = await db
+    .select({
+      id: addresses.id,
+      label: addresses.label,
+      fullName: addresses.fullName,
+      phone: addresses.phone,
+      street: addresses.street,
+      city: addresses.city,
+      region: addresses.region,
+      postalCode: addresses.postalCode,
+      country: addresses.country,
+    })
+    .from(addresses)
+    .where(eq(addresses.userId, userId))
+    .orderBy(desc(addresses.isDefault), desc(addresses.updatedAt))
+    .limit(1);
+
+  const matchesExisting =
+    existingDefault &&
+    existingDefault.fullName === normalized.fullName &&
+    existingDefault.phone === normalized.phone &&
+    existingDefault.street === normalized.street &&
+    existingDefault.city === normalized.city &&
+    (existingDefault.region ?? null) === normalized.region &&
+    (existingDefault.postalCode ?? null) === normalized.postalCode &&
+    existingDefault.country === normalized.country;
+
+  if (matchesExisting) return;
+
+  await db
+    .update(addresses)
+    .set({ isDefault: false, updatedAt: new Date() })
+    .where(eq(addresses.userId, userId));
+
+  if (existingDefault) {
+    await db
+      .update(addresses)
+      .set({
+        label: existingDefault.label ?? "Adresa principală",
+        ...normalized,
+        isDefault: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(addresses.id, existingDefault.id));
+  } else {
+    await db.insert(addresses).values({
+      userId,
+      label: "Adresa principală",
+      ...normalized,
+      isDefault: true,
+    });
+  }
 }

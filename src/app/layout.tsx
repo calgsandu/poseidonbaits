@@ -1,10 +1,12 @@
 import type { Metadata } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
-import { Navbar } from "@/components/layout/navbar";
-import { Footer } from "@/components/layout/footer";
+import { SiteChrome } from "@/components/layout/site-chrome";
+import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
-import { NAV_CATEGORIES, type NavCategory } from "@/lib/constants";
+import type { NavCategory } from "@/lib/constants";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Poseidon Baits — Nadă profesională pentru pescuit",
@@ -30,23 +32,26 @@ function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  let navCategories = NAV_CATEGORIES;
+  let navCategories: NavCategory[] = [];
+  const currentUser = await getCurrentUserWithProfile();
+  const isAdmin =
+    currentUser?.profile?.role === "admin" ||
+    currentUser?.profile?.role === "super_admin";
+
   try {
     const dbCategories = await getVisibleCategories();
-    if (dbCategories.length > 0) {
-      navCategories = buildNavTree(dbCategories);
-    }
+    navCategories = buildNavTree(dbCategories);
   } catch {
-    // DB unreachable — fall back to NAV_CATEGORIES so the site still renders.
+    // DB unreachable — render with empty nav rather than stale hardcoded data.
   }
 
   return (
     <html lang="ro" className="h-full antialiased" suppressHydrationWarning>
       <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
         <AuthProvider>
-          <Navbar categories={navCategories} />
-          <main className="flex-1">{children}</main>
-          <Footer categories={navCategories} />
+          <SiteChrome categories={navCategories} isAdmin={isAdmin}>
+            {children}
+          </SiteChrome>
         </AuthProvider>
       </body>
     </html>

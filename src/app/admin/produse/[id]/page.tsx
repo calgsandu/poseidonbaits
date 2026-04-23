@@ -1,0 +1,165 @@
+import { asc, eq, inArray } from "drizzle-orm";
+import { notFound } from "next/navigation";
+import { db } from "@/lib/db";
+import {
+  categories,
+  categoryOptionTypes,
+  productVariantOptions,
+  productVariants,
+  products,
+  variantOptionTypes,
+  variantOptionValues,
+} from "@/lib/db/schema";
+import { ProductForm } from "@/components/admin/product-form";
+import {
+  ProductVariants,
+  type ExistingVariant,
+} from "@/components/admin/product-variants";
+import { Card, PageHeader } from "@/components/admin/ui";
+
+export const dynamic = "force-dynamic";
+
+export default async function EditProductPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+
+  const [product] = await db
+    .select()
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+  if (!product) notFound();
+
+  const cats = await db
+    .select({ id: categories.id, name: categories.name })
+    .from(categories)
+    .orderBy(asc(categories.name));
+
+  let optionTypes: {
+    id: number;
+    name: string;
+    values: { id: number; value: string }[];
+  }[] = [];
+
+  if (product.categoryId) {
+    const typeRows = await db
+      .select({
+        id: variantOptionTypes.id,
+        name: variantOptionTypes.name,
+      })
+      .from(categoryOptionTypes)
+      .innerJoin(
+        variantOptionTypes,
+        eq(categoryOptionTypes.optionTypeId, variantOptionTypes.id),
+      )
+      .where(eq(categoryOptionTypes.categoryId, product.categoryId))
+      .orderBy(asc(categoryOptionTypes.sortOrder));
+
+    if (typeRows.length) {
+      const typeIds = typeRows.map((t) => t.id);
+      const valueRows = await db
+        .select()
+        .from(variantOptionValues)
+        .where(inArray(variantOptionValues.optionTypeId, typeIds))
+        .orderBy(
+          asc(variantOptionValues.sortOrder),
+          asc(variantOptionValues.value),
+        );
+      optionTypes = typeRows.map((t) => ({
+        id: t.id,
+        name: t.name,
+        values: valueRows
+          .filter((v) => v.optionTypeId === t.id)
+          .map((v) => ({ id: v.id, value: v.value })),
+      }));
+    }
+  }
+
+  const variantRows = await db
+    .select()
+    .from(productVariants)
+    .where(eq(productVariants.productId, product.id))
+    .orderBy(asc(productVariants.sortOrder));
+
+  let variants: ExistingVariant[] = [];
+  if (variantRows.length) {
+    const variantIds = variantRows.map((v) => v.id);
+    const assignments = await db
+      .select({
+        variantId: productVariantOptions.variantId,
+        optionTypeId: productVariantOptions.optionTypeId,
+        optionValueId: productVariantOptions.optionValueId,
+        typeName: variantOptionTypes.name,
+        valueText: variantOptionValues.value,
+      })
+      .from(productVariantOptions)
+      .innerJoin(
+        variantOptionTypes,
+        eq(productVariantOptions.optionTypeId, variantOptionTypes.id),
+      )
+      .innerJoin(
+        variantOptionValues,
+        eq(productVariantOptions.optionValueId, variantOptionValues.id),
+      )
+      .where(inArray(productVariantOptions.variantId, variantIds));
+
+    variants = variantRows.map((v) => ({
+      id: v.id,
+      sku: v.sku,
+      price: v.price,
+      stock: v.stock,
+      isActive: v.isActive,
+      options: assignments
+        .filter((a) => a.variantId === v.id)
+        .map((a) => ({
+          optionTypeId: a.optionTypeId,
+          optionValueId: a.optionValueId,
+          label: `${a.typeName}: ${a.valueText}`,
+        })),
+    }));
+  }
+
+  return (
+    <div className="space-y-6">
+      <PageHeader title={product.name} description="Editează produsul și variantele." />
+
+      <Card>
+        <ProductForm
+          mode="edit"
+          id={product.id}
+          categories={cats}
+          initialValues={{
+            name: product.name,
+            slug: product.slug,
+            description: product.description ?? "",
+            categoryId: product.categoryId ?? "",
+            basePrice: Number(product.basePrice),
+            compareAtPrice: product.compareAtPrice
+              ? Number(product.compareAtPrice)
+              : "",
+            weight: product.weight ?? "",
+            isActive: product.isActive,
+            isFeatured: product.isFeatured,
+            isNew: product.isNew,
+            isPromotion: product.isPromotion,
+            promotionLabel: product.promotionLabel ?? "",
+            promotionDescription: product.promotionDescription ?? "",
+            sortOrder: product.sortOrder,
+            seoTitle: product.seoTitle ?? "",
+            seoDescription: product.seoDescription ?? "",
+          }}
+        />
+      </Card>
+
+      <ProductVariants
+        productId={product.id}
+        basePrice={product.basePrice}
+        optionTypes={optionTypes}
+        variants={variants}
+      />
+    </div>
+  );
+}

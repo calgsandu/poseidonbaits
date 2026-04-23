@@ -2,13 +2,13 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { LoaderCircle, LogOut, Package, User } from "lucide-react";
+import { LoaderCircle, LogOut, Package, Shield, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { authClient } from "@/lib/auth/client";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 
-export function UserMenu() {
+export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
   const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
@@ -109,6 +109,16 @@ export function UserMenu() {
           <div className="my-3 h-px bg-black/6" />
 
           <div className="grid gap-1.5">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                onClick={() => setOpen(false)}
+                className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[var(--color-primary)] transition hover:bg-[var(--color-surface)]"
+              >
+                <Shield className="h-4 w-4" />
+                Admin
+              </Link>
+            ) : null}
             <Link
               href="/cont/comenzi"
               onClick={() => setOpen(false)}

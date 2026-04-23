@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, MapPinHouse } from "lucide-react";
+import { ArrowRight, MapPinHouse, Shield } from "lucide-react";
 import { AddressForm } from "@/components/account/address-form";
 import { ProfileForm } from "@/components/account/profile-form";
 import { SignOutButton } from "@/components/auth/sign-out-button";
@@ -20,6 +20,7 @@ export default async function AccountPage() {
   const initials = getUserInitials(user.name, user.email);
   const displayName = getUserDisplayName(user.name);
   const defaultAddress = await getDefaultAddressForUser(user.id);
+  const isAdmin = profile?.role === "admin" || profile?.role === "super_admin";
 
   return (
     <div className="min-h-[calc(100vh-11rem)] bg-[var(--color-surface)] text-[var(--color-primary)]">
@@ -40,6 +41,15 @@ export default async function AccountPage() {
           </div>
 
           <div className="flex flex-wrap items-center gap-2 self-start sm:self-auto">
+            {isAdmin ? (
+              <Link
+                href="/admin"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-sky-100"
+              >
+                <Shield className="h-3.5 w-3.5" />
+                Admin
+              </Link>
+            ) : null}
             <Link
               href="/cont/comenzi"
               className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"

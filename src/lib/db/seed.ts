@@ -7,6 +7,7 @@ import {
   blogTags,
   categories,
   categoryOptionTypes,
+  catchesGallery,
   productImages,
   productVariantOptions,
   productVariants,
@@ -1281,6 +1282,127 @@ async function upsertBlog() {
   }
 }
 
+// ─── catches gallery ─────────────────────────────────────────────────────────
+
+type CatchSeed = {
+  slug: string;
+  imageUrl: string;
+  fishType: string;
+  weight: string;
+  caughtBy: string;
+  location: string;
+  caughtAt: string;
+  description: string;
+  isFeatured: boolean;
+  sortOrder: number;
+};
+
+const CATCHES: CatchSeed[] = [
+  {
+    slug: "ion-v-crap-comun-12-4",
+    imageUrl: "/hero1.png",
+    fishType: "Crap comun",
+    weight: "12.4 kg",
+    caughtBy: "Ion V.",
+    location: "Lacul Costești-Stânca",
+    caughtAt: "2026-03-18",
+    description: "Prins pe boilies Squid & Prună 20 mm, după două zile de nădire.",
+    isFeatured: true,
+    sortOrder: 10,
+  },
+  {
+    slug: "andrei-m-amur-9-8",
+    imageUrl: "/hero3.png",
+    fishType: "Amur",
+    weight: "9.8 kg",
+    caughtBy: "Andrei M.",
+    location: "Lacul Ghidighici",
+    caughtAt: "2026-03-05",
+    description: "Captură pe pop-up Duchesse 12 mm, montaj chod rig.",
+    isFeatured: true,
+    sortOrder: 20,
+  },
+  {
+    slug: "dumitru-p-novac-7-1",
+    imageUrl: "/hero2.png",
+    fishType: "Novac",
+    weight: "7.1 kg",
+    caughtBy: "Dumitru P.",
+    location: "Lacul Cotu Morii",
+    caughtAt: "2026-02-22",
+    description: "Prins pe wafters Mulberry 10 mm dumbells.",
+    isFeatured: true,
+    sortOrder: 30,
+  },
+  {
+    slug: "andrei-c-crap-18-2",
+    imageUrl: "/hero1.png",
+    fishType: "Crap comun",
+    weight: "18.2 kg",
+    caughtBy: "Andrei C.",
+    location: "Lacul Cotu Morii",
+    caughtAt: "2026-04-10",
+    description:
+      "Crap record prins după 6 ore de luptă pe boilies Squid & Prună 24 mm.",
+    isFeatured: false,
+    sortOrder: 40,
+  },
+  {
+    slug: "vasile-r-crap-oglinda-15-5",
+    imageUrl: "/hero2.png",
+    fishType: "Crap oglindă",
+    weight: "15.5 kg",
+    caughtBy: "Vasile R.",
+    location: "Lacul Taraclia",
+    caughtAt: "2026-04-02",
+    description: "Pop-up Monster Crab 12 mm, montaj chod pe strat de pietre.",
+    isFeatured: false,
+    sortOrder: 50,
+  },
+];
+
+async function upsertCatches() {
+  for (const c of CATCHES) {
+    const publicId = `seed:catch:${c.slug}`;
+    const existing = await db
+      .select({ id: catchesGallery.id })
+      .from(catchesGallery)
+      .where(eq(catchesGallery.imagePublicId, publicId))
+      .limit(1);
+
+    if (existing[0]) {
+      await db
+        .update(catchesGallery)
+        .set({
+          imageUrl: c.imageUrl,
+          fishType: c.fishType,
+          weight: c.weight,
+          caughtBy: c.caughtBy,
+          location: c.location,
+          caughtAt: c.caughtAt,
+          description: c.description,
+          isFeatured: c.isFeatured,
+          sortOrder: c.sortOrder,
+          updatedAt: new Date(),
+        })
+        .where(eq(catchesGallery.id, existing[0].id));
+    } else {
+      await db.insert(catchesGallery).values({
+        imageUrl: c.imageUrl,
+        imagePublicId: publicId,
+        fishType: c.fishType,
+        weight: c.weight,
+        caughtBy: c.caughtBy,
+        location: c.location,
+        caughtAt: c.caughtAt,
+        description: c.description,
+        isFeatured: c.isFeatured,
+        sortOrder: c.sortOrder,
+      });
+    }
+  }
+}
+
 // ─── main ─────────────────────────────────────────────────────────────────────
 
 async function main() {
@@ -1301,6 +1423,9 @@ async function main() {
   console.log("→ Seeding blog posts & tags...");
   await upsertBlog();
   console.log(`  ${BLOG_POSTS.length} posts, ${BLOG_TAGS.length} tags`);
+
+  console.log(`→ Seeding ${CATCHES.length} catches for gallery...`);
+  await upsertCatches();
 
   console.log("✅ Seed complete");
 }

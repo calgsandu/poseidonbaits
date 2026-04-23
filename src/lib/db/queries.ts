@@ -5,6 +5,7 @@ import {
   blogPosts,
   blogTags,
   categories,
+  catchesGallery,
   productImages,
   productVariantOptions,
   productVariants,
@@ -739,6 +740,222 @@ export async function getProductBySlug(
     optionTypes,
     variants,
   };
+}
+
+export async function getFeaturedProducts(
+  limit = 8,
+): Promise<CategoryProductCard[]> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const fetchBatch = async (onlyFeatured: boolean, take: number, excludeIds: string[]) => {
+    if (take <= 0) return [];
+    const conditions = [
+      eq(products.isActive, true),
+      gte(products.basePrice, "0.01"),
+    ];
+    if (onlyFeatured) conditions.push(eq(products.isFeatured, true));
+    if (excludeIds.length > 0) {
+      conditions.push(sql`${products.id} not in (${sql.join(excludeIds.map((id) => sql`${id}`), sql`, `)})`);
+    }
+
+    return db
+      .select({
+        id: products.id,
+        slug: products.slug,
+        name: products.name,
+        basePrice: products.basePrice,
+        compareAtPrice: products.compareAtPrice,
+        isNew: products.isNew,
+        isFeatured: products.isFeatured,
+        promotionLabel: products.promotionLabel,
+        weight: products.weight,
+        createdAt: products.createdAt,
+        categoryName: categories.name,
+        primaryImageUrl: primaryImage.url,
+        anyImageUrl: anyImage.url,
+      })
+      .from(products)
+      .leftJoin(categories, eq(categories.id, products.categoryId))
+      .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+      .leftJoin(anyImage, eq(anyImage.productId, products.id))
+      .where(and(...conditions))
+      .orderBy(asc(products.sortOrder), desc(products.createdAt))
+      .limit(take);
+  };
+
+  const featured = await fetchBatch(true, limit, []);
+  const filler = await fetchBatch(
+    false,
+    limit - featured.length,
+    featured.map((r) => r.id),
+  );
+  const rows = [...featured, ...filler];
+
+  const mapped: CategoryProductCard[] = rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+
+  if (mapped.length === 0) return mapped;
+
+  const discountRatio = (p: CategoryProductCard) =>
+    p.compareAtPrice && p.compareAtPrice > p.basePrice
+      ? (p.compareAtPrice - p.basePrice) / p.compareAtPrice
+      : 0;
+
+  let bestsellerIdx = mapped
+    .map((p, i) => ({ i, r: discountRatio(p) }))
+    .filter((x) => x.r > 0)
+    .sort((a, b) => b.r - a.r)[0]?.i;
+
+  if (bestsellerIdx === undefined) bestsellerIdx = 0;
+
+  return mapped.map((p, i) => {
+    if (i === bestsellerIdx) return { ...p, promotionLabel: "Bestseller" };
+    const existing = p.promotionLabel?.trim().toLowerCase();
+    if (existing === "bestseller") return { ...p, promotionLabel: null };
+    return p;
+  });
+}
+
+export type PromotionProduct = CategoryProductCard & {
+  description: string | null;
+  promotionDescription: string | null;
+};
+
+export async function getFirstPromotionProduct(): Promise<PromotionProduct | null> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      description: products.description,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      promotionDescription: products.promotionDescription,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(products.isPromotion, true),
+        gte(products.basePrice, "0.01"),
+      ),
+    )
+    .orderBy(asc(products.sortOrder), desc(products.createdAt))
+    .limit(1);
+
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    description: r.description,
+    promotionDescription: r.promotionDescription,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  };
+}
+
+export type GalleryCatch = {
+  id: string;
+  imageUrl: string;
+  fishType: string | null;
+  weight: string | null;
+  caughtBy: string | null;
+  location: string | null;
+};
+
+export async function getFeaturedCatches(limit = 3): Promise<GalleryCatch[]> {
+  const rows = await db
+    .select({
+      id: catchesGallery.id,
+      imageUrl: catchesGallery.imageUrl,
+      fishType: catchesGallery.fishType,
+      weight: catchesGallery.weight,
+      caughtBy: catchesGallery.caughtBy,
+      location: catchesGallery.location,
+      sortOrder: catchesGallery.sortOrder,
+      createdAt: catchesGallery.createdAt,
+    })
+    .from(catchesGallery)
+    .where(eq(catchesGallery.isFeatured, true))
+    .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt))
+    .limit(limit);
+
+  return rows.map((r) => ({
+    id: r.id,
+    imageUrl: r.imageUrl,
+    fishType: r.fishType,
+    weight: r.weight,
+    caughtBy: r.caughtBy,
+    location: r.location,
+  }));
 }
 
 export async function getRelatedProducts(

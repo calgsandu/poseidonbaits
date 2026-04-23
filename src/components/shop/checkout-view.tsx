@@ -36,11 +36,13 @@ const emptyForm: FormState = {
 type CheckoutViewProps = {
   initialValues?: FormState | null;
   isAuthenticated?: boolean;
+  hasDefaultAddress?: boolean;
 };
 
 export function CheckoutView({
   initialValues,
   isAuthenticated = false,
+  hasDefaultAddress = false,
 }: CheckoutViewProps = {}) {
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
@@ -49,6 +51,7 @@ export function CheckoutView({
   const [form, setForm] = useState<FormState>(
     () => initialValues ?? emptyForm,
   );
+  const [saveAddress, setSaveAddress] = useState<boolean>(!hasDefaultAddress);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -111,6 +114,7 @@ export function CheckoutView({
       postalCode: form.postalCode.trim() || null,
       country: "Moldova",
       notes: form.notes.trim() || null,
+      saveAddress: isAuthenticated && saveAddress,
       items: items.map((i) => ({
         productId: i.productId,
         variantId: i.variantId,
@@ -234,6 +238,28 @@ export function CheckoutView({
               className="mt-1.5 w-full rounded-xl border border-black/10 bg-white px-4 py-2.5 text-sm focus:border-[var(--color-primary)] focus:outline-none"
             />
           </div>
+
+          {isAuthenticated && (
+            <label className="mt-5 flex cursor-pointer items-start gap-3 rounded-xl border border-black/10 bg-[var(--color-surface)] p-3.5 text-sm">
+              <input
+                type="checkbox"
+                checked={saveAddress}
+                onChange={(e) => setSaveAddress(e.target.checked)}
+                className="mt-0.5 h-4 w-4 shrink-0 accent-[var(--color-primary)]"
+              />
+              <span>
+                <span className="font-semibold">
+                  {hasDefaultAddress
+                    ? "Actualizează adresa principală din contul meu"
+                    : "Salvează adresa în contul meu"}
+                </span>
+                <span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">
+                  Va fi pre-completată automat la următoarele comenzi. Poți
+                  modifica oricând din secțiunea Cont.
+                </span>
+              </span>
+            </label>
+          )}
         </section>
       </div>
 

@@ -1,14 +1,11 @@
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
+import type { GalleryCatch } from "@/lib/db/queries";
 
-const CATCHES = [
-  { image: "/hero1.png", fish: "Crap comun", weight: "12.4 kg", by: "Ion V." },
-  { image: "/hero3.png", fish: "Amur", weight: "9.8 kg", by: "Andrei M." },
-  { image: "/hero2.png", fish: "Novac", weight: "7.1 kg", by: "Dumitru P." },
-];
+export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
+  if (catches.length === 0) return null;
 
-export function CatchesGallery() {
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
       <div className="mb-8 flex items-end justify-between gap-4">
@@ -29,29 +26,37 @@ export function CatchesGallery() {
       </div>
 
       <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-        {CATCHES.map((c, i) => (
-          <div
-            key={i}
-            className="group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]"
-          >
-            <Image
-              src={c.image}
-              alt={`${c.fish} ${c.weight}`}
-              fill
-              sizes="(min-width: 1024px) 33vw, 100vw"
-              className="object-cover transition duration-700 group-hover:scale-105"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
-            <div className="absolute bottom-0 left-0 p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)]">
-                {c.by}
-              </p>
-              <h3 className="font-display text-2xl uppercase leading-none text-white sm:text-3xl">
-                {c.fish} — {c.weight}
-              </h3>
+        {catches.map((c) => {
+          const title = [c.fishType, c.weight].filter(Boolean).join(" — ");
+          const caption = c.caughtBy ?? c.location ?? "";
+          return (
+            <div
+              key={c.id}
+              className="group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]"
+            >
+              <Image
+                src={c.imageUrl}
+                alt={title || "Captură"}
+                fill
+                sizes="(min-width: 1024px) 33vw, 100vw"
+                className="object-cover transition duration-700 group-hover:scale-105"
+              />
+              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
+              <div className="absolute bottom-0 left-0 p-5">
+                {caption && (
+                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)]">
+                    {caption}
+                  </p>
+                )}
+                {title && (
+                  <h3 className="font-display text-2xl uppercase leading-none text-white sm:text-3xl">
+                    {title}
+                  </h3>
+                )}
+              </div>
             </div>
-          </div>
-        ))}
+          );
+        })}
       </div>
     </section>
   );

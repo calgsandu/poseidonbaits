@@ -12,6 +12,7 @@ import {
   Package,
   Phone,
   Search,
+  Shield,
   ShoppingCart,
   User,
   X,
@@ -140,7 +141,13 @@ function MobileCatItem({
 
 // ─── Navbar ──────────────────────────────────────────────────────────────────
 
-export function Navbar({ categories }: { categories: NavCategory[] }) {
+export function Navbar({
+  categories,
+  isAdmin = false,
+}: {
+  categories: NavCategory[];
+  isAdmin?: boolean;
+}) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
   const searchInputRef = useRef<HTMLInputElement>(null);
@@ -259,7 +266,7 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
           </Link>
 
           {/* Desktop: Account */}
-          <UserMenu />
+          <UserMenu isAdmin={isAdmin} />
 
           {/* Mobile: Hamburger */}
           <button
@@ -359,6 +366,16 @@ export function Navbar({ categories }: { categories: NavCategory[] }) {
                   </Link>
 
                   <div className="mt-2 grid gap-1">
+                    {isAdmin ? (
+                      <Link
+                        href="/admin"
+                        onClick={closeMobile}
+                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[var(--color-surface)]"
+                      >
+                        <Shield className="h-4 w-4" />
+                        Admin
+                      </Link>
+                    ) : null}
                     <Link
                       href="/cont/comenzi"
                       onClick={closeMobile}
