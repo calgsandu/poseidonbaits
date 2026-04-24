@@ -870,24 +870,28 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
     .groupBy(productImages.productId)
     .as("any_img");
 
-  const rows = await db
-    .select({
-      id: products.id,
-      slug: products.slug,
-      name: products.name,
-      description: products.description,
-      basePrice: products.basePrice,
-      compareAtPrice: products.compareAtPrice,
-      isNew: products.isNew,
-      isFeatured: products.isFeatured,
-      promotionLabel: products.promotionLabel,
-      promotionDescription: products.promotionDescription,
-      weight: products.weight,
-      createdAt: products.createdAt,
-      categoryName: categories.name,
-      primaryImageUrl: primaryImage.url,
-      anyImageUrl: anyImage.url,
-    })
+  const selectCols = {
+    id: products.id,
+    slug: products.slug,
+    name: products.name,
+    description: products.description,
+    basePrice: products.basePrice,
+    compareAtPrice: products.compareAtPrice,
+    isNew: products.isNew,
+    isFeatured: products.isFeatured,
+    promotionLabel: products.promotionLabel,
+    promotionDescription: products.promotionDescription,
+    weight: products.weight,
+    createdAt: products.createdAt,
+    categoryName: categories.name,
+    primaryImageUrl: primaryImage.url,
+    anyImageUrl: anyImage.url,
+  };
+
+  // Prefer products with the largest actual discount (compareAtPrice > basePrice).
+  // Fall back to admin-flagged promotion products, then anything active.
+  const discountedRows = await db
+    .select(selectCols)
     .from(products)
     .leftJoin(categories, eq(categories.id, products.categoryId))
     .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
@@ -895,12 +899,32 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
     .where(
       and(
         eq(products.isActive, true),
-        eq(products.isPromotion, true),
         gte(products.basePrice, "0.01"),
+        sql`${products.compareAtPrice} IS NOT NULL AND ${products.compareAtPrice} > ${products.basePrice}`,
       ),
     )
-    .orderBy(asc(products.sortOrder), desc(products.createdAt))
+    .orderBy(
+      sql`(${products.compareAtPrice} - ${products.basePrice}) / ${products.compareAtPrice} DESC`,
+    )
     .limit(1);
+
+  const rows = discountedRows.length
+    ? discountedRows
+    : await db
+        .select(selectCols)
+        .from(products)
+        .leftJoin(categories, eq(categories.id, products.categoryId))
+        .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+        .leftJoin(anyImage, eq(anyImage.productId, products.id))
+        .where(
+          and(
+            eq(products.isActive, true),
+            eq(products.isPromotion, true),
+            gte(products.basePrice, "0.01"),
+          ),
+        )
+        .orderBy(asc(products.sortOrder), desc(products.createdAt))
+        .limit(1);
 
   const r = rows[0];
   if (!r) return null;

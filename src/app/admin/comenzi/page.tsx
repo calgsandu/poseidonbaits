@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import { neonAuthUsers, orderStatusEnum, orders } from "@/lib/db/schema";
 import { Badge, Card, PageHeader } from "@/components/admin/ui";
 import { FiltersBar } from "@/components/admin/filters-bar";
+import { OrdersExportButton } from "@/components/admin/orders-export";
 import { Pagination } from "@/components/admin/pagination";
 
 export const dynamic = "force-dynamic";
@@ -83,6 +84,7 @@ export default async function AdminOrdersPage({
       <PageHeader
         title="Comenzi"
         description="Monitorizează și gestionează comenzile clienților."
+        action={<OrdersExportButton />}
       />
 
       <FiltersBar

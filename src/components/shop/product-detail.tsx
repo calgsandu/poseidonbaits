@@ -59,9 +59,18 @@ export function ProductDetail({ product }: Props) {
     );
   }, [product.optionTypes, product.variants, selected]);
 
-  const price = selectedVariant?.price ?? product.basePrice;
+  const price =
+    selectedVariant && selectedVariant.price > 0
+      ? selectedVariant.price
+      : product.basePrice;
   const comparePrice =
     selectedVariant?.compareAtPrice ?? product.compareAtPrice;
+
+  const promoBadge =
+    product.promotionLabel ??
+    (comparePrice && comparePrice > price && price > 0
+      ? `-${Math.round(((comparePrice - price) / comparePrice) * 100)}%`
+      : null);
 
   const maxStock = selectedVariant?.stock ?? 99;
   const inStock = selectedVariant ? selectedVariant.stock > 0 : false;
@@ -159,15 +168,15 @@ export function ProductDetail({ product }: Props) {
               }`}
             />
           </button>
-          <div className="absolute left-4 top-4 flex flex-col gap-2">
-            {product.isNew && (
-              <span className="rounded-full bg-[var(--color-neon)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
-                Nou
+          <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
+            {promoBadge && (
+              <span className="rounded-full bg-rose-500 px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-white shadow-sm">
+                {promoBadge}
               </span>
             )}
-            {product.promotionLabel && (
-              <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white">
-                {product.promotionLabel}
+            {product.isNew && (
+              <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
+                Nou
               </span>
             )}
           </div>

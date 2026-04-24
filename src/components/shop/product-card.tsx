@@ -103,15 +103,15 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         >
           <Heart className={`h-4 w-4 ${active ? "fill-rose-500" : ""}`} />
         </button>
-        <div className="absolute left-3 top-3 flex flex-col gap-1">
-          {product.isNew && (
-            <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
-              Nou
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
+          {product.discountLabel && (
+            <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+              {product.discountLabel}
             </span>
           )}
-          {product.discountLabel && (
-            <span className="rounded-full bg-rose-500 px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-white">
-              {product.discountLabel}
+          {product.isNew && (
+            <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
+              Nou
             </span>
           )}
         </div>

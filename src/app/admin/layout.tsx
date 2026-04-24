@@ -3,6 +3,7 @@ import {
   AdminMobileMenu,
   AdminSidebar,
 } from "@/components/admin/admin-sidebar";
+import { AdminBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 
 export const dynamic = "force-dynamic";
@@ -26,18 +27,16 @@ export default async function AdminLayout({
       <AdminSidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-black/5 bg-white px-4 py-3 sm:px-6 sm:py-4">
-          <div className="flex items-center gap-3">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-black/5 bg-white/85 px-4 py-3 backdrop-blur-sm sm:px-6 sm:py-4">
+          <div className="flex min-w-0 items-center gap-3">
             <AdminMobileMenu />
-            <div>
+            <div className="min-w-0">
               <p className="text-[10px] font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)] sm:text-xs">
                 Panou administrativ
               </p>
-              <p className="mt-0.5 text-xs text-[var(--color-text-muted)] sm:text-sm">
-                {currentUser.profile?.role === "super_admin"
-                  ? "Super Admin"
-                  : "Admin"}
-              </p>
+              <div className="mt-0.5">
+                <AdminBreadcrumbs />
+              </div>
             </div>
           </div>
           <div className="flex items-center gap-2 sm:gap-3">
