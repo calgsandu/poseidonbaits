@@ -1,11 +1,13 @@
 import { relations, sql } from "drizzle-orm";
 import {
+  type AnyPgColumn,
   boolean,
   date,
   decimal,
   integer,
   jsonb,
   pgEnum,
+  pgSchema,
   pgTable,
   primaryKey,
   serial,
@@ -16,15 +18,27 @@ import {
   varchar,
 } from "drizzle-orm/pg-core";
 
+const neonAuth = pgSchema("neon_auth");
+
+export const neonAuthUsers = neonAuth.table("user", {
+  id: uuid("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull(),
+  emailVerified: boolean("emailVerified").notNull(),
+  image: text("image"),
+  createdAt: timestamp("createdAt", { withTimezone: true }).notNull(),
+  updatedAt: timestamp("updatedAt", { withTimezone: true }).notNull(),
+  role: text("role"),
+  banned: boolean("banned"),
+  banReason: text("banReason"),
+  banExpires: timestamp("banExpires", { withTimezone: true }),
+});
+
 // ===== ENUMS =====
 export const userRoleEnum = pgEnum("user_role", [
   "customer",
   "admin",
   "super_admin",
-]);
-export const authProviderEnum = pgEnum("auth_provider", [
-  "credentials",
-  "neon_auth",
 ]);
 export const orderStatusEnum = pgEnum("order_status", [
   "pending",
@@ -48,28 +62,21 @@ export const settingTypeEnum = pgEnum("setting_type", [
 ]);
 
 // ===== USERS =====
-export const users = pgTable("users", {
-  id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
-  email: varchar("email", { length: 255 }).notNull().unique(),
-  passwordHash: varchar("password_hash", { length: 255 }),
-  name: varchar("name", { length: 255 }),
-  phone: varchar("phone", { length: 20 }),
+export const userProfiles = pgTable("user_profiles", {
+  userId: uuid("user_id")
+    .primaryKey()
+    .references(() => neonAuthUsers.id, { onDelete: "cascade" }),
   role: userRoleEnum("role").notNull().default("customer"),
-  emailVerified: boolean("email_verified").notNull().default(false),
-  emailVerifiedAt: timestamp("email_verified_at", { withTimezone: true }),
-  avatarUrl: text("avatar_url"),
-  authProvider: authProviderEnum("auth_provider").notNull().default("credentials"),
-  neonAuthId: varchar("neon_auth_id", { length: 255 }).unique(),
+  phone: varchar("phone", { length: 20 }),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-  deletedAt: timestamp("deleted_at", { withTimezone: true }),
 });
 
 export const addresses = pgTable("addresses", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   userId: uuid("user_id")
     .notNull()
-    .references(() => users.id, { onDelete: "cascade" }),
+    .references(() => neonAuthUsers.id, { onDelete: "cascade" }),
   label: varchar("label", { length: 100 }),
   fullName: varchar("full_name", { length: 255 }).notNull(),
   phone: varchar("phone", { length: 20 }).notNull(),
@@ -90,7 +97,7 @@ export const categories = pgTable("categories", {
   slug: varchar("slug", { length: 255 }).notNull().unique(),
   description: text("description"),
   imageUrl: text("image_url"),
-  parentId: integer("parent_id").references((): any => categories.id, {
+  parentId: integer("parent_id").references((): AnyPgColumn => categories.id, {
     onDelete: "set null",
   }),
   sortOrder: integer("sort_order").notNull().default(0),
@@ -211,7 +218,8 @@ export const productVariantOptions = pgTable(
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   orderNumber: varchar("order_number", { length: 20 }).notNull().unique(),
-  userId: uuid("user_id").references(() => users.id, { onDelete: "set null" }),
+  userId: uuid("user_id").references(() => neonAuthUsers.id, { onDelete: "set null" }),
+  guestEmail: varchar("guest_email", { length: 255 }),
   status: orderStatusEnum("status").notNull().default("pending"),
   subtotal: decimal("subtotal", { precision: 10, scale: 2 }).notNull(),
   shippingCost: decimal("shipping_cost", { precision: 10, scale: 2 }).notNull().default("0"),
@@ -259,7 +267,7 @@ export const orderStatusHistory = pgTable("order_status_history", {
     .references(() => orders.id, { onDelete: "cascade" }),
   oldStatus: varchar("old_status", { length: 50 }),
   newStatus: varchar("new_status", { length: 50 }).notNull(),
-  changedBy: uuid("changed_by").references(() => users.id, {
+  changedBy: uuid("changed_by").references(() => neonAuthUsers.id, {
     onDelete: "set null",
   }),
   note: text("note"),
@@ -275,7 +283,7 @@ export const blogPosts = pgTable("blog_posts", {
   content: text("content").notNull(),
   coverImageUrl: text("cover_image_url"),
   coverImagePublicId: text("cover_image_public_id"),
-  authorId: uuid("author_id").references(() => users.id, {
+  authorId: uuid("author_id").references(() => neonAuthUsers.id, {
     onDelete: "set null",
   }),
   status: blogStatusEnum("status").notNull().default("draft"),
@@ -333,13 +341,26 @@ export const siteSettings = pgTable("site_settings", {
 });
 
 // ===== RELATIONS =====
-export const usersRelations = relations(users, ({ many }) => ({
+export const neonAuthUsersRelations = relations(neonAuthUsers, ({ one, many }) => ({
+  profile: one(userProfiles, {
+    fields: [neonAuthUsers.id],
+    references: [userProfiles.userId],
+  }),
   addresses: many(addresses),
   orders: many(orders),
+  authoredPosts: many(blogPosts),
+  changedOrderStatuses: many(orderStatusHistory),
+}));
+
+export const userProfilesRelations = relations(userProfiles, ({ one }) => ({
+  user: one(neonAuthUsers, {
+    fields: [userProfiles.userId],
+    references: [neonAuthUsers.id],
+  }),
 }));
 
 export const addressesRelations = relations(addresses, ({ one }) => ({
-  user: one(users, { fields: [addresses.userId], references: [users.id] }),
+  user: one(neonAuthUsers, { fields: [addresses.userId], references: [neonAuthUsers.id] }),
 }));
 
 export const categoriesRelations = relations(categories, ({ one, many }) => ({
@@ -430,7 +451,7 @@ export const categoryOptionTypesRelations = relations(
 );
 
 export const ordersRelations = relations(orders, ({ one, many }) => ({
-  user: one(users, { fields: [orders.userId], references: [users.id] }),
+  user: one(neonAuthUsers, { fields: [orders.userId], references: [neonAuthUsers.id] }),
   items: many(orderItems),
   statusHistory: many(orderStatusHistory),
 }));
@@ -454,17 +475,17 @@ export const orderStatusHistoryRelations = relations(
       fields: [orderStatusHistory.orderId],
       references: [orders.id],
     }),
-    changedByUser: one(users, {
+    changedByUser: one(neonAuthUsers, {
       fields: [orderStatusHistory.changedBy],
-      references: [users.id],
+      references: [neonAuthUsers.id],
     }),
   }),
 );
 
 export const blogPostsRelations = relations(blogPosts, ({ one, many }) => ({
-  author: one(users, {
+  author: one(neonAuthUsers, {
     fields: [blogPosts.authorId],
-    references: [users.id],
+    references: [neonAuthUsers.id],
   }),
   tags: many(blogPostTags),
 }));

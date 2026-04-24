@@ -1,3 +1,8 @@
+export const SHIPPING = {
+  defaultCost: 50,
+  freeThreshold: 500,
+};
+
 export const SITE = {
   name: "POSEIDON BAITS",
   legalName: "SRL POSEIDON BAITS",
@@ -13,13 +18,8 @@ export const SITE = {
   },
 };
 
-export const NAV_CATEGORIES: { name: string; slug: string }[] = [
-  { name: "Pop-ups", slug: "pop-ups" },
-  { name: "Wafters", slug: "wafters" },
-  { name: "Boilies", slug: "boilies" },
-  { name: "Groundbait", slug: "groundbait" },
-  { name: "MIX p-u PVA", slug: "mix-pva" },
-  { name: "Pelete", slug: "pelete" },
-  { name: "Semințe", slug: "seminte" },
-  { name: "Aditivi", slug: "aditivi" },
-];
+export type NavCategory = {
+  name: string;
+  slug: string;
+  subcategories?: NavCategory[];
+};

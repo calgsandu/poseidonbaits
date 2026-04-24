@@ -1,15 +1,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, MapPin, MessageCircle, Phone } from "lucide-react";
-import { NAV_CATEGORIES, SITE } from "@/lib/constants";
+import { SITE, type NavCategory } from "@/lib/constants";
 
-export function Footer() {
+export function Footer({ categories }: { categories: NavCategory[] }) {
   return (
-    <footer className="mt-20 bg-[#01243b] text-white/80">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:px-6">
-        <div>
+    <footer className="mt-20 bg-[var(--color-primary-dark)] text-white/80">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-4 lg:px-6">
+        <div className="flex flex-col items-center sm:items-start">
           <Image
-            src="/logo.png"
+            src="/logosecundar.png"
             alt="Poseidon Baits"
             width={200}
             height={60}
@@ -38,7 +38,7 @@ export function Footer() {
             Categorii
           </h3>
           <ul className="space-y-2 text-sm">
-            {NAV_CATEGORIES.slice(0, 6).map((cat) => (
+            {categories.slice(0, 6).map((cat) => (
               <li key={cat.slug}>
                 <Link
                   href={`/categorie/${cat.slug}`}
@@ -56,34 +56,34 @@ export function Footer() {
             Contact
           </h3>
           <ul className="space-y-3 text-sm">
-            <li className="flex items-center gap-2">
+            <li className="flex items-center justify-center gap-2 sm:justify-start">
               <Phone className="h-4 w-4 text-[var(--color-secondary)]" />
               <a href={SITE.phoneHref}>{SITE.phone}</a>
             </li>
-            <li className="flex items-center gap-2">
+            <li className="flex items-center justify-center gap-2 sm:justify-start">
               <MapPin className="h-4 w-4 text-[var(--color-secondary)]" />
               <span>{SITE.address}</span>
             </li>
           </ul>
-          <div className="mt-5 flex items-center gap-3">
+          <div className="mt-5 flex items-center justify-center gap-3 sm:justify-start">
             <a
               href={SITE.social.facebook}
               aria-label="Facebook"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[#023757]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)]"
             >
               <Facebook className="h-4 w-4" />
             </a>
             <a
               href={SITE.social.instagram}
               aria-label="Instagram"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[#023757]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)]"
             >
               <Instagram className="h-4 w-4" />
             </a>
             <a
               href={SITE.social.whatsapp}
               aria-label="WhatsApp"
-              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[#023757]"
+              className="flex h-9 w-9 items-center justify-center rounded-full bg-white/10 transition hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary)]"
             >
               <MessageCircle className="h-4 w-4" />
             </a>
@@ -92,7 +92,7 @@ export function Footer() {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-xs text-white/50 sm:flex-row sm:justify-between lg:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-xs text-white/50 sm:flex-row sm:justify-between sm:text-left lg:px-6">
           <p>© {new Date().getFullYear()} {SITE.legalName}. Toate drepturile rezervate.</p>
           <p>Testate în regim de competiție.</p>
         </div>

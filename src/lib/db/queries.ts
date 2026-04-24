@@ -1,0 +1,1178 @@
+import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
+import { db } from "./index";
+import {
+  blogPostTags,
+  blogPosts,
+  blogTags,
+  categories,
+  catchesGallery,
+  productImages,
+  productVariantOptions,
+  productVariants,
+  products,
+  variantOptionTypes,
+  variantOptionValues,
+} from "./schema";
+
+export type VisibleCategory = {
+  id: number;
+  name: string;
+  slug: string;
+  imageUrl: string | null;
+  description: string | null;
+  sortOrder: number;
+  parentId: number | null;
+};
+
+export async function getVisibleCategories(): Promise<VisibleCategory[]> {
+  const rows = await db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      imageUrl: categories.imageUrl,
+      description: categories.description,
+      sortOrder: categories.sortOrder,
+      parentId: categories.parentId,
+    })
+    .from(categories)
+    .where(eq(categories.isVisible, true))
+    .orderBy(asc(categories.sortOrder), asc(categories.name));
+  return rows;
+}
+
+export async function getSubcategories(parentId: number): Promise<VisibleCategory[]> {
+  const rows = await db
+    .select({
+      id: categories.id,
+      name: categories.name,
+      slug: categories.slug,
+      imageUrl: categories.imageUrl,
+      description: categories.description,
+      sortOrder: categories.sortOrder,
+      parentId: categories.parentId,
+    })
+    .from(categories)
+    .where(and(eq(categories.parentId, parentId), eq(categories.isVisible, true)))
+    .orderBy(asc(categories.sortOrder), asc(categories.name));
+  return rows;
+}
+
+export async function getCategoryBySlug(slug: string) {
+  const rows = await db
+    .select()
+    .from(categories)
+    .where(and(eq(categories.slug, slug), eq(categories.isVisible, true)))
+    .limit(1);
+  return rows[0] ?? null;
+}
+
+export type CategoryFilterType = {
+  typeId: number;
+  typeName: string;
+  typeSlug: string;
+  values: { id: number; value: string; sortOrder: number }[];
+};
+
+export async function getCategoryFilters(
+  categoryId: number | number[],
+): Promise<CategoryFilterType[]> {
+  const ids = Array.isArray(categoryId) ? categoryId : [categoryId];
+
+  // Only return option types & values actually used by active products/variants
+  // in the viewed categories. This dedupes types (same slug across subcategories)
+  // and hides values that don't apply to any product here.
+  const rows = await db
+    .selectDistinct({
+      typeId: variantOptionTypes.id,
+      typeName: variantOptionTypes.name,
+      typeSlug: variantOptionTypes.slug,
+      valueId: variantOptionValues.id,
+      value: variantOptionValues.value,
+      valueSortOrder: variantOptionValues.sortOrder,
+    })
+    .from(products)
+    .innerJoin(productVariants, eq(productVariants.productId, products.id))
+    .innerJoin(
+      productVariantOptions,
+      eq(productVariantOptions.variantId, productVariants.id),
+    )
+    .innerJoin(
+      variantOptionTypes,
+      eq(variantOptionTypes.id, productVariantOptions.optionTypeId),
+    )
+    .innerJoin(
+      variantOptionValues,
+      eq(variantOptionValues.id, productVariantOptions.optionValueId),
+    )
+    .where(
+      and(
+        eq(products.isActive, true),
+        eq(productVariants.isActive, true),
+        ids.length === 1
+          ? eq(products.categoryId, ids[0]!)
+          : inArray(products.categoryId, ids),
+      ),
+    );
+
+  const byType = new Map<number, CategoryFilterType>();
+  for (const r of rows) {
+    let entry = byType.get(r.typeId);
+    if (!entry) {
+      entry = {
+        typeId: r.typeId,
+        typeName: r.typeName,
+        typeSlug: r.typeSlug,
+        values: [],
+      };
+      byType.set(r.typeId, entry);
+    }
+    if (!entry.values.some((v) => v.id === r.valueId)) {
+      entry.values.push({
+        id: r.valueId,
+        value: r.value,
+        sortOrder: r.valueSortOrder,
+      });
+    }
+  }
+
+  const result = Array.from(byType.values());
+  for (const t of result) {
+    t.values.sort((a, b) => a.sortOrder - b.sortOrder || a.value.localeCompare(b.value));
+  }
+  result.sort((a, b) => a.typeName.localeCompare(b.typeName));
+  return result;
+}
+
+export type CategoryProductFilters = {
+  priceMin?: number;
+  priceMax?: number;
+  optionValueIdsByType?: Record<number, number[]>;
+  sort?: "featured" | "price-asc" | "price-desc" | "newest";
+  page?: number;
+  pageSize?: number;
+};
+
+export type CategoryProductCard = {
+  id: string;
+  slug: string;
+  name: string;
+  categoryName: string | null;
+  basePrice: number;
+  compareAtPrice: number | null;
+  isNew: boolean;
+  isFeatured: boolean;
+  promotionLabel: string | null;
+  weight: string | null;
+  imageUrl: string | null;
+  createdAt: Date;
+};
+
+export async function getProductsByCategory(
+  categoryIds: number | number[],
+  filters: CategoryProductFilters = {},
+): Promise<{ items: CategoryProductCard[]; total: number }> {
+  const ids = Array.isArray(categoryIds) ? categoryIds : [categoryIds];
+  const {
+    priceMin,
+    priceMax,
+    optionValueIdsByType = {},
+    sort = "featured",
+    page = 1,
+    pageSize = 24,
+  } = filters;
+
+  const conds = [
+    ids.length === 1 ? eq(products.categoryId, ids[0]!) : inArray(products.categoryId, ids),
+    eq(products.isActive, true),
+  ];
+  if (typeof priceMin === "number") {
+    conds.push(gte(products.basePrice, priceMin.toString()));
+  }
+  if (typeof priceMax === "number") {
+    conds.push(lte(products.basePrice, priceMax.toString()));
+  }
+
+  for (const [typeIdStr, valueIds] of Object.entries(optionValueIdsByType)) {
+    if (!valueIds || valueIds.length === 0) continue;
+    const typeId = Number(typeIdStr);
+    conds.push(
+      sql`EXISTS (
+        SELECT 1 FROM ${productVariants} pv
+        JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id
+        WHERE pv.product_id = ${products.id}
+          AND pv.is_active = true
+          AND pvo.option_type_id = ${typeId}
+          AND pvo.option_value_id IN (${sql.join(
+            valueIds.map((v) => sql`${v}`),
+            sql`, `,
+          )})
+      )`,
+    );
+  }
+
+  const orderBy = (() => {
+    switch (sort) {
+      case "price-asc":
+        return [asc(products.basePrice), asc(products.name)];
+      case "price-desc":
+        return [desc(products.basePrice), asc(products.name)];
+      case "newest":
+        return [desc(products.createdAt), asc(products.name)];
+      case "featured":
+      default:
+        return [
+          desc(products.isFeatured),
+          asc(products.sortOrder),
+          asc(products.name),
+        ];
+    }
+  })();
+
+  const where = and(...conds);
+
+  const totalRows = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(products)
+    .where(where);
+  const total = totalRows[0]?.count ?? 0;
+
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const items: CategoryProductCard[] = rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+
+  return { items, total };
+}
+
+export type ShopProductFilters = {
+  categoryIds?: number[];
+  priceMin?: number;
+  priceMax?: number;
+  search?: string;
+  sort?: "featured" | "price-asc" | "price-desc" | "newest";
+  page?: number;
+  pageSize?: number;
+};
+
+export async function getShopProducts(
+  filters: ShopProductFilters = {},
+): Promise<{ items: CategoryProductCard[]; total: number }> {
+  const {
+    categoryIds,
+    priceMin,
+    priceMax,
+    search,
+    sort = "featured",
+    page = 1,
+    pageSize = 24,
+  } = filters;
+
+  const conds = [eq(products.isActive, true)];
+  if (categoryIds && categoryIds.length > 0) {
+    conds.push(inArray(products.categoryId, categoryIds));
+  }
+  if (typeof priceMin === "number") {
+    conds.push(gte(products.basePrice, priceMin.toString()));
+  }
+  if (typeof priceMax === "number") {
+    conds.push(lte(products.basePrice, priceMax.toString()));
+  }
+  const trimmedSearch = search?.trim();
+  if (trimmedSearch) {
+    const tokens = trimmedSearch
+      .split(/\s+/)
+      .map((t) => t.trim())
+      .filter((t) => t.length > 0);
+    const STRIP_FROM = "ăâîșşțţ- ";
+    const STRIP_TO = "aaisstt";
+    const SPACE_FROM = "ăâîșşțţ-";
+    const SPACE_TO = "aaisstt ";
+    const stripNormalize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[ăâ]/g, "a")
+        .replace(/î/g, "i")
+        .replace(/[șş]/g, "s")
+        .replace(/[țţ]/g, "t")
+        .replace(/[\s-]/g, "");
+    const spaceNormalize = (s: string) =>
+      s
+        .toLowerCase()
+        .replace(/[ăâ]/g, "a")
+        .replace(/î/g, "i")
+        .replace(/[șş]/g, "s")
+        .replace(/[țţ]/g, "t")
+        .replace(/-/g, " ");
+    const FUZZY_THRESHOLD = 0.5;
+    for (const token of tokens) {
+      const stripped = stripNormalize(token);
+      const spaced = spaceNormalize(token);
+      const ilikePattern = `%${stripped}%`;
+      const canFuzzy = stripped.length >= 4;
+      const tokenCond = or(
+        sql`translate(lower(${products.name}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(coalesce(${products.description}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(${products.slug}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`translate(lower(coalesce(${products.weight}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
+        sql`EXISTS (
+          SELECT 1 FROM ${categories} c
+          WHERE c.id = ${products.categoryId}
+            AND translate(lower(c.name), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}
+        )`,
+        sql`EXISTS (
+          SELECT 1 FROM ${productVariants} pv
+          JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id
+          JOIN ${variantOptionValues} vov ON vov.id = pvo.option_value_id
+          WHERE pv.product_id = ${products.id}
+            AND translate(lower(vov.value), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}
+        )`,
+        ...(canFuzzy
+          ? [
+              sql`word_similarity(${spaced}, translate(lower(${products.name}), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
+              sql`word_similarity(${spaced}, translate(lower(coalesce(${products.description}, '')), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
+              sql`EXISTS (
+                SELECT 1 FROM ${categories} c
+                WHERE c.id = ${products.categoryId}
+                  AND word_similarity(${spaced}, translate(lower(c.name), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}
+              )`,
+              sql`EXISTS (
+                SELECT 1 FROM ${productVariants} pv
+                JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id
+                JOIN ${variantOptionValues} vov ON vov.id = pvo.option_value_id
+                WHERE pv.product_id = ${products.id}
+                  AND word_similarity(${spaced}, translate(lower(vov.value), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}
+              )`,
+            ]
+          : []),
+      );
+      if (tokenCond) conds.push(tokenCond);
+    }
+  }
+
+  const orderBy = (() => {
+    switch (sort) {
+      case "price-asc":
+        return [asc(products.basePrice), asc(products.name)];
+      case "price-desc":
+        return [desc(products.basePrice), asc(products.name)];
+      case "newest":
+        return [desc(products.createdAt), asc(products.name)];
+      case "featured":
+      default:
+        return [
+          desc(products.isFeatured),
+          asc(products.sortOrder),
+          asc(products.name),
+        ];
+    }
+  })();
+
+  const where = and(...conds);
+
+  const totalRows = await db
+    .select({ count: sql<number>`count(*)::int` })
+    .from(products)
+    .where(where);
+  const total = totalRows[0]?.count ?? 0;
+
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(where)
+    .orderBy(...orderBy)
+    .limit(pageSize)
+    .offset((page - 1) * pageSize);
+
+  const items: CategoryProductCard[] = rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+
+  return { items, total };
+}
+
+export async function getShopPriceBounds(categoryIds?: number[]) {
+  const conds = [eq(products.isActive, true)];
+  if (categoryIds && categoryIds.length > 0) {
+    conds.push(inArray(products.categoryId, categoryIds));
+  }
+  const rows = await db
+    .select({
+      minPrice: sql<string | null>`min(${products.basePrice})`,
+      maxPrice: sql<string | null>`max(${products.basePrice})`,
+    })
+    .from(products)
+    .where(and(...conds));
+  const min = rows[0]?.minPrice ? Number(rows[0].minPrice) : 0;
+  const max = rows[0]?.maxPrice ? Number(rows[0].maxPrice) : 0;
+  return { min, max };
+}
+
+export async function getCategoryPriceBounds(categoryId: number | number[]) {
+  const ids = Array.isArray(categoryId) ? categoryId : [categoryId];
+  const rows = await db
+    .select({
+      minPrice: sql<string | null>`min(${products.basePrice})`,
+      maxPrice: sql<string | null>`max(${products.basePrice})`,
+    })
+    .from(products)
+    .where(
+      and(
+        ids.length === 1
+          ? eq(products.categoryId, ids[0]!)
+          : inArray(products.categoryId, ids),
+        eq(products.isActive, true),
+      ),
+    );
+  const min = rows[0]?.minPrice ? Number(rows[0].minPrice) : 0;
+  const max = rows[0]?.maxPrice ? Number(rows[0].maxPrice) : 0;
+  return { min, max };
+}
+
+export type ProductDetailImage = {
+  id: string;
+  url: string;
+  altText: string | null;
+  isPrimary: boolean;
+  sortOrder: number;
+};
+
+export type ProductDetailOption = {
+  typeId: number;
+  typeName: string;
+  typeSlug: string;
+  valueId: number;
+  value: string;
+};
+
+export type ProductDetailVariant = {
+  id: string;
+  sku: string | null;
+  price: number;
+  compareAtPrice: number | null;
+  stock: number;
+  sortOrder: number;
+  options: ProductDetailOption[];
+};
+
+export type ProductDetailOptionType = {
+  typeId: number;
+  typeName: string;
+  typeSlug: string;
+  sortOrder: number;
+  values: { id: number; value: string; sortOrder: number }[];
+};
+
+export type ProductDetail = {
+  id: string;
+  slug: string;
+  name: string;
+  description: string | null;
+  basePrice: number;
+  compareAtPrice: number | null;
+  isNew: boolean;
+  isFeatured: boolean;
+  promotionLabel: string | null;
+  weight: string | null;
+  seoTitle: string | null;
+  seoDescription: string | null;
+  category: { id: number; name: string; slug: string } | null;
+  images: ProductDetailImage[];
+  optionTypes: ProductDetailOptionType[];
+  variants: ProductDetailVariant[];
+};
+
+export async function getProductBySlug(
+  slug: string,
+): Promise<ProductDetail | null> {
+  const productRows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      description: products.description,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      seoTitle: products.seoTitle,
+      seoDescription: products.seoDescription,
+      categoryId: categories.id,
+      categoryName: categories.name,
+      categorySlug: categories.slug,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .where(and(eq(products.slug, slug), eq(products.isActive, true)))
+    .limit(1);
+
+  const p = productRows[0];
+  if (!p) return null;
+
+  const imageRows = await db
+    .select({
+      id: productImages.id,
+      url: productImages.url,
+      altText: productImages.altText,
+      isPrimary: productImages.isPrimary,
+      sortOrder: productImages.sortOrder,
+    })
+    .from(productImages)
+    .where(eq(productImages.productId, p.id))
+    .orderBy(
+      desc(productImages.isPrimary),
+      asc(productImages.sortOrder),
+      asc(productImages.id),
+    );
+
+  const variantRows = await db
+    .select({
+      id: productVariants.id,
+      sku: productVariants.sku,
+      price: productVariants.price,
+      compareAtPrice: productVariants.compareAtPrice,
+      stock: productVariants.stock,
+      sortOrder: productVariants.sortOrder,
+    })
+    .from(productVariants)
+    .where(
+      and(
+        eq(productVariants.productId, p.id),
+        eq(productVariants.isActive, true),
+      ),
+    )
+    .orderBy(asc(productVariants.sortOrder), asc(productVariants.id));
+
+  const variantIds = variantRows.map((v) => v.id);
+  const optionRows =
+    variantIds.length === 0
+      ? []
+      : await db
+          .select({
+            variantId: productVariantOptions.variantId,
+            typeId: variantOptionTypes.id,
+            typeName: variantOptionTypes.name,
+            typeSlug: variantOptionTypes.slug,
+            valueId: variantOptionValues.id,
+            value: variantOptionValues.value,
+            typeSortOrder: variantOptionValues.sortOrder,
+          })
+          .from(productVariantOptions)
+          .innerJoin(
+            variantOptionTypes,
+            eq(variantOptionTypes.id, productVariantOptions.optionTypeId),
+          )
+          .innerJoin(
+            variantOptionValues,
+            eq(variantOptionValues.id, productVariantOptions.optionValueId),
+          )
+          .where(inArray(productVariantOptions.variantId, variantIds));
+
+  const variants: ProductDetailVariant[] = variantRows.map((v) => ({
+    id: v.id,
+    sku: v.sku,
+    price: Number(v.price),
+    compareAtPrice: v.compareAtPrice !== null ? Number(v.compareAtPrice) : null,
+    stock: v.stock,
+    sortOrder: v.sortOrder,
+    options: optionRows
+      .filter((o) => o.variantId === v.id)
+      .map((o) => ({
+        typeId: o.typeId,
+        typeName: o.typeName,
+        typeSlug: o.typeSlug,
+        valueId: o.valueId,
+        value: o.value,
+      })),
+  }));
+
+  const typeMap = new Map<number, ProductDetailOptionType>();
+  for (const o of optionRows) {
+    let t = typeMap.get(o.typeId);
+    if (!t) {
+      t = {
+        typeId: o.typeId,
+        typeName: o.typeName,
+        typeSlug: o.typeSlug,
+        sortOrder: 0,
+        values: [],
+      };
+      typeMap.set(o.typeId, t);
+    }
+    if (!t.values.some((x) => x.id === o.valueId)) {
+      t.values.push({
+        id: o.valueId,
+        value: o.value,
+        sortOrder: o.typeSortOrder,
+      });
+    }
+  }
+  const optionTypes = Array.from(typeMap.values())
+    .map((t) => ({
+      ...t,
+      values: t.values.sort(
+        (a, b) => a.sortOrder - b.sortOrder || a.value.localeCompare(b.value),
+      ),
+    }))
+    .sort((a, b) => a.typeName.localeCompare(b.typeName));
+
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    description: p.description,
+    basePrice: Number(p.basePrice),
+    compareAtPrice: p.compareAtPrice !== null ? Number(p.compareAtPrice) : null,
+    isNew: p.isNew,
+    isFeatured: p.isFeatured,
+    promotionLabel: p.promotionLabel,
+    weight: p.weight,
+    seoTitle: p.seoTitle,
+    seoDescription: p.seoDescription,
+    category:
+      p.categoryId && p.categoryName && p.categorySlug
+        ? { id: p.categoryId, name: p.categoryName, slug: p.categorySlug }
+        : null,
+    images: imageRows,
+    optionTypes,
+    variants,
+  };
+}
+
+export async function getFeaturedProducts(
+  limit = 8,
+): Promise<CategoryProductCard[]> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const fetchBatch = async (onlyFeatured: boolean, take: number, excludeIds: string[]) => {
+    if (take <= 0) return [];
+    const conditions = [
+      eq(products.isActive, true),
+      gte(products.basePrice, "0.01"),
+    ];
+    if (onlyFeatured) conditions.push(eq(products.isFeatured, true));
+    if (excludeIds.length > 0) {
+      conditions.push(sql`${products.id} not in (${sql.join(excludeIds.map((id) => sql`${id}`), sql`, `)})`);
+    }
+
+    return db
+      .select({
+        id: products.id,
+        slug: products.slug,
+        name: products.name,
+        basePrice: products.basePrice,
+        compareAtPrice: products.compareAtPrice,
+        isNew: products.isNew,
+        isFeatured: products.isFeatured,
+        promotionLabel: products.promotionLabel,
+        weight: products.weight,
+        createdAt: products.createdAt,
+        categoryName: categories.name,
+        primaryImageUrl: primaryImage.url,
+        anyImageUrl: anyImage.url,
+      })
+      .from(products)
+      .leftJoin(categories, eq(categories.id, products.categoryId))
+      .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+      .leftJoin(anyImage, eq(anyImage.productId, products.id))
+      .where(and(...conditions))
+      .orderBy(asc(products.sortOrder), desc(products.createdAt))
+      .limit(take);
+  };
+
+  const featured = await fetchBatch(true, limit, []);
+  const filler = await fetchBatch(
+    false,
+    limit - featured.length,
+    featured.map((r) => r.id),
+  );
+  const rows = [...featured, ...filler];
+
+  const mapped: CategoryProductCard[] = rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+
+  if (mapped.length === 0) return mapped;
+
+  const discountRatio = (p: CategoryProductCard) =>
+    p.compareAtPrice && p.compareAtPrice > p.basePrice
+      ? (p.compareAtPrice - p.basePrice) / p.compareAtPrice
+      : 0;
+
+  let bestsellerIdx = mapped
+    .map((p, i) => ({ i, r: discountRatio(p) }))
+    .filter((x) => x.r > 0)
+    .sort((a, b) => b.r - a.r)[0]?.i;
+
+  if (bestsellerIdx === undefined) bestsellerIdx = 0;
+
+  return mapped.map((p, i) => {
+    if (i === bestsellerIdx) return { ...p, promotionLabel: "Bestseller" };
+    const existing = p.promotionLabel?.trim().toLowerCase();
+    if (existing === "bestseller") return { ...p, promotionLabel: null };
+    return p;
+  });
+}
+
+export type PromotionProduct = CategoryProductCard & {
+  description: string | null;
+  promotionDescription: string | null;
+};
+
+export async function getFirstPromotionProduct(): Promise<PromotionProduct | null> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const selectCols = {
+    id: products.id,
+    slug: products.slug,
+    name: products.name,
+    description: products.description,
+    basePrice: products.basePrice,
+    compareAtPrice: products.compareAtPrice,
+    isNew: products.isNew,
+    isFeatured: products.isFeatured,
+    promotionLabel: products.promotionLabel,
+    promotionDescription: products.promotionDescription,
+    weight: products.weight,
+    createdAt: products.createdAt,
+    categoryName: categories.name,
+    primaryImageUrl: primaryImage.url,
+    anyImageUrl: anyImage.url,
+  };
+
+  // Prefer products with the largest actual discount (compareAtPrice > basePrice).
+  // Fall back to admin-flagged promotion products, then anything active.
+  const discountedRows = await db
+    .select(selectCols)
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(
+      and(
+        eq(products.isActive, true),
+        gte(products.basePrice, "0.01"),
+        sql`${products.compareAtPrice} IS NOT NULL AND ${products.compareAtPrice} > ${products.basePrice}`,
+      ),
+    )
+    .orderBy(
+      sql`(${products.compareAtPrice} - ${products.basePrice}) / ${products.compareAtPrice} DESC`,
+    )
+    .limit(1);
+
+  const rows = discountedRows.length
+    ? discountedRows
+    : await db
+        .select(selectCols)
+        .from(products)
+        .leftJoin(categories, eq(categories.id, products.categoryId))
+        .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+        .leftJoin(anyImage, eq(anyImage.productId, products.id))
+        .where(
+          and(
+            eq(products.isActive, true),
+            eq(products.isPromotion, true),
+            gte(products.basePrice, "0.01"),
+          ),
+        )
+        .orderBy(asc(products.sortOrder), desc(products.createdAt))
+        .limit(1);
+
+  const r = rows[0];
+  if (!r) return null;
+  return {
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    description: r.description,
+    promotionDescription: r.promotionDescription,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  };
+}
+
+export type GalleryCatch = {
+  id: string;
+  imageUrl: string;
+  fishType: string | null;
+  weight: string | null;
+  caughtBy: string | null;
+  location: string | null;
+};
+
+export async function getFeaturedCatches(limit = 3): Promise<GalleryCatch[]> {
+  const rows = await db
+    .select({
+      id: catchesGallery.id,
+      imageUrl: catchesGallery.imageUrl,
+      fishType: catchesGallery.fishType,
+      weight: catchesGallery.weight,
+      caughtBy: catchesGallery.caughtBy,
+      location: catchesGallery.location,
+      sortOrder: catchesGallery.sortOrder,
+      createdAt: catchesGallery.createdAt,
+    })
+    .from(catchesGallery)
+    .where(eq(catchesGallery.isFeatured, true))
+    .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt))
+    .limit(limit);
+
+  return rows.map((r) => ({
+    id: r.id,
+    imageUrl: r.imageUrl,
+    fishType: r.fishType,
+    weight: r.weight,
+    caughtBy: r.caughtBy,
+    location: r.location,
+  }));
+}
+
+export async function getRelatedProducts(
+  categoryId: number,
+  excludeProductId: string,
+  limit = 4,
+): Promise<CategoryProductCard[]> {
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
+
+  const anyImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("any_url"),
+    })
+    .from(productImages)
+    .groupBy(productImages.productId)
+    .as("any_img");
+
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(
+      and(
+        eq(products.categoryId, categoryId),
+        eq(products.isActive, true),
+        sql`${products.id} <> ${excludeProductId}`,
+      ),
+    )
+    .orderBy(
+      desc(products.isFeatured),
+      asc(products.sortOrder),
+      asc(products.name),
+    )
+    .limit(limit);
+
+  return rows.map((r) => ({
+    id: r.id,
+    slug: r.slug,
+    name: r.name,
+    categoryName: r.categoryName,
+    basePrice: Number(r.basePrice),
+    compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
+    isNew: r.isNew,
+    isFeatured: r.isFeatured,
+    promotionLabel: r.promotionLabel,
+    weight: r.weight,
+    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    createdAt: r.createdAt,
+  }));
+}
+
+// ===== BLOG =====
+
+export type BlogPostCard = {
+  id: string;
+  slug: string;
+  title: string;
+  excerpt: string | null;
+  coverImageUrl: string | null;
+  publishedAt: Date | null;
+  createdAt: Date;
+  tags: { slug: string; name: string }[];
+};
+
+export type BlogPostDetail = BlogPostCard & {
+  content: string;
+  seoTitle: string | null;
+  seoDescription: string | null;
+};
+
+async function attachTagsToPosts<T extends { id: string }>(posts: T[]) {
+  if (posts.length === 0) return new Map<string, { slug: string; name: string }[]>();
+  const rows = await db
+    .select({
+      postId: blogPostTags.postId,
+      slug: blogTags.slug,
+      name: blogTags.name,
+    })
+    .from(blogPostTags)
+    .innerJoin(blogTags, eq(blogTags.id, blogPostTags.tagId))
+    .where(
+      inArray(
+        blogPostTags.postId,
+        posts.map((p) => p.id),
+      ),
+    )
+    .orderBy(asc(blogTags.name));
+  const map = new Map<string, { slug: string; name: string }[]>();
+  for (const r of rows) {
+    const list = map.get(r.postId) ?? [];
+    list.push({ slug: r.slug, name: r.name });
+    map.set(r.postId, list);
+  }
+  return map;
+}
+
+export async function getPublishedBlogPosts(limit = 24): Promise<BlogPostCard[]> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+    })
+    .from(blogPosts)
+    .where(eq(blogPosts.status, "published"))
+    .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+    .limit(limit);
+
+  const tagMap = await attachTagsToPosts(rows);
+  return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
+}
+
+export async function getBlogPostBySlug(
+  slug: string,
+): Promise<BlogPostDetail | null> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      content: blogPosts.content,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+      seoTitle: blogPosts.seoTitle,
+      seoDescription: blogPosts.seoDescription,
+    })
+    .from(blogPosts)
+    .where(
+      and(eq(blogPosts.slug, slug), eq(blogPosts.status, "published")),
+    )
+    .limit(1);
+  const p = rows[0];
+  if (!p) return null;
+
+  const tagMap = await attachTagsToPosts([p]);
+  return { ...p, tags: tagMap.get(p.id) ?? [] };
+}
+
+export async function getRelatedBlogPosts(
+  excludePostId: string,
+  limit = 3,
+): Promise<BlogPostCard[]> {
+  const rows = await db
+    .select({
+      id: blogPosts.id,
+      slug: blogPosts.slug,
+      title: blogPosts.title,
+      excerpt: blogPosts.excerpt,
+      coverImageUrl: blogPosts.coverImageUrl,
+      publishedAt: blogPosts.publishedAt,
+      createdAt: blogPosts.createdAt,
+    })
+    .from(blogPosts)
+    .where(
+      and(
+        eq(blogPosts.status, "published"),
+        ne(blogPosts.id, excludePostId),
+      ),
+    )
+    .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+    .limit(limit);
+
+  const tagMap = await attachTagsToPosts(rows);
+  return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
+}

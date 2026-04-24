@@ -8,6 +8,27 @@
       "when": 1776276574000,
       "tag": "0000_many_epoch",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1776371741990,
+      "tag": "0001_striped_mandarin",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1776467187733,
+      "tag": "0002_wandering_black_queen",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1776553587733,
+      "tag": "0003_fuzzy_search",
+      "breakpoints": true
     }
   ]
 }

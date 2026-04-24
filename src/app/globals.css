@@ -1,22 +1,37 @@
 @import url("https://fonts.googleapis.com/css2?family=Alumni+Sans:wght@400;500;600;700&family=Bebas+Neue&family=Gothic+A1:wght@400;500;600;700&display=swap");
 @import "tailwindcss";
+@import "@neondatabase/auth/ui/tailwind";
 
 :root {
   --background: #023757;
   --foreground: #fdfdfd;
   --color-primary: #023757;
+  --color-primary-dark: #01243b;
+  --color-primary-deep: #0b2545;
+  --color-primary-light: #1b5ba3;
+  --color-primary-hover: #034873;
   --color-secondary: #51e7f5;
   --color-white: #fdfdfd;
   --color-neon: #b7e62d;
+  --color-surface: #f4f7fa;
+  --color-text-muted: #5a7388;
+  --color-text-soft: #98a9b5;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-primary: var(--color-primary);
+  --color-primary-dark: var(--color-primary-dark);
+  --color-primary-deep: var(--color-primary-deep);
+  --color-primary-light: var(--color-primary-light);
+  --color-primary-hover: var(--color-primary-hover);
   --color-secondary: var(--color-secondary);
   --color-white: var(--color-white);
   --color-neon: var(--color-neon);
+  --color-surface: var(--color-surface);
+  --color-text-muted: var(--color-text-muted);
+  --color-text-soft: var(--color-text-soft);
 }
 
 * {
@@ -40,9 +55,11 @@ body {
   color: var(--color-primary);
 }
 
-a {
-  color: inherit;
-  text-decoration: none;
+@layer base {
+  a {
+    color: inherit;
+    text-decoration: none;
+  }
 }
 
 .font-display {
