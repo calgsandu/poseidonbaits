@@ -12,13 +12,21 @@ export function GoogleSignInButton({ callbackURL }: { callbackURL: string }) {
     setError(null);
 
     startTransition(async () => {
-      const result = await authClient.signIn.social({
-        callbackURL,
-        provider: "google",
-      });
+      try {
+        const result = await authClient.signIn.social({
+          callbackURL,
+          provider: "google",
+        });
 
-      if (result.error) {
-        setError("Autentificarea cu Google nu a putut fi pornită. Încearcă din nou.");
+        if (result.error) {
+          setError(
+            "Autentificarea cu Google nu a putut fi pornită. Încearcă din nou.",
+          );
+        }
+      } catch {
+        setError(
+          "Nu ne putem conecta la Google. Verifică conexiunea și încearcă din nou.",
+        );
       }
     });
   };

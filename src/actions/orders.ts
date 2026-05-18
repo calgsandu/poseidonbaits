@@ -13,6 +13,11 @@ import {
 } from "@/lib/db/schema";
 import { SHIPPING } from "@/lib/constants";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+import {
+  sendAdminOrderNotification,
+  sendOrderConfirmationEmail,
+} from "@/lib/email/send";
+import type { OrderEmailProps } from "@/lib/email/templates/order-confirmation";
 
 const cartItemSchema = z.object({
   productId: z
@@ -225,6 +230,44 @@ export async function placeOrder(
   if (userId && input.saveAddress) {
     await saveShippingAddressForUser(userId, input);
   }
+
+  const emailProps: OrderEmailProps = {
+    orderNumber: inserted.orderNumber,
+    customerName: input.fullName,
+    customerEmail: input.email,
+    items: resolved.map((r) => {
+      const label =
+        r.variantInfo && typeof r.variantInfo === "object" && r.variantInfo !== null
+          ? ((r.variantInfo as { label?: string }).label ?? null)
+          : null;
+      return {
+        name: r.productName,
+        variantLabel: label,
+        quantity: r.quantity,
+        unitPrice: r.unitPrice,
+        totalPrice: r.totalPrice,
+      };
+    }),
+    subtotal,
+    shippingCost,
+    total,
+    currency: "MDL",
+    shipping: {
+      fullName: input.fullName,
+      phone: input.phone,
+      street: input.street,
+      city: input.city,
+      region: input.region ?? null,
+      postalCode: input.postalCode ?? null,
+      country: input.country,
+    },
+    notes: input.notes ?? null,
+  };
+
+  await Promise.allSettled([
+    sendOrderConfirmationEmail(input.email, emailProps),
+    sendAdminOrderNotification(emailProps),
+  ]);
 
   return { ok: true, orderNumber: inserted.orderNumber };
 }

@@ -106,11 +106,11 @@ export default async function BlogPostPage({ params }: PageProps) {
               </span>
             ))}
           </div>
-          <h1 className="font-display text-4xl uppercase leading-tight tracking-wide sm:text-5xl">
+          <h1 className="font-display text-4xl uppercase leading-tight tracking-wide break-words sm:text-5xl [overflow-wrap:anywhere]">
             {post.title}
           </h1>
           {post.excerpt && (
-            <p className="mt-4 text-lg leading-relaxed text-[var(--color-text-muted)]">
+            <p className="mt-4 text-lg leading-relaxed text-[var(--color-text-muted)] break-words [overflow-wrap:anywhere]">
               {post.excerpt}
             </p>
           )}
@@ -127,7 +127,7 @@ export default async function BlogPostPage({ params }: PageProps) {
           />
         </div>
 
-        <div className="prose-like text-[var(--color-primary)]/90">
+        <div className="prose-like overflow-hidden break-words text-[var(--color-primary)]/90 [overflow-wrap:anywhere]">
           {renderContent(post.content)}
         </div>
 

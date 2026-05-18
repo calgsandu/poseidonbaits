@@ -1,11 +1,13 @@
 "use client";
 
+import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { authClient } from "@/lib/auth/client";
+import { getSignInErrorMessage } from "@/lib/auth/error-messages";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
 import { signInSchema, type SignInInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
@@ -25,6 +27,7 @@ export function LoginForm({
 }: LoginFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
+  const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const {
     formState: { errors, isSubmitting },
@@ -39,19 +42,25 @@ export function LoginForm({
     setFormError(null);
 
     startTransition(async () => {
-      const { error } = await authClient.signIn.email({
-        email: values.email,
-        password: values.password,
-      });
+      try {
+        const { error } = await authClient.signIn.email({
+          email: values.email,
+          password: values.password,
+        });
 
-      if (error) {
-        setFormError("Emailul sau parola sunt incorecte.");
-        return;
+        if (error) {
+          setFormError(getSignInErrorMessage(error.message));
+          return;
+        }
+
+        const safeRedirect = getSafeRedirectPath(values.redirectTo);
+        router.replace(safeRedirect);
+        router.refresh();
+      } catch (err) {
+        setFormError(
+          getSignInErrorMessage(err instanceof Error ? err.message : null),
+        );
       }
-
-      const safeRedirect = getSafeRedirectPath(values.redirectTo);
-      router.replace(safeRedirect);
-      router.refresh();
     });
   });
 
@@ -120,18 +129,33 @@ export function LoginForm({
               Ai uitat parola?
             </Link>
           </div>
-          <input
-            id="login-password"
-            type="password"
-            autoComplete="current-password"
-            placeholder="Parola ta"
-            {...register("password")}
-            className={`h-11 w-full rounded-xl px-4 text-sm outline-none transition focus:ring-2 ${
-              isInverted
-                ? "border border-white/15 bg-white text-[var(--color-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-secondary)] focus:ring-cyan-200/40"
-                : "border border-black/10 bg-white focus:border-[var(--color-primary-light)] focus:ring-sky-100"
-            }`}
-          />
+          <div className="relative">
+            <input
+              id="login-password"
+              type={showPassword ? "text" : "password"}
+              autoComplete="current-password"
+              placeholder="Parola ta"
+              {...register("password")}
+              className={`h-11 w-full rounded-xl px-4 pr-12 text-sm outline-none transition focus:ring-2 ${
+                isInverted
+                  ? "border border-white/15 bg-white text-[var(--color-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-secondary)] focus:ring-cyan-200/40"
+                  : "border border-black/10 bg-white focus:border-[var(--color-primary-light)] focus:ring-sky-100"
+              }`}
+            />
+            <button
+              type="button"
+              aria-label={showPassword ? "Ascunde parola" : "Afișează parola"}
+              aria-pressed={showPassword}
+              onClick={() => setShowPassword((current) => !current)}
+              className={`absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl transition focus:outline-none focus:ring-2 focus:ring-inset ${
+                isInverted
+                  ? "text-[var(--color-primary)]/70 hover:text-[var(--color-primary)] focus:ring-cyan-200/40"
+                  : "text-[var(--color-text-soft)] hover:text-[var(--color-primary)] focus:ring-sky-100"
+              }`}
+            >
+              {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
+            </button>
+          </div>
           {errors.password ? (
             <p className="mt-1.5 text-sm text-rose-600">{errors.password.message}</p>
           ) : null}

@@ -1,6 +1,7 @@
 import Link from "next/link";
-import { AuthView } from "@neondatabase/auth/react";
 import { AuthShell } from "@/components/auth/auth-shell";
+import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
+import { ResetPasswordForm } from "@/components/auth/reset-password-form";
 
 export const metadata = {
   title: "Resetare parolă — Poseidon Baits",
@@ -16,13 +17,16 @@ export default async function ResetPasswordPage({
   searchParams: ResetSearchParams;
 }) {
   const query = await searchParams;
-  const hasToken = typeof query.token === "string" && query.token.length > 0;
+  const token =
+    typeof query.token === "string" && query.token.length > 0
+      ? query.token
+      : null;
 
   return (
     <AuthShell
-      title={hasToken ? "Parolă nouă" : "Recuperează parola"}
+      title={token ? "Parolă nouă" : "Recuperează parola"}
       subtitle={
-        hasToken
+        token
           ? "Alege o parolă nouă pentru contul tău."
           : "Îți trimitem un link de resetare pe email."
       }
@@ -38,9 +42,7 @@ export default async function ResetPasswordPage({
         </>
       }
     >
-      <div className="[&_.w-full]:max-w-none [&_[data-slot='card']]:border-0 [&_[data-slot='card']]:shadow-none [&_[data-slot='card']]:p-0">
-        <AuthView path={hasToken ? "reset-password" : "forgot-password"} />
-      </div>
+      {token ? <ResetPasswordForm token={token} /> : <ForgotPasswordForm />}
     </AuthShell>
   );
 }

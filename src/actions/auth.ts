@@ -2,9 +2,15 @@
 
 import { auth } from "@/lib/auth/server";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
+import { sendWelcomeEmail } from "@/lib/email/send";
+import { SITE_URL } from "@/lib/email/client";
 import {
+  forgotPasswordSchema,
+  resetPasswordSchema,
   signInSchema,
   signUpSchema,
+  type ForgotPasswordInput,
+  type ResetPasswordInput,
   type SignInInput,
   type SignUpInput,
 } from "@/lib/validations/auth";
@@ -112,6 +118,13 @@ export async function signUpWithCredentials(
     };
   }
 
+  void sendWelcomeEmail(parsed.data.email, {
+    name: parsed.data.name,
+    email: parsed.data.email,
+  }).catch((err) => {
+    console.error("[auth] welcome email failed", err);
+  });
+
   return {
     ok: true,
     redirectTo: data?.token ? redirectTo : "/autentificare?created=1",
@@ -123,4 +136,89 @@ export async function signUpWithCredentials(
 
 export async function signOutUser() {
   await auth.signOut();
+}
+
+type ForgotPasswordState =
+  | { ok: true; message: string }
+  | { ok: false; message: string; fieldErrors?: Partial<Record<keyof ForgotPasswordInput, string[]>> };
+
+export async function requestPasswordReset(
+  values: ForgotPasswordInput,
+): Promise<ForgotPasswordState> {
+  const parsed = forgotPasswordSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Introdu o adresă de email validă.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  const redirectTo = `${SITE_URL}/resetare-parola`;
+
+  try {
+    await auth.requestPasswordReset({
+      email: parsed.data.email,
+      redirectTo,
+    });
+  } catch (err) {
+    console.error("[auth] requestPasswordReset failed", err);
+  }
+
+  return {
+    ok: true,
+    message:
+      "Dacă adresa este asociată unui cont, vei primi un email cu instrucțiuni pentru resetarea parolei.",
+  };
+}
+
+type ResetPasswordState =
+  | { ok: true; message: string }
+  | { ok: false; message: string; fieldErrors?: Partial<Record<keyof ResetPasswordInput, string[]>> };
+
+export async function resetPasswordWithToken(
+  values: ResetPasswordInput,
+): Promise<ResetPasswordState> {
+  const parsed = resetPasswordSchema.safeParse(values);
+  if (!parsed.success) {
+    return {
+      ok: false,
+      message: "Completează corect câmpurile marcate.",
+      fieldErrors: parsed.error.flatten().fieldErrors,
+    };
+  }
+
+  if (!parsed.data.token) {
+    return {
+      ok: false,
+      message:
+        "Linkul de resetare este invalid sau a expirat. Solicită un link nou.",
+    };
+  }
+
+  try {
+    const result = await auth.resetPassword({
+      token: parsed.data.token,
+      newPassword: parsed.data.password,
+    });
+
+    if (result?.error) {
+      return {
+        ok: false,
+        message:
+          "Linkul de resetare este invalid sau a expirat. Solicită un link nou.",
+      };
+    }
+  } catch (err) {
+    console.error("[auth] resetPassword failed", err);
+    return {
+      ok: false,
+      message: "Nu am putut reseta parola. Încearcă din nou.",
+    };
+  }
+
+  return {
+    ok: true,
+    message: "Parola a fost actualizată. Te poți autentifica acum.",
+  };
 }

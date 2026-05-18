@@ -52,13 +52,13 @@ export function BlogCard({
               </span>
             ))}
           </div>
-          <h2 className="font-display text-3xl uppercase leading-tight tracking-wide sm:text-4xl">
+          <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
             <Link href={href} className="transition hover:text-[var(--color-secondary)]">
               {post.title}
             </Link>
           </h2>
           {post.excerpt && (
-            <p className="text-sm leading-relaxed text-white/80 sm:text-base">
+            <p className="text-sm leading-relaxed text-white/80 break-words sm:text-base [overflow-wrap:anywhere]">
               {post.excerpt}
             </p>
           )}
@@ -96,13 +96,13 @@ export function BlogCard({
             </span>
           ))}
         </div>
-        <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2">
+        <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2 break-words [overflow-wrap:anywhere]">
           <Link href={href} className="transition hover:text-[var(--color-secondary)]">
             {post.title}
           </Link>
         </h3>
         {post.excerpt && (
-          <p className="text-sm leading-relaxed text-[var(--color-text-muted)] line-clamp-3">
+          <p className="text-sm leading-relaxed text-[var(--color-text-muted)] line-clamp-3 break-words [overflow-wrap:anywhere]">
             {post.excerpt}
           </p>
         )}

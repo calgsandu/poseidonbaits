@@ -5,25 +5,10 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { authClient } from "@/lib/auth/client";
+import { getSignUpErrorMessage } from "@/lib/auth/error-messages";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
 import { signUpSchema, type SignUpInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
-
-function getSignUpErrorMessage(message?: string) {
-  if (!message) return "Contul nu a putut fi creat. Încearcă din nou.";
-  const normalized = message.toLowerCase();
-  if (
-    normalized.includes("already") ||
-    normalized.includes("exists") ||
-    normalized.includes("taken")
-  ) {
-    return "Există deja un cont asociat acestei adrese de email.";
-  }
-  if (normalized.includes("password")) {
-    return "Parola nu respectă cerințele minime de securitate.";
-  }
-  return "Contul nu a putut fi creat. Încearcă din nou.";
-}
 
 export function RegisterForm({
   callbackURL,
@@ -54,21 +39,27 @@ export function RegisterForm({
     setFormError(null);
 
     startTransition(async () => {
-      const { data, error } = await authClient.signUp.email({
-        name: values.name,
-        email: values.email,
-        password: values.password,
-      });
+      try {
+        const { data, error } = await authClient.signUp.email({
+          name: values.name,
+          email: values.email,
+          password: values.password,
+        });
 
-      if (error) {
-        setFormError(getSignUpErrorMessage(error.message));
-        return;
+        if (error) {
+          setFormError(getSignUpErrorMessage(error.message));
+          return;
+        }
+
+        const safeRedirect = getSafeRedirectPath(values.redirectTo);
+        const target = data?.token ? safeRedirect : "/autentificare?created=1";
+        router.replace(target);
+        router.refresh();
+      } catch (err) {
+        setFormError(
+          getSignUpErrorMessage(err instanceof Error ? err.message : null),
+        );
       }
-
-      const safeRedirect = getSafeRedirectPath(values.redirectTo);
-      const target = data?.token ? safeRedirect : "/autentificare?created=1";
-      router.replace(target);
-      router.refresh();
     });
   });
 

@@ -38,5 +38,26 @@ export const signUpSchema = z
     message: "Parolele nu coincid.",
   });
 
+export const forgotPasswordSchema = z.object({
+  email: z
+    .string()
+    .trim()
+    .min(1, "Emailul este obligatoriu.")
+    .email("Introdu o adresă de email validă."),
+});
+
+export const resetPasswordSchema = z
+  .object({
+    token: z.string().min(1, "Token lipsă sau invalid."),
+    password: passwordSchema,
+    confirmPassword: z.string().min(1, "Confirmarea parolei este obligatorie."),
+  })
+  .refine((value) => value.password === value.confirmPassword, {
+    path: ["confirmPassword"],
+    message: "Parolele nu coincid.",
+  });
+
 export type SignInInput = z.infer<typeof signInSchema>;
 export type SignUpInput = z.infer<typeof signUpSchema>;
+export type ForgotPasswordInput = z.infer<typeof forgotPasswordSchema>;
+export type ResetPasswordInput = z.infer<typeof resetPasswordSchema>;
