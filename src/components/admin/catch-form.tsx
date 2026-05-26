@@ -2,7 +2,17 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
-import { FieldLabel, inputClass } from "@/components/admin/ui";
+import {
+  DangerButton,
+  Field,
+  FormSection,
+  PrimaryButton,
+  StickyActionBar,
+  inputClass,
+} from "@/components/admin/ui";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NumberInput } from "@/components/ui/number-input";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import {
   createCatch,
   deleteCatch,
@@ -74,154 +84,129 @@ export function CatchForm({ mode, id, initialValues }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-5 lg:col-span-2">
-        <div>
-          <FieldLabel htmlFor="imageUrl">URL imagine (Cloudinary)</FieldLabel>
-          <input
-            id="imageUrl"
-            className={inputClass}
-            value={values.imageUrl}
-            onChange={(e) => setField("imageUrl", e.target.value)}
-          />
+    <form onSubmit={onSubmit} className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <FormSection title="Imagine captură">
+            <ImageUploader
+              value={values.imageUrl}
+              folder="gallery"
+              aspect="video"
+              onUploaded={(r) => {
+                setField("imageUrl", r.url);
+                setField("imagePublicId", r.publicId);
+              }}
+              onClear={() => {
+                setField("imageUrl", "");
+                setField("imagePublicId", "");
+              }}
+            />
+          </FormSection>
+
+          <FormSection title="Detalii captură">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="Tip pește" htmlFor="fishType">
+                <input
+                  id="fishType"
+                  className={inputClass}
+                  value={values.fishType ?? ""}
+                  onChange={(e) => setField("fishType", e.target.value)}
+                  placeholder="Crap comun, Amur, Novac..."
+                />
+              </Field>
+              <Field label="Greutate" htmlFor="weight">
+                <input
+                  id="weight"
+                  className={inputClass}
+                  value={values.weight ?? ""}
+                  onChange={(e) => setField("weight", e.target.value)}
+                  placeholder="12.4 kg"
+                />
+              </Field>
+              <Field label="Pescar" htmlFor="caughtBy">
+                <input
+                  id="caughtBy"
+                  className={inputClass}
+                  value={values.caughtBy ?? ""}
+                  onChange={(e) => setField("caughtBy", e.target.value)}
+                />
+              </Field>
+              <Field label="Data capturii" htmlFor="caughtAt">
+                <input
+                  id="caughtAt"
+                  type="date"
+                  className={inputClass}
+                  value={values.caughtAt ?? ""}
+                  onChange={(e) => setField("caughtAt", e.target.value)}
+                />
+              </Field>
+              <Field label="Locație" htmlFor="location" className="sm:col-span-2">
+                <input
+                  id="location"
+                  className={inputClass}
+                  value={values.location ?? ""}
+                  onChange={(e) => setField("location", e.target.value)}
+                />
+              </Field>
+            </div>
+            <Field label="Descriere" htmlFor="description">
+              <textarea
+                id="description"
+                rows={4}
+                className={inputClass}
+                value={values.description ?? ""}
+                onChange={(e) => setField("description", e.target.value)}
+              />
+            </Field>
+          </FormSection>
         </div>
 
-        <div>
-          <FieldLabel htmlFor="imagePublicId">
-            Cloudinary public_id
-          </FieldLabel>
-          <input
-            id="imagePublicId"
-            className={inputClass}
-            value={values.imagePublicId}
-            onChange={(e) => setField("imagePublicId", e.target.value)}
-          />
-        </div>
+        <aside className="space-y-6">
+          <FormSection title="Organizare">
+            <Field
+              label="Ordine afișare"
+              htmlFor="sortOrder"
+              hint="Mai mic = apare mai sus în galerie."
+            >
+              <NumberInput
+                id="sortOrder"
+                min={0}
+                value={values.sortOrder ?? 0}
+                onValueChange={(n) => setField("sortOrder", n)}
+                onChange={(e) => setField("sortOrder", Number(e.target.value))}
+              />
+            </Field>
+            <Checkbox
+              id="isFeatured"
+              label="Afișare pe homepage"
+              description="Apare în galeria de capturi de pe pagina principală."
+              checked={values.isFeatured ?? false}
+              onChange={(e) => setField("isFeatured", e.target.checked)}
+            />
+          </FormSection>
 
-        {values.imageUrl && (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={values.imageUrl}
-            alt=""
-            className="aspect-video w-full rounded-xl object-cover"
-          />
-        )}
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <FieldLabel htmlFor="fishType">Tip pește</FieldLabel>
-            <input
-              id="fishType"
-              className={inputClass}
-              value={values.fishType ?? ""}
-              onChange={(e) => setField("fishType", e.target.value)}
-              placeholder="Crap comun, Amur, Novac..."
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor="weight">Greutate</FieldLabel>
-            <input
-              id="weight"
-              className={inputClass}
-              value={values.weight ?? ""}
-              onChange={(e) => setField("weight", e.target.value)}
-              placeholder="12.4 kg"
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor="caughtBy">Pescar</FieldLabel>
-            <input
-              id="caughtBy"
-              className={inputClass}
-              value={values.caughtBy ?? ""}
-              onChange={(e) => setField("caughtBy", e.target.value)}
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor="caughtAt">Data capturii</FieldLabel>
-            <input
-              id="caughtAt"
-              type="date"
-              className={inputClass}
-              value={values.caughtAt ?? ""}
-              onChange={(e) => setField("caughtAt", e.target.value)}
-            />
-          </div>
-          <div className="sm:col-span-2">
-            <FieldLabel htmlFor="location">Locație</FieldLabel>
-            <input
-              id="location"
-              className={inputClass}
-              value={values.location ?? ""}
-              onChange={(e) => setField("location", e.target.value)}
-            />
-          </div>
-        </div>
-
-        <div>
-          <FieldLabel htmlFor="description">Descriere</FieldLabel>
-          <textarea
-            id="description"
-            rows={4}
-            className={inputClass}
-            value={values.description ?? ""}
-            onChange={(e) => setField("description", e.target.value)}
-          />
-        </div>
+          {error && (
+            <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {error}
+            </p>
+          )}
+        </aside>
       </div>
 
-      <aside className="space-y-5">
-        <div>
-          <FieldLabel htmlFor="sortOrder">Ordine afișare</FieldLabel>
-          <input
-            id="sortOrder"
-            type="number"
-            min={0}
-            className={inputClass}
-            value={values.sortOrder ?? 0}
-            onChange={(e) => setField("sortOrder", Number(e.target.value))}
-          />
-        </div>
-
-        <label className="flex items-center justify-between rounded-xl border border-black/5 bg-[var(--color-surface)]/60 p-3 text-sm">
-          <span>Afișare pe homepage</span>
-          <input
-            type="checkbox"
-            checked={values.isFeatured ?? false}
-            onChange={(e) => setField("isFeatured", e.target.checked)}
-          />
-        </label>
-
-        {error && (
-          <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
-            {error}
-          </p>
+      <StickyActionBar>
+        {mode === "edit" && (
+          <DangerButton type="button" onClick={onDelete} disabled={deleting}>
+            {deleting ? "Se șterge..." : "Șterge captura"}
+          </DangerButton>
         )}
-
-        <div className="flex flex-col gap-2">
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-11 rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
-          >
-            {pending
-              ? "Se salvează..."
-              : mode === "create"
-                ? "Adaugă"
-                : "Salvează"}
-          </button>
-          {mode === "edit" && (
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={deleting}
-              className="h-11 rounded-full border border-rose-200 bg-white text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
-            >
-              {deleting ? "Se șterge..." : "Șterge captura"}
-            </button>
-          )}
-        </div>
-      </aside>
+        <PrimaryButton type="submit" disabled={pending}>
+          {pending
+            ? "Se salvează..."
+            : mode === "create"
+              ? "Adaugă"
+              : "Salvează"}
+        </PrimaryButton>
+      </StickyActionBar>
     </form>
   );
 }

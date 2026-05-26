@@ -34,19 +34,19 @@ export function CategoryShowcase({
           </div>
         </div>
 
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
+        <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           {categories.map((cat, i) => (
             <Link
               key={cat.slug}
               href={`/categorie/${cat.slug}`}
-              className="group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl sm:aspect-square"
+              className="motion-card group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl sm:aspect-square"
             >
               <Image
                 src={cat.imageUrl ?? "/backgroundcategorii.png"}
                 alt={cat.name}
                 fill
                 sizes="(min-width: 1024px) 33vw, 50vw"
-                className="object-cover transition duration-700 group-hover:scale-110"
+                className="motion-image object-cover group-hover:scale-105"
                 style={
                   cat.imageUrl
                     ? undefined
@@ -58,7 +58,7 @@ export function CategoryShowcase({
                 <h3 className="font-display text-xl uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
                   {cat.name}
                 </h3>
-                <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)] opacity-0 transition group-hover:opacity-100">
+                <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)] opacity-0 transition-opacity duration-[var(--duration-180)] ease-[var(--ease-out)] group-hover:opacity-100">
                   Vezi produse →
                 </span>
               </div>

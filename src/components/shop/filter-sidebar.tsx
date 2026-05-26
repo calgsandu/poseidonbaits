@@ -3,6 +3,7 @@
 import { useRouter, useSearchParams } from "next/navigation";
 import { useEffect, useMemo, useState, useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
+import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import type { CategoryFilterType } from "@/lib/db/queries";
 
 type CategoryFilterOption = { id: number; name: string; slug: string };
@@ -22,6 +23,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 320);
 
   const currentPriceMin = searchParams.get("priceMin");
   const currentPriceMax = searchParams.get("priceMax");
@@ -140,7 +142,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
           <button
             type="button"
             onClick={resetAll}
-            className="rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-primary)] transition hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)]"
+            className="motion-press rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-primary)] hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)]"
           >
             Reset
           </button>
@@ -270,7 +272,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
               return (
                 <li key={c.id}>
                   <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] transition ${
+                    className={`motion-press flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] ${
                       checked
                         ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
                         : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
@@ -333,7 +335,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
               return (
                 <li key={v.id}>
                   <label
-                    className={`flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] transition ${
+                    className={`motion-press flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] ${
                       checked
                         ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
                         : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
@@ -389,7 +391,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold uppercase tracking-wider text-white shadow-sm lg:hidden"
+        className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold uppercase tracking-wider text-white shadow-sm lg:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filtrează
@@ -406,19 +408,24 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
       </aside>
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
+      {mobileDrawer.shouldRender && (
+        <div className="pointer-events-none fixed inset-0 z-50 lg:hidden">
           <div
-            className="absolute inset-0 bg-black/60"
+            data-state={mobileDrawer.state}
+            className="motion-overlay absolute inset-0 bg-black/60"
             onClick={() => setMobileOpen(false)}
           />
-          <aside className="absolute left-0 top-0 flex h-full w-80 max-w-[90vw] flex-col bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xl">
+          <aside
+            data-state={mobileDrawer.state}
+            className="motion-drawer-left pointer-events-auto absolute left-0 top-0 flex h-full w-80 max-w-[90vw] flex-col bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xl"
+          >
             <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
               <h2 className="font-display text-lg uppercase">Filtre</h2>
               <button
                 type="button"
                 aria-label="Închide"
                 onClick={() => setMobileOpen(false)}
+                className="motion-press rounded-full p-1"
               >
                 <X className="h-5 w-5" />
               </button>

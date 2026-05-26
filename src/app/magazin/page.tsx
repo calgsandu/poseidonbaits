@@ -154,7 +154,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+              <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {items.map((p) => {
                   const card: ProductCardData = {
                     id: p.id,
@@ -181,7 +181,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                     key={n}
                     href={pageHref(n)}
                     scroll={false}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    className={`motion-press rounded-full px-4 py-2 text-sm font-semibold ${
                       n === page
                         ? "bg-[var(--color-primary)] text-white"
                         : "bg-white text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"

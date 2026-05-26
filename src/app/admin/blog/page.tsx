@@ -11,6 +11,7 @@ import {
 } from "@/components/admin/ui";
 import { FiltersBar } from "@/components/admin/filters-bar";
 import { Pagination } from "@/components/admin/pagination";
+import { BlogRowActions } from "@/components/admin/blog-row-actions";
 
 export const dynamic = "force-dynamic";
 
@@ -136,12 +137,7 @@ export default async function AdminBlogPage({
                       {new Date(p.updatedAt).toLocaleDateString("ro-RO")}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      <Link
-                        href={`/admin/blog/${p.id}`}
-                        className="text-sm font-semibold text-[var(--color-primary-light)] hover:underline"
-                      >
-                        Editează
-                      </Link>
+                      <BlogRowActions id={p.id} title={p.title} />
                     </td>
                   </tr>
                 );

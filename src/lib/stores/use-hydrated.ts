@@ -6,11 +6,8 @@ export function useHydrated() {
   const [hydrated, setHydrated] = useState(false);
 
   useEffect(() => {
-    const frame = window.requestAnimationFrame(() => {
-      setHydrated(true);
-    });
-
-    return () => window.cancelAnimationFrame(frame);
+    const timeout = window.setTimeout(() => setHydrated(true), 0);
+    return () => window.clearTimeout(timeout);
   }, []);
 
   return hydrated;

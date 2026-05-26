@@ -1,0 +1,169 @@
+import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
+import { and, desc, eq, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { requireAdmin } from "@/lib/auth/helpers";
+import { db } from "@/lib/db";
+import { productImages, products } from "@/lib/db/schema";
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+function uploadImage(buffer: Buffer, publicId: string) {
+  return new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "poseidon/products/manual",
+        public_id: publicId,
+        overwrite: true,
+        resource_type: "image",
+        transformation: [{ quality: "auto", fetch_format: "auto" }],
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        if (!result) {
+          reject(new Error("Cloudinary nu a returnat un rezultat."));
+          return;
+        }
+        resolve(result);
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  await requireAdmin();
+
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    return NextResponse.json(
+      { message: "Cloudinary nu este configurat." },
+      { status: 500 },
+    );
+  }
+
+  const { id } = await params;
+  const [product] = await db
+    .select({
+      id: products.id,
+      name: products.name,
+      slug: products.slug,
+    })
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+
+  if (!product) {
+    return NextResponse.json(
+      { message: "Produsul nu a fost găsit." },
+      { status: 404 },
+    );
+  }
+
+  const formData = await request.formData();
+  const file = formData.get("image");
+
+  if (!(file instanceof File)) {
+    return NextResponse.json(
+      { message: "Alege o imagine validă." },
+      { status: 400 },
+    );
+  }
+
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    return NextResponse.json(
+      { message: "Format invalid. Acceptăm JPG, PNG sau WEBP." },
+      { status: 400 },
+    );
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    return NextResponse.json(
+      { message: "Imaginea trebuie să fie mai mică de 5MB." },
+      { status: 400 },
+    );
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const publicId = `${product.slug}-${Date.now().toString(36)}`;
+  const uploaded = await uploadImage(buffer, publicId);
+
+  const [primaryImage] = await db
+    .select({ id: productImages.id })
+    .from(productImages)
+    .where(eq(productImages.productId, product.id))
+    .orderBy(desc(productImages.isPrimary), productImages.sortOrder)
+    .limit(1);
+
+  let primaryImageId = primaryImage?.id;
+
+  if (primaryImage) {
+    await db
+      .update(productImages)
+      .set({
+        url: uploaded.secure_url,
+        publicId: uploaded.public_id,
+        altText: product.name,
+        sortOrder: 0,
+        isPrimary: true,
+        updatedAt: new Date(),
+      })
+      .where(eq(productImages.id, primaryImage.id));
+  } else {
+    const [createdImage] = await db.insert(productImages).values({
+      productId: product.id,
+      url: uploaded.secure_url,
+      publicId: uploaded.public_id,
+      altText: product.name,
+      sortOrder: 0,
+      isPrimary: true,
+    }).returning({ id: productImages.id });
+    primaryImageId = createdImage.id;
+  }
+
+  if (primaryImageId) {
+    await db
+      .update(productImages)
+      .set({ isPrimary: false, updatedAt: new Date() })
+      .where(
+        and(
+          eq(productImages.productId, product.id),
+          ne(productImages.id, primaryImageId),
+        ),
+      );
+  }
+
+  revalidatePath("/admin/produse");
+  revalidatePath(`/admin/produse/${product.id}`);
+  revalidatePath("/magazin");
+  revalidatePath(`/magazin/${product.slug}`);
+
+  return NextResponse.json({
+    image: {
+      url: uploaded.secure_url,
+      publicId: uploaded.public_id,
+      altText: product.name,
+    },
+  });
+}

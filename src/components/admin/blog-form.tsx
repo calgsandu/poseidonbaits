@@ -3,7 +3,16 @@
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import slugify from "slugify";
-import { FieldLabel, inputClass } from "@/components/admin/ui";
+import {
+  DangerButton,
+  Field,
+  FormSection,
+  PrimaryButton,
+  StickyActionBar,
+  inputClass,
+} from "@/components/admin/ui";
+import { Select } from "@/components/ui/select";
+import { ImageUploader } from "@/components/admin/image-uploader";
 import {
   createBlogPost,
   deleteBlogPost,
@@ -88,155 +97,148 @@ export function BlogPostForm({ mode, id, initialValues }: Props) {
   }
 
   return (
-    <form onSubmit={onSubmit} className="grid gap-6 lg:grid-cols-3">
-      <div className="space-y-5 lg:col-span-2">
-        <div>
-          <FieldLabel htmlFor="title">Titlu</FieldLabel>
-          <input
-            id="title"
-            className={inputClass}
-            value={values.title}
-            onChange={(e) => {
-              const v = e.target.value;
-              setField("title", v);
-              if (!initialValues.slug) setField("slug", makeSlug(v));
-            }}
-          />
-          {fieldErrors.title?.[0] && (
-            <p className="mt-1 text-xs text-rose-600">{fieldErrors.title[0]}</p>
-          )}
+    <form onSubmit={onSubmit} className="space-y-6">
+      <div className="grid gap-6 lg:grid-cols-3">
+        <div className="space-y-6 lg:col-span-2">
+          <FormSection title="Conținut">
+            <Field
+              label="Titlu"
+              htmlFor="title"
+              required
+              error={fieldErrors.title?.[0]}
+            >
+              <input
+                id="title"
+                className={inputClass}
+                value={values.title}
+                onChange={(e) => {
+                  const v = e.target.value;
+                  setField("title", v);
+                  if (!initialValues.slug) setField("slug", makeSlug(v));
+                }}
+              />
+            </Field>
+
+            <Field
+              label="Slug"
+              htmlFor="slug"
+              hint="URL-ul articolului."
+              helper={`/blog/${values.slug || "titlu-articol"}`}
+              error={fieldErrors.slug?.[0]}
+            >
+              <input
+                id="slug"
+                className={inputClass}
+                value={values.slug}
+                onChange={(e) => setField("slug", makeSlug(e.target.value))}
+              />
+            </Field>
+
+            <Field
+              label="Rezumat"
+              htmlFor="excerpt"
+              hint="Apare în lista de articole și în meta description."
+            >
+              <textarea
+                id="excerpt"
+                rows={2}
+                className={inputClass}
+                value={values.excerpt ?? ""}
+                onChange={(e) => setField("excerpt", e.target.value)}
+              />
+            </Field>
+
+            <Field
+              label="Conținut (markdown / HTML)"
+              htmlFor="content"
+              error={fieldErrors.content?.[0]}
+            >
+              <textarea
+                id="content"
+                rows={14}
+                className={`${inputClass} font-mono text-sm`}
+                value={values.content}
+                onChange={(e) => setField("content", e.target.value)}
+              />
+            </Field>
+          </FormSection>
+
+          <FormSection title="SEO">
+            <div className="grid gap-4 sm:grid-cols-2">
+              <Field label="SEO titlu" htmlFor="seoTitle">
+                <input
+                  id="seoTitle"
+                  className={inputClass}
+                  value={values.seoTitle ?? ""}
+                  onChange={(e) => setField("seoTitle", e.target.value)}
+                />
+              </Field>
+              <Field label="SEO descriere" htmlFor="seoDescription">
+                <input
+                  id="seoDescription"
+                  className={inputClass}
+                  value={values.seoDescription ?? ""}
+                  onChange={(e) => setField("seoDescription", e.target.value)}
+                />
+              </Field>
+            </div>
+          </FormSection>
         </div>
 
-        <div>
-          <FieldLabel htmlFor="slug">Slug</FieldLabel>
-          <input
-            id="slug"
-            className={inputClass}
-            value={values.slug}
-            onChange={(e) => setField("slug", makeSlug(e.target.value))}
-          />
-          {fieldErrors.slug?.[0] && (
-            <p className="mt-1 text-xs text-rose-600">{fieldErrors.slug[0]}</p>
-          )}
-        </div>
+        <aside className="space-y-6">
+          <FormSection title="Publicare">
+            <Field label="Status" htmlFor="status">
+              <Select
+                id="status"
+                value={values.status}
+                onChange={(e) =>
+                  setField(
+                    "status",
+                    e.target.value as BlogPostFormInput["status"],
+                  )
+                }
+              >
+                {STATUS_OPTIONS.map((s) => (
+                  <option key={s.value} value={s.value}>
+                    {s.label}
+                  </option>
+                ))}
+              </Select>
+            </Field>
+          </FormSection>
 
-        <div>
-          <FieldLabel htmlFor="excerpt">Rezumat</FieldLabel>
-          <textarea
-            id="excerpt"
-            rows={2}
-            className={inputClass}
-            value={values.excerpt ?? ""}
-            onChange={(e) => setField("excerpt", e.target.value)}
-          />
-        </div>
+          <FormSection title="Imagine copertă">
+            <ImageUploader
+              value={values.coverImageUrl ?? ""}
+              folder="blog"
+              aspect="video"
+              onUploaded={(r) => setField("coverImageUrl", r.url)}
+              onClear={() => setField("coverImageUrl", "")}
+            />
+          </FormSection>
 
-        <div>
-          <FieldLabel htmlFor="content">Conținut (markdown / HTML)</FieldLabel>
-          <textarea
-            id="content"
-            rows={14}
-            className={`${inputClass} font-mono text-sm`}
-            value={values.content}
-            onChange={(e) => setField("content", e.target.value)}
-          />
-          {fieldErrors.content?.[0] && (
-            <p className="mt-1 text-xs text-rose-600">
-              {fieldErrors.content[0]}
+          {error && (
+            <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+              {error}
             </p>
           )}
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <FieldLabel htmlFor="seoTitle">SEO titlu</FieldLabel>
-            <input
-              id="seoTitle"
-              className={inputClass}
-              value={values.seoTitle ?? ""}
-              onChange={(e) => setField("seoTitle", e.target.value)}
-            />
-          </div>
-          <div>
-            <FieldLabel htmlFor="seoDescription">SEO descriere</FieldLabel>
-            <input
-              id="seoDescription"
-              className={inputClass}
-              value={values.seoDescription ?? ""}
-              onChange={(e) => setField("seoDescription", e.target.value)}
-            />
-          </div>
-        </div>
+        </aside>
       </div>
 
-      <aside className="space-y-5">
-        <div>
-          <FieldLabel htmlFor="status">Status</FieldLabel>
-          <select
-            id="status"
-            className={inputClass}
-            value={values.status}
-            onChange={(e) =>
-              setField("status", e.target.value as BlogPostFormInput["status"])
-            }
-          >
-            {STATUS_OPTIONS.map((s) => (
-              <option key={s.value} value={s.value}>
-                {s.label}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <FieldLabel htmlFor="coverImageUrl">Imagine copertă (URL)</FieldLabel>
-          <input
-            id="coverImageUrl"
-            className={inputClass}
-            value={values.coverImageUrl ?? ""}
-            onChange={(e) => setField("coverImageUrl", e.target.value)}
-            placeholder="https://res.cloudinary.com/..."
-          />
-          {values.coverImageUrl && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={values.coverImageUrl}
-              alt=""
-              className="mt-3 aspect-video w-full rounded-xl object-cover"
-            />
-          )}
-        </div>
-
-        {error && (
-          <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
-            {error}
-          </p>
+      <StickyActionBar>
+        {mode === "edit" && (
+          <DangerButton type="button" onClick={onDelete} disabled={deleting}>
+            {deleting ? "Se șterge..." : "Șterge articol"}
+          </DangerButton>
         )}
-
-        <div className="flex flex-col gap-2">
-          <button
-            type="submit"
-            disabled={pending}
-            className="h-11 rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
-          >
-            {pending
-              ? "Se salvează..."
-              : mode === "create"
-                ? "Publică"
-                : "Salvează"}
-          </button>
-          {mode === "edit" && (
-            <button
-              type="button"
-              onClick={onDelete}
-              disabled={deleting}
-              className="h-11 rounded-full border border-rose-200 bg-white text-sm font-semibold text-rose-600 transition hover:bg-rose-50 disabled:opacity-60"
-            >
-              {deleting ? "Se șterge..." : "Șterge articol"}
-            </button>
-          )}
-        </div>
-      </aside>
+        <PrimaryButton type="submit" disabled={pending}>
+          {pending
+            ? "Se salvează..."
+            : mode === "create"
+              ? "Publică"
+              : "Salvează"}
+        </PrimaryButton>
+      </StickyActionBar>
     </form>
   );
 }

@@ -140,11 +140,12 @@ export function ProductDetail({ product }: Props) {
       <div className="flex flex-col gap-4">
         <div className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none">
           <Image
+            key={images[activeImage]?.url ?? PLACEHOLDER}
             src={images[activeImage]?.url ?? PLACEHOLDER}
             alt={images[activeImage]?.alt ?? product.name}
             fill
             sizes="(min-width: 1024px) 50vw, (min-width: 768px) 90vw, 100vw"
-            className="object-cover"
+            className="motion-fade-in object-cover"
             priority
           />
           <button
@@ -156,7 +157,7 @@ export function ProductDetail({ product }: Props) {
             }
             aria-pressed={hydrated && isWishlisted}
             onClick={onToggleWishlist}
-            className={`absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-white/95 shadow-sm transition ${
+            className={`motion-press absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-white/95 shadow-sm ${
               hydrated && isWishlisted
                 ? "border-rose-400 text-rose-500"
                 : "border-black/10 text-[var(--color-primary)] hover:border-rose-400 hover:text-rose-500"
@@ -189,7 +190,7 @@ export function ProductDetail({ product }: Props) {
                 type="button"
                 onClick={() => setActiveImage(i)}
                 aria-label={`Imaginea ${i + 1}`}
-                className={`relative h-20 w-20 overflow-hidden rounded-xl ring-2 transition ${
+                className={`motion-press relative h-20 w-20 overflow-hidden rounded-xl ring-2 ${
                   i === activeImage
                     ? "ring-[var(--color-secondary)]"
                     : "ring-black/10 hover:ring-black/30"
@@ -260,7 +261,7 @@ export function ProductDetail({ product }: Props) {
                       type="button"
                       disabled={disabled}
                       onClick={() => toggleValue(t.typeId, v.id)}
-                      className={`rounded-full border px-4 py-2 text-sm font-semibold transition ${
+                      className={`motion-press rounded-full border px-4 py-2 text-sm font-semibold ${
                         isSelected
                           ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
                           : disabled
@@ -289,7 +290,7 @@ export function ProductDetail({ product }: Props) {
               type="button"
               aria-label="Scade cantitate"
               onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="flex h-10 w-10 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
+              className="motion-press flex h-10 w-10 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
             >
               <Minus className="h-4 w-4" />
             </button>
@@ -300,7 +301,7 @@ export function ProductDetail({ product }: Props) {
               type="button"
               aria-label="Crește cantitate"
               onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-              className="flex h-10 w-10 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
+              className="motion-press flex h-10 w-10 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
             >
               <Plus className="h-4 w-4" />
             </button>
@@ -312,7 +313,7 @@ export function ProductDetail({ product }: Props) {
               product.variants.length > 0 && (!selectedVariant || !inStock)
             }
             onClick={onAddToCart}
-            className={`flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] transition disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider ${
+            className={`motion-press flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider ${
               added
                 ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_22px_rgba(210,255,67,0.55)]"
                 : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"

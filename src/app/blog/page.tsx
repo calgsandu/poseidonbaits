@@ -63,7 +63,7 @@ export default async function BlogIndexPage() {
               </div>
             )}
             {rest.length > 0 && (
-              <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="motion-reveal-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {rest.map((post) => (
                   <BlogCard key={post.id} post={post} />
                 ))}

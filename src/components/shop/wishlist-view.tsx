@@ -11,11 +11,7 @@ export function WishlistView() {
   const items = useWishlistStore((s) => s.items);
   const clear = useWishlistStore((s) => s.clear);
 
-  if (!hydrated) {
-    return <div className="h-64 rounded-2xl bg-white ring-1 ring-black/5" />;
-  }
-
-  if (items.length === 0) {
+  if (!hydrated || items.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-surface)] text-[var(--color-primary)]">

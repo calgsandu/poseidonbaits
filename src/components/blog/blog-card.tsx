@@ -25,7 +25,7 @@ export function BlogCard({
   const href = `/blog/${post.slug}`;
   if (variant === "featured") {
     return (
-      <article className="group relative overflow-hidden rounded-3xl bg-[var(--color-primary-dark)] text-white shadow-xl lg:grid lg:grid-cols-5">
+      <article className="motion-card group relative overflow-hidden rounded-3xl bg-[var(--color-primary-dark)] text-white shadow-xl lg:grid lg:grid-cols-5">
         <Link
           href={href}
           className="relative block aspect-[16/10] overflow-hidden lg:col-span-3 lg:aspect-auto"
@@ -35,7 +35,7 @@ export function BlogCard({
             alt={post.title}
             fill
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="motion-image object-cover group-hover:scale-105"
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[var(--color-primary-dark)] lg:via-transparent lg:to-transparent" />
@@ -53,7 +53,7 @@ export function BlogCard({
             ))}
           </div>
           <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
-            <Link href={href} className="transition hover:text-[var(--color-secondary)]">
+            <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
               {post.title}
             </Link>
           </h2>
@@ -64,7 +64,7 @@ export function BlogCard({
           )}
           <Link
             href={href}
-            className="inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-white"
+            className="motion-press inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-white"
           >
             Citește articolul →
           </Link>
@@ -74,14 +74,14 @@ export function BlogCard({
   }
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
       <Link href={href} className="relative block aspect-[16/10] overflow-hidden">
         <Image
           src={post.coverImageUrl ?? PLACEHOLDER}
           alt={post.title}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="object-cover transition duration-500 group-hover:scale-105"
+          className="motion-image object-cover group-hover:scale-105"
         />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-5">
@@ -97,7 +97,7 @@ export function BlogCard({
           ))}
         </div>
         <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2 break-words [overflow-wrap:anywhere]">
-          <Link href={href} className="transition hover:text-[var(--color-secondary)]">
+          <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
             {post.title}
           </Link>
         </h3>
@@ -108,7 +108,7 @@ export function BlogCard({
         )}
         <Link
           href={href}
-          className="mt-auto text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:text-[var(--color-secondary)]"
+          className="motion-press mt-auto text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
         >
           Citește mai mult →
         </Link>

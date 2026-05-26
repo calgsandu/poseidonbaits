@@ -337,7 +337,7 @@ export async function getShopProducts(
     const tokens = trimmedSearch
       .split(/\s+/)
       .map((t) => t.trim())
-      .filter((t) => t.length > 0);
+      .filter((t) => t.length >= 3);
     const STRIP_FROM = "ăâîșşțţ- ";
     const STRIP_TO = "aaisstt";
     const SPACE_FROM = "ăâîșşțţ-";
@@ -358,17 +358,16 @@ export async function getShopProducts(
         .replace(/[șş]/g, "s")
         .replace(/[țţ]/g, "t")
         .replace(/-/g, " ");
-    const FUZZY_THRESHOLD = 0.5;
+    const FUZZY_THRESHOLD = 0.72;
     for (const token of tokens) {
       const stripped = stripNormalize(token);
       const spaced = spaceNormalize(token);
+      if (stripped.length < 3) continue;
       const ilikePattern = `%${stripped}%`;
-      const canFuzzy = stripped.length >= 4;
+      const canFuzzy = stripped.length >= 5;
       const tokenCond = or(
         sql`translate(lower(${products.name}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
-        sql`translate(lower(coalesce(${products.description}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
         sql`translate(lower(${products.slug}), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
-        sql`translate(lower(coalesce(${products.weight}, '')), ${STRIP_FROM}, ${STRIP_TO}) ILIKE ${ilikePattern}`,
         sql`EXISTS (
           SELECT 1 FROM ${categories} c
           WHERE c.id = ${products.categoryId}
@@ -384,12 +383,6 @@ export async function getShopProducts(
         ...(canFuzzy
           ? [
               sql`word_similarity(${spaced}, translate(lower(${products.name}), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
-              sql`word_similarity(${spaced}, translate(lower(coalesce(${products.description}, '')), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}`,
-              sql`EXISTS (
-                SELECT 1 FROM ${categories} c
-                WHERE c.id = ${products.categoryId}
-                  AND word_similarity(${spaced}, translate(lower(c.name), ${SPACE_FROM}, ${SPACE_TO})) >= ${FUZZY_THRESHOLD}
-              )`,
               sql`EXISTS (
                 SELECT 1 FROM ${productVariants} pv
                 JOIN ${productVariantOptions} pvo ON pvo.variant_id = pv.id

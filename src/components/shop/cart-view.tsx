@@ -15,11 +15,7 @@ export function CartView() {
   const setQuantity = useCartStore((s) => s.setQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  if (!hydrated) {
-    return <div className="h-64 rounded-2xl bg-white ring-1 ring-black/5" />;
-  }
-
-  if (items.length === 0) {
+  if (!hydrated || items.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-surface)] text-[var(--color-primary)]">
@@ -33,7 +29,7 @@ export function CartView() {
         </p>
         <Link
           href="/magazin"
-          className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+          className="motion-press mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
         >
           Vezi produsele
         </Link>
@@ -88,7 +84,7 @@ export function CartView() {
                   type="button"
                   aria-label="Elimină din coș"
                   onClick={() => removeItem(item.key)}
-                  className="shrink-0 text-[var(--color-text-muted)] transition hover:text-rose-500"
+                  className="motion-press shrink-0 text-[var(--color-text-muted)] hover:text-rose-500"
                 >
                   <Trash2 className="h-4 w-4" />
                 </button>
@@ -101,7 +97,7 @@ export function CartView() {
                     aria-label="Scade cantitate"
                     onClick={() => setQuantity(item.key, item.quantity - 1)}
                     disabled={item.quantity <= 1}
-                    className="flex h-9 w-9 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] disabled:opacity-40"
+                    className="motion-press flex h-9 w-9 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] disabled:opacity-40"
                   >
                     <Minus className="h-3.5 w-3.5" />
                   </button>
@@ -113,7 +109,7 @@ export function CartView() {
                     aria-label="Crește cantitate"
                     onClick={() => setQuantity(item.key, item.quantity + 1)}
                     disabled={item.quantity >= (item.maxStock || 999)}
-                    className="flex h-9 w-9 items-center justify-center text-[var(--color-primary)] transition hover:text-[var(--color-secondary)] disabled:opacity-40"
+                    className="motion-press flex h-9 w-9 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] disabled:opacity-40"
                   >
                     <Plus className="h-3.5 w-3.5" />
                   </button>
@@ -166,14 +162,14 @@ export function CartView() {
 
           <Link
             href="/checkout"
-            className="mt-6 flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+            className="motion-press mt-6 flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
           >
             Finalizează comanda
           </Link>
 
           <Link
             href="/magazin"
-            className="mt-3 block text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] transition hover:text-[var(--color-primary)]"
+            className="motion-press mt-3 block text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
           >
             ← Continuă cumpărăturile
           </Link>

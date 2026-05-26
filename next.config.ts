@@ -1,8 +1,24 @@
 import type { NextConfig } from "next";
 
+const isDev = process.env.NODE_ENV !== "production";
+
 const neonAuthOrigin = process.env.NEON_AUTH_BASE_URL
   ? new URL(process.env.NEON_AUTH_BASE_URL).origin
   : null;
+
+const connectSrcExtra = [
+  neonAuthOrigin,
+  isDev ? "ws:" : null,
+  isDev ? "wss:" : null,
+  isDev ? "https://*.ngrok-free.app" : null,
+  isDev ? "https://*.ngrok-free.dev" : null,
+  isDev ? "https://*.ngrok.app" : null,
+  isDev ? "https://*.ngrok.io" : null,
+  isDev ? "wss://*.ngrok-free.app" : null,
+  isDev ? "wss://*.ngrok-free.dev" : null,
+]
+  .filter(Boolean)
+  .join(" ");
 
 const contentSecurityPolicy = [
   "default-src 'self'",
@@ -10,15 +26,25 @@ const contentSecurityPolicy = [
   "frame-ancestors 'none'",
   "form-action 'self'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
-  `connect-src 'self'${neonAuthOrigin ? ` ${neonAuthOrigin}` : ""}`,
+  `connect-src 'self'${connectSrcExtra ? ` ${connectSrcExtra}` : ""}`,
   "font-src 'self' https://fonts.gstatic.com data:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "object-src 'none'",
-  "upgrade-insecure-requests",
-].join("; ");
+  isDev ? "" : "upgrade-insecure-requests",
+]
+  .filter(Boolean)
+  .join("; ");
 
 const nextConfig: NextConfig = {
+  allowedDevOrigins: [
+    "*.ngrok-free.app",
+    "*.ngrok-free.dev",
+    "*.ngrok.app",
+    "*.ngrok.io",
+    "*.ngrok.dev",
+    "*.trycloudflare.com",
+  ],
   async headers() {
     return [
       {

@@ -5,6 +5,7 @@ import Link from "next/link";
 import { LoaderCircle, LogOut, Package, Shield, User } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
+import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import { authClient } from "@/lib/auth/client";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 
@@ -13,6 +14,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
+  const menu = useAnimatedDisclosure(open, 180);
   const wrapperRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -61,7 +63,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        className="flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-2 py-1.5 transition hover:bg-white/12"
+        className="motion-press flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-2 py-1.5 hover:bg-white/12"
       >
         {session.user.image ? (
           <Image
@@ -78,15 +80,16 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
         )}
       </button>
 
-      {open && (
+      {menu.shouldRender && (
         <div
           role="menu"
-          className="absolute right-0 top-[calc(100%+0.75rem)] z-50 w-80 rounded-[2rem] border border-black/8 bg-white p-3 text-[var(--color-primary)] shadow-2xl shadow-black/15"
+          data-state={menu.state}
+          className="motion-popover absolute right-0 top-[calc(100%+0.75rem)] z-50 w-80 rounded-[2rem] border border-black/8 bg-white p-3 text-[var(--color-primary)] shadow-2xl shadow-black/15"
         >
           <Link
             href="/cont"
             onClick={() => setOpen(false)}
-            className="block rounded-[1.6rem] px-4 py-4 transition hover:bg-[var(--color-surface)]"
+            className="motion-press block rounded-[1.6rem] px-4 py-4 hover:bg-[var(--color-surface)]"
           >
             <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
               Cont activ
@@ -113,7 +116,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[var(--color-primary)] transition hover:bg-[var(--color-surface)]"
+                className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
               >
                 <Shield className="h-4 w-4" />
                 Admin
@@ -122,7 +125,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             <Link
               href="/cont/comenzi"
               onClick={() => setOpen(false)}
-              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium transition hover:bg-[var(--color-surface)]"
+              className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium hover:bg-[var(--color-surface)]"
             >
               <Package className="h-4 w-4" />
               Comenzile mele
@@ -138,7 +141,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
                 })
               }
               disabled={isSigningOut}
-              className="flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-rose-600 transition hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+              className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <LogOut className="h-4 w-4" />
               {isSigningOut ? "Se închide sesiunea..." : "Ieșire din cont"}

@@ -40,7 +40,7 @@ export function GoogleSignInButton({ callbackURL }: { callbackURL: string }) {
         className="inline-flex h-12 w-full items-center justify-center gap-3 rounded-full border border-black/10 bg-white px-4 text-sm font-semibold text-[var(--color-primary)] transition hover:border-[var(--color-primary-light)] hover:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-70"
       >
         <GoogleIcon className="h-5 w-5" />
-        {isPending ? "Redirecționare..." : "Continuă cu Google"}
+        {isPending ? "Se autentifică..." : "Continuă cu Google"}
       </button>
 
       {error ? (

@@ -1,8 +1,9 @@
 import Link from "next/link";
-import { and, asc, count, desc, eq, ilike, type SQL } from "drizzle-orm";
+import Image from "next/image";
+import { and, asc, count, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
-import { categories, products } from "@/lib/db/schema";
+import { categories, productImages, products } from "@/lib/db/schema";
 import {
   Badge,
   Card,
@@ -44,6 +45,15 @@ export default async function AdminProductsPage({
   if (sp.status === "featured") conditions.push(eq(products.isFeatured, true));
 
   const whereClause = conditions.length ? and(...conditions) : undefined;
+  const primaryImage = db
+    .select({
+      productId: productImages.productId,
+      url: sql<string>`min(${productImages.url})`.as("primary_url"),
+    })
+    .from(productImages)
+    .where(eq(productImages.isPrimary, true))
+    .groupBy(productImages.productId)
+    .as("primary_img");
 
   const [[{ n: total }], rows, cats] = await Promise.all([
     db.select({ n: count() }).from(products).where(whereClause),
@@ -56,10 +66,12 @@ export default async function AdminProductsPage({
         isActive: products.isActive,
         isFeatured: products.isFeatured,
         categoryName: categories.name,
+        imageUrl: primaryImage.url,
         createdAt: products.createdAt,
       })
       .from(products)
       .leftJoin(categories, eq(products.categoryId, categories.id))
+      .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
       .where(whereClause)
       .orderBy(desc(products.createdAt))
       .limit(PAGE_SIZE)
@@ -133,10 +145,29 @@ export default async function AdminProductsPage({
               {rows.map((p) => (
                 <tr key={p.id} className="hover:bg-[var(--color-surface)]/60">
                   <td className="px-5 py-3">
-                    <p className="font-semibold">{p.name}</p>
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      {p.slug}
-                    </p>
+                    <div className="flex items-center gap-3">
+                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-surface)] ring-1 ring-black/5">
+                        {p.imageUrl ? (
+                          <Image
+                            src={p.imageUrl}
+                            alt={p.name}
+                            width={56}
+                            height={56}
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <span className="text-[10px] font-semibold uppercase text-[var(--color-text-muted)]">
+                            Fără
+                          </span>
+                        )}
+                      </div>
+                      <div className="min-w-0">
+                        <p className="font-semibold">{p.name}</p>
+                        <p className="text-xs text-[var(--color-text-muted)]">
+                          {p.slug}
+                        </p>
+                      </div>
+                    </div>
                   </td>
                   <td className="px-5 py-3 text-[var(--color-text-muted)]">
                     {p.categoryName ?? "—"}
@@ -178,16 +209,33 @@ export default async function AdminProductsPage({
               href={`/admin/produse/${p.id}`}
               className="flex items-start justify-between gap-3 px-4 py-4"
             >
-              <div className="min-w-0">
-                <p className="font-semibold">{p.name}</p>
-                <p className="truncate text-xs text-[var(--color-text-muted)]">
-                  {p.categoryName ?? "—"} · {p.slug}
-                </p>
-                <div className="mt-1.5 flex flex-wrap gap-1">
-                  <Badge tone={p.isActive ? "success" : "default"}>
-                    {p.isActive ? "Activ" : "Inactiv"}
-                  </Badge>
-                  {p.isFeatured && <Badge tone="info">Bestseller</Badge>}
+              <div className="flex min-w-0 gap-3">
+                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-surface)] ring-1 ring-black/5">
+                  {p.imageUrl ? (
+                    <Image
+                      src={p.imageUrl}
+                      alt={p.name}
+                      width={56}
+                      height={56}
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-[10px] font-semibold uppercase text-[var(--color-text-muted)]">
+                      Fără
+                    </span>
+                  )}
+                </div>
+                <div className="min-w-0">
+                  <p className="font-semibold">{p.name}</p>
+                  <p className="truncate text-xs text-[var(--color-text-muted)]">
+                    {p.categoryName ?? "—"} · {p.slug}
+                  </p>
+                  <div className="mt-1.5 flex flex-wrap gap-1">
+                    <Badge tone={p.isActive ? "success" : "default"}>
+                      {p.isActive ? "Activ" : "Inactiv"}
+                    </Badge>
+                    {p.isFeatured && <Badge tone="info">Bestseller</Badge>}
+                  </div>
                 </div>
               </div>
               <span className="shrink-0 font-semibold">

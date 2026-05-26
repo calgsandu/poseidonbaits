@@ -19,27 +19,27 @@ export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
         </div>
         <Link
           href="/capturi"
-          className="hidden text-sm font-semibold uppercase tracking-wider text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] transition hover:text-[var(--color-primary)] sm:flex sm:items-center sm:gap-1"
+          className="motion-press hidden text-sm font-semibold uppercase tracking-wider text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] hover:text-[var(--color-primary)] sm:flex sm:items-center sm:gap-1"
         >
           Vezi galeria <ArrowRight className="h-4 w-4" />
         </Link>
       </div>
 
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
+      <div className="motion-reveal-list grid gap-3 sm:gap-4 lg:grid-cols-3">
         {catches.map((c) => {
           const title = [c.fishType, c.weight].filter(Boolean).join(" — ");
           const caption = c.caughtBy ?? c.location ?? "";
           return (
             <div
               key={c.id}
-              className="group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]"
+              className="motion-card group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]"
             >
               <Image
                 src={c.imageUrl}
                 alt={title || "Captură"}
                 fill
                 sizes="(min-width: 1024px) 33vw, 100vw"
-                className="object-cover transition duration-700 group-hover:scale-105"
+                className="motion-image object-cover group-hover:scale-105"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
               <div className="absolute bottom-0 left-0 p-5">

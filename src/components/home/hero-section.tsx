@@ -5,11 +5,11 @@ import { ArrowRight } from "lucide-react";
 export function HeroSection() {
   return (
     <section className="mx-auto max-w-7xl px-4 pt-6 lg:px-6 lg:pt-8">
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-5 lg:gap-4">
+      <div className="motion-reveal-list grid gap-3 sm:gap-4 lg:grid-cols-5 lg:gap-4">
         {/* Banner principal */}
         <Link
           href="/magazin"
-          className="group relative col-span-1 aspect-[5/6] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[460px]"
+          className="motion-card group relative col-span-1 aspect-[5/6] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[460px]"
         >
           <Image
             src="/hero1.png"
@@ -17,7 +17,7 @@ export function HeroSection() {
             fill
             priority
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover object-[62%_center] transition duration-700 group-hover:scale-105 sm:object-center"
+            className="motion-image object-cover object-[62%_center] group-hover:scale-105 sm:object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_92%,transparent)] via-[color:color-mix(in_srgb,var(--color-primary)_58%,transparent)] to-[color:color-mix(in_srgb,var(--color-primary)_18%,transparent)] sm:bg-gradient-to-tr sm:from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] sm:via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] sm:to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-10">
@@ -31,8 +31,9 @@ export function HeroSection() {
               Nadă profesională pentru crap, testată în competiții și folosită de
               pescari amatori.
             </p>
-            <div className="mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-3 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition group-hover:gap-3 sm:px-5 sm:py-2.5">
-              Cumpără acum <ArrowRight className="h-4 w-4" />
+            <div className="motion-press mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-3 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] group-hover:bg-white sm:px-5 sm:py-2.5">
+              Cumpără acum
+              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </div>
           </div>
         </Link>
@@ -41,14 +42,14 @@ export function HeroSection() {
         <div className="col-span-1 grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-1 lg:gap-4">
           <Link
             href="/categorie/pop-ups"
-            className="group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
+            className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
           >
             <Image
               src="/hero2.png"
               alt="Pop-up Dumbells"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"
-              className="object-cover transition duration-700 group-hover:scale-105"
+              className="motion-image object-cover group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">
@@ -63,14 +64,14 @@ export function HeroSection() {
 
           <Link
             href="/blog"
-            className="group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
+            className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
           >
             <Image
               src="/hero3.png"
               alt="Locul 1 la competiție"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"
-              className="object-cover transition duration-700 group-hover:scale-105"
+              className="motion-image object-cover group-hover:scale-105"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">

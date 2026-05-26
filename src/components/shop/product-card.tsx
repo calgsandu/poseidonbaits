@@ -76,7 +76,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   return (
-    <article className="group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 transition hover:-translate-y-1 hover:shadow-xl">
+    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
       <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
           href={`/magazin/${product.slug}`}
@@ -87,7 +87,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="object-cover transition duration-500 group-hover:scale-105"
+            className="motion-image object-cover group-hover:scale-105"
           />
         </Link>
         <button
@@ -95,7 +95,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           aria-label={active ? "Elimină de la favorite" : "Adaugă la favorite"}
           aria-pressed={active}
           onClick={onToggle}
-          className={`absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full shadow transition ${
+          className={`motion-press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full shadow ${
             active
               ? "bg-white text-rose-500"
               : "bg-white/90 text-[var(--color-primary)] hover:bg-white hover:text-rose-500"
@@ -133,18 +133,18 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <span className="font-display block text-2xl text-[var(--color-primary)]">
               {product.price} lei
             </span>
-            {product.compareAtPrice && (
+            {product.compareAtPrice ? (
               <span className="text-sm text-[var(--color-text-soft)] line-through">
                 {product.compareAtPrice} lei
               </span>
-            )}
+            ) : null}
           </div>
 
           <button
             type="button"
             onClick={onAddToCart}
             aria-label={`Adaugă ${product.name} în coș`}
-            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm transition sm:h-11 sm:w-11 ${
+            className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-11 sm:w-11 ${
               added
                 ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
                 : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"

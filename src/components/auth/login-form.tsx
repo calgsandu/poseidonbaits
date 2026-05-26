@@ -170,7 +170,7 @@ export function LoginForm({
               : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
           }`}
         >
-          {disabled ? "Se verifică..." : "Intră în cont"}
+          {disabled ? "Se autentifică..." : "Intră în cont"}
         </button>
       </form>
 

@@ -33,7 +33,9 @@ export default async function AdminUsersPage({
   searchParams: Promise<Search>;
 }) {
   const currentUser = await requireAdmin();
-  const isSuperAdmin = currentUser.profile?.role === "super_admin";
+  const actorRole = currentUser.profile?.role;
+  const canEditRoles = actorRole === "admin" || actorRole === "super_admin";
+  const isSuperAdmin = actorRole === "super_admin";
 
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
@@ -86,9 +88,9 @@ export default async function AdminUsersPage({
       <PageHeader
         title="Utilizatori"
         description={
-          isSuperAdmin
+          canEditRoles
             ? "Gestionează conturile și rolurile utilizatorilor."
-            : "Vizualizează utilizatorii înregistrați. Doar un super admin poate schimba rolurile."
+            : "Vizualizează utilizatorii înregistrați."
         }
       />
 
@@ -147,8 +149,12 @@ export default async function AdminUsersPage({
                       {new Date(u.createdAt).toLocaleDateString("ro-RO")}
                     </td>
                     <td className="px-5 py-3 text-right">
-                      {isSuperAdmin && !isSelf ? (
-                        <UserRoleSelect userId={u.id} currentRole={role} />
+                      {canEditRoles && !isSelf && (role !== "super_admin" || isSuperAdmin) ? (
+                        <UserRoleSelect
+                          userId={u.id}
+                          currentRole={role}
+                          canAssignSuperAdmin={isSuperAdmin}
+                        />
                       ) : (
                         <Badge tone={meta.tone}>{meta.label}</Badge>
                       )}
@@ -179,7 +185,7 @@ export default async function AdminUsersPage({
                       {u.email}
                     </p>
                   </div>
-                  {!isSuperAdmin || isSelf ? (
+                  {!canEditRoles || isSelf || (role === "super_admin" && !isSuperAdmin) ? (
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                   ) : null}
                 </div>
@@ -187,8 +193,12 @@ export default async function AdminUsersPage({
                   {u.phone ? `📞 ${u.phone} · ` : ""}
                   Din {new Date(u.createdAt).toLocaleDateString("ro-RO")}
                 </p>
-                {isSuperAdmin && !isSelf && (
-                  <UserRoleSelect userId={u.id} currentRole={role} />
+                {canEditRoles && !isSelf && (role !== "super_admin" || isSuperAdmin) && (
+                  <UserRoleSelect
+                    userId={u.id}
+                    currentRole={role}
+                    canAssignSuperAdmin={isSuperAdmin}
+                  />
                 )}
               </div>
             );

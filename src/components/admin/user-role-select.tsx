@@ -2,6 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
+import { Select } from "@/components/ui/select";
 import { updateUserRole } from "@/actions/admin-users";
 
 const ROLES = [
@@ -15,10 +16,16 @@ type Role = (typeof ROLES)[number]["value"];
 type Props = {
   userId: string;
   currentRole: Role;
+  canAssignSuperAdmin?: boolean;
   disabled?: boolean;
 };
 
-export function UserRoleSelect({ userId, currentRole, disabled }: Props) {
+export function UserRoleSelect({
+  userId,
+  currentRole,
+  canAssignSuperAdmin = false,
+  disabled,
+}: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [value, setValue] = useState<Role>(currentRole);
@@ -40,20 +47,27 @@ export function UserRoleSelect({ userId, currentRole, disabled }: Props) {
     });
   }
 
+  const options = ROLES.filter(
+    (r) =>
+      r.value !== "super_admin" ||
+      canAssignSuperAdmin ||
+      value === "super_admin",
+  );
+
   return (
     <div className="flex flex-col items-end gap-1">
-      <select
+      <Select
+        className="w-40"
         disabled={disabled || pending}
         value={value}
         onChange={(e) => onChange(e.target.value as Role)}
-        className="h-9 rounded-lg border border-black/10 bg-white px-2 text-sm font-semibold text-[var(--color-primary)] disabled:cursor-not-allowed disabled:opacity-60"
       >
-        {ROLES.map((r) => (
+        {options.map((r) => (
           <option key={r.value} value={r.value}>
             {r.label}
           </option>
         ))}
-      </select>
+      </Select>
       {error && <p className="text-xs text-rose-600">{error}</p>}
     </div>
   );

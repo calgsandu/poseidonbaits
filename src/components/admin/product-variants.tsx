@@ -3,7 +3,10 @@
 import { useRouter } from "next/navigation";
 import { useMemo, useState, useTransition } from "react";
 import { Trash2 } from "lucide-react";
-import { Card, FieldLabel, inputClass } from "@/components/admin/ui";
+import { Field, FormSection, inputClass } from "@/components/admin/ui";
+import { Checkbox } from "@/components/ui/checkbox";
+import { NumberInput } from "@/components/ui/number-input";
+import { Select } from "@/components/ui/select";
 import {
   createVariant,
   deleteVariant,
@@ -108,23 +111,19 @@ export function ProductVariants({
   }
 
   return (
-    <Card>
-      <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-        Variante
-      </h2>
-      <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-        {optionTypes.length === 0
+    <FormSection
+      title="Variante"
+      description={
+        optionTypes.length === 0
           ? "Această categorie nu are tipuri de opțiuni asociate — adaugă din secțiunea Variante."
-          : "Alege câte o valoare pentru fiecare tip și adaugă variante."}
-      </p>
-
+          : "Alege câte o valoare pentru fiecare tip și adaugă variante."
+      }
+    >
       {optionTypes.length > 0 && (
-        <div className="mt-4 grid gap-4 rounded-xl border border-black/5 bg-[var(--color-surface)]/60 p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 rounded-xl border border-[var(--color-primary)]/10 bg-[var(--color-surface)] p-4 sm:grid-cols-2 lg:grid-cols-3">
           {optionTypes.map((t) => (
-            <div key={t.id}>
-              <FieldLabel>{t.name}</FieldLabel>
-              <select
-                className={inputClass}
+            <Field key={t.id} label={t.name}>
+              <Select
                 value={selection[t.id] ?? ""}
                 onChange={(e) =>
                   setSelection((s) => ({
@@ -139,42 +138,39 @@ export function ProductVariants({
                     {v.value}
                   </option>
                 ))}
-              </select>
-            </div>
+              </Select>
+            </Field>
           ))}
-          <div>
-            <FieldLabel>Preț</FieldLabel>
-            <input
-              type="number"
-              step="0.01"
-              className={inputClass}
+          <Field label="Preț">
+            <NumberInput
+              step={0.01}
+              min={0}
               value={price}
+              onValueChange={setPrice}
               onChange={(e) => setPrice(Number(e.target.value))}
             />
-          </div>
-          <div>
-            <FieldLabel>Stoc</FieldLabel>
-            <input
-              type="number"
-              className={inputClass}
+          </Field>
+          <Field label="Stoc">
+            <NumberInput
+              min={0}
               value={stock}
+              onValueChange={setStock}
               onChange={(e) => setStock(Number(e.target.value))}
             />
-          </div>
-          <div>
-            <FieldLabel>SKU</FieldLabel>
+          </Field>
+          <Field label="SKU">
             <input
               className={inputClass}
               value={sku}
               onChange={(e) => setSku(e.target.value)}
             />
-          </div>
+          </Field>
           <div className="flex items-end">
             <button
               type="button"
               onClick={onAdd}
               disabled={pending}
-              className="h-11 w-full rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white disabled:opacity-60"
+              className="h-11 w-full rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
             >
               Adaugă variantă
             </button>
@@ -182,7 +178,7 @@ export function ProductVariants({
         </div>
       )}
 
-      <div className="mt-6 overflow-x-auto">
+      <div className="overflow-x-auto">
         <table className="min-w-full text-sm">
           <thead>
             <tr className="text-left text-xs uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
@@ -194,7 +190,7 @@ export function ProductVariants({
               <th className="py-2" />
             </tr>
           </thead>
-          <tbody className="divide-y divide-black/5">
+          <tbody className="divide-y divide-[var(--color-primary)]/8">
             {variants.length === 0 && (
               <tr>
                 <td
@@ -217,7 +213,7 @@ export function ProductVariants({
           </tbody>
         </table>
       </div>
-    </Card>
+    </FormSection>
   );
 }
 
@@ -255,7 +251,7 @@ function VariantRow({
             v.options.map((o) => (
               <span
                 key={`${o.optionTypeId}-${o.optionValueId}`}
-                className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-xs font-semibold"
+                className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--color-primary)]"
               >
                 {o.label}
               </span>
@@ -265,31 +261,31 @@ function VariantRow({
       </td>
       <td className="py-2 pr-3">
         <input
-          className={`${inputClass} h-9 py-1`}
+          className={inputClass}
           value={sku}
           onChange={(e) => setSku(e.target.value)}
         />
       </td>
       <td className="py-2 pr-3">
-        <input
-          type="number"
-          step="0.01"
-          className={`${inputClass} h-9 w-28 py-1`}
+        <NumberInput
+          className="w-32"
+          step={0.01}
           value={price}
+          onValueChange={(n) => setPrice(String(n))}
           onChange={(e) => setPrice(e.target.value)}
         />
       </td>
       <td className="py-2 pr-3">
-        <input
-          type="number"
-          className={`${inputClass} h-9 w-20 py-1`}
+        <NumberInput
+          className="w-24"
+          min={0}
           value={stock}
+          onValueChange={setStock}
           onChange={(e) => setStock(Number(e.target.value))}
         />
       </td>
       <td className="py-2 pr-3">
-        <input
-          type="checkbox"
+        <Checkbox
           checked={isActive}
           onChange={(e) => setIsActive(e.target.checked)}
         />
@@ -303,7 +299,7 @@ function VariantRow({
               onClick={() =>
                 onSave({ price, stock, isActive, sku: sku || null })
               }
-              className="h-8 rounded-full bg-[var(--color-primary)] px-3 text-xs font-bold uppercase text-white disabled:opacity-60"
+              className="h-8 rounded-full bg-[var(--color-primary)] px-3 text-xs font-bold uppercase text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
             >
               Salvează
             </button>
@@ -311,7 +307,7 @@ function VariantRow({
           <button
             type="button"
             onClick={onDelete}
-            className="text-rose-600 hover:text-rose-700"
+            className="text-rose-600 transition hover:text-rose-700"
             aria-label="Șterge"
           >
             <Trash2 className="h-4 w-4" />

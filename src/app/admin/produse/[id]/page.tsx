@@ -1,9 +1,10 @@
-import { asc, eq, inArray } from "drizzle-orm";
+import { asc, desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import {
   categories,
   categoryOptionTypes,
+  productImages,
   productVariantOptions,
   productVariants,
   products,
@@ -37,6 +38,20 @@ export default async function EditProductPage({
     .select({ id: categories.id, name: categories.name })
     .from(categories)
     .orderBy(asc(categories.name));
+
+  const [primaryImage] = await db
+    .select({
+      url: productImages.url,
+      altText: productImages.altText,
+    })
+    .from(productImages)
+    .where(eq(productImages.productId, product.id))
+    .orderBy(
+      desc(productImages.isPrimary),
+      asc(productImages.sortOrder),
+      asc(productImages.id),
+    )
+    .limit(1);
 
   let optionTypes: {
     id: number;
@@ -131,6 +146,7 @@ export default async function EditProductPage({
           mode="edit"
           id={product.id}
           categories={cats}
+          primaryImage={primaryImage ?? null}
           initialValues={{
             name: product.name,
             slug: product.slug,

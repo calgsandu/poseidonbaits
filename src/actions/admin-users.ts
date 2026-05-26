@@ -14,11 +14,9 @@ export async function updateUserRole(
   role: z.infer<typeof roleSchema>,
 ): Promise<{ ok: boolean; message: string }> {
   const currentUser = await requireAdmin();
-  if (currentUser.profile?.role !== "super_admin") {
-    return {
-      ok: false,
-      message: "Doar un super admin poate schimba rolurile.",
-    };
+  const actorRole = currentUser.profile?.role;
+  if (actorRole !== "admin" && actorRole !== "super_admin") {
+    return { ok: false, message: "Acces interzis." };
   }
 
   if (!roleSchema.safeParse(role).success) {
@@ -28,6 +26,13 @@ export async function updateUserRole(
     return { ok: false, message: "Nu îți poți schimba propriul rol." };
   }
 
+  if (role === "super_admin" && actorRole !== "super_admin") {
+    return {
+      ok: false,
+      message: "Doar un super admin poate atribui acest rol.",
+    };
+  }
+
   try {
     const [syncedUser] = await db
       .select({ id: neonAuthUsers.id })
@@ -35,6 +40,18 @@ export async function updateUserRole(
       .where(eq(neonAuthUsers.id, userId))
       .limit(1);
     if (!syncedUser) return { ok: false, message: "Utilizator inexistent." };
+
+    const [targetProfile] = await db
+      .select({ role: userProfiles.role })
+      .from(userProfiles)
+      .where(eq(userProfiles.userId, userId))
+      .limit(1);
+    if (targetProfile?.role === "super_admin" && actorRole !== "super_admin") {
+      return {
+        ok: false,
+        message: "Doar un super admin poate modifica un super admin.",
+      };
+    }
 
     await db
       .insert(userProfiles)

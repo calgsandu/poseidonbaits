@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
 import { SiteChrome } from "@/components/layout/site-chrome";
@@ -12,6 +12,12 @@ export const metadata: Metadata = {
   title: "Poseidon Baits — Nadă profesională pentru pescuit",
   description:
     "SRL Poseidon Baits — magazin online de nadă profesională pentru carp fishing. Testate în regim de competiție. Cantemir, Moldova.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
 };
 
 function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
@@ -46,7 +52,12 @@ export default async function RootLayout({
   }
 
   return (
-    <html lang="ro" className="h-full antialiased" suppressHydrationWarning>
+    <html
+      lang="ro"
+      className="h-full antialiased"
+      data-scroll-behavior="smooth"
+      suppressHydrationWarning
+    >
       <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
         <AuthProvider>
           <SiteChrome categories={navCategories} isAdmin={isAdmin}>

@@ -20,6 +20,7 @@ import {
 import { useRef, useState } from "react";
 import { SignOutButton } from "@/components/auth/sign-out-button";
 import { UserMenu } from "@/components/auth/user-menu";
+import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import { authClient } from "@/lib/auth/client";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 import { SITE, type NavCategory } from "@/lib/constants";
@@ -33,6 +34,7 @@ import { useHydrated } from "@/lib/stores/use-hydrated";
 function DesktopCatItem({ cat }: { cat: NavCategory }) {
   const [open, setOpen] = useState(false);
   const hasChildren = (cat.subcategories?.length ?? 0) > 0;
+  const dropdown = useAnimatedDisclosure(open && hasChildren, 180);
 
   return (
     <div
@@ -42,7 +44,7 @@ function DesktopCatItem({ cat }: { cat: NavCategory }) {
     >
       <Link
         href={`/categorie/${cat.slug}`}
-        className="flex items-center gap-1 whitespace-nowrap py-1 leading-none transition hover:text-[var(--color-secondary)]"
+        className="motion-press flex items-center gap-1 whitespace-nowrap py-1 leading-none hover:text-[var(--color-secondary)]"
       >
         {cat.name}
         {hasChildren && (
@@ -52,14 +54,17 @@ function DesktopCatItem({ cat }: { cat: NavCategory }) {
         )}
       </Link>
 
-      {hasChildren && open && (
+      {hasChildren && dropdown.shouldRender && (
         <div className="absolute left-0 top-full z-50 pt-1">
-          <div className="min-w-[200px] overflow-hidden rounded-xl border border-white/10 bg-[var(--color-primary-dark,#0B2545)] shadow-2xl shadow-black/40">
+          <div
+            data-state={dropdown.state}
+            className="motion-popover min-w-[200px] origin-top-left overflow-hidden rounded-xl border border-white/10 bg-[var(--color-primary-dark,#0B2545)] shadow-2xl shadow-black/40"
+          >
             {cat.subcategories!.map((sub) => (
               <Link
                 key={sub.slug}
                 href={`/categorie/${sub.slug}`}
-                className="flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-white/80 transition hover:bg-white/10 hover:text-white"
+                className="motion-press flex items-center justify-between px-4 py-2.5 text-[13px] font-medium text-white/80 hover:bg-white/10 hover:text-white"
               >
                 {sub.name}
                 <ChevronRight className="h-3.5 w-3.5 opacity-40" />
@@ -83,6 +88,7 @@ function MobileCatItem({
 }) {
   const [expanded, setExpanded] = useState(false);
   const hasChildren = (cat.subcategories?.length ?? 0) > 0;
+  const accordion = useAnimatedDisclosure(expanded && hasChildren, 240);
 
   if (!hasChildren) {
     return (
@@ -90,7 +96,7 @@ function MobileCatItem({
         <Link
           href={`/categorie/${cat.slug}`}
           onClick={onClose}
-          className="block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
+          className="motion-press block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide hover:bg-[var(--color-surface)]"
         >
           {cat.name}
         </Link>
@@ -104,7 +110,7 @@ function MobileCatItem({
         <Link
           href={`/categorie/${cat.slug}`}
           onClick={onClose}
-          className="flex-1 rounded-l-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide transition hover:bg-[var(--color-surface)]"
+          className="motion-press flex-1 rounded-l-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide hover:bg-[var(--color-surface)]"
         >
           {cat.name}
         </Link>
@@ -112,7 +118,7 @@ function MobileCatItem({
           type="button"
           aria-label={expanded ? "Restrânge" : "Extinde"}
           onClick={() => setExpanded((v) => !v)}
-          className="flex h-10 w-10 shrink-0 items-center justify-center rounded-r-md transition hover:bg-[var(--color-surface)]"
+          className="motion-press flex h-10 w-10 shrink-0 items-center justify-center rounded-r-md hover:bg-[var(--color-surface)]"
         >
           <ChevronDown
             className={`h-4 w-4 text-[var(--color-primary-light)] transition-transform duration-200 ${expanded ? "rotate-180" : ""}`}
@@ -120,20 +126,22 @@ function MobileCatItem({
         </button>
       </div>
 
-      {expanded && (
-        <ul className="ml-4 mt-1 space-y-0.5 border-l-2 border-[var(--color-primary-light)]/20 pl-3">
-          {cat.subcategories!.map((sub) => (
-            <li key={sub.slug}>
-              <Link
-                href={`/categorie/${sub.slug}`}
-                onClick={onClose}
-                className="block rounded-md px-2 py-2 text-[0.95rem] font-medium text-[var(--color-primary-light)] transition hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
-              >
-                {sub.name}
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {accordion.shouldRender && (
+        <div data-state={accordion.state} className="motion-accordion">
+          <ul className="ml-4 mt-1 space-y-0.5 border-l-2 border-[var(--color-primary-light)]/20 pl-3">
+            {cat.subcategories!.map((sub) => (
+              <li key={sub.slug}>
+                <Link
+                  href={`/categorie/${sub.slug}`}
+                  onClick={onClose}
+                  className="motion-press block rounded-md px-2 py-2 text-[0.95rem] font-medium text-[var(--color-primary-light)] hover:bg-[var(--color-surface)] hover:text-[var(--color-primary)]"
+                >
+                  {sub.name}
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
       )}
     </li>
   );
@@ -150,6 +158,8 @@ export function Navbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
+  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 320);
+  const searchOverlay = useAnimatedDisclosure(searchFocused, 180);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const hydrated = useHydrated();
   const { data: session } = authClient.useSession();
@@ -163,8 +173,8 @@ export function Navbar({
 
   const cartButtonClasses = `relative flex items-center justify-center rounded-full transition ${
     showCartFlash
-      ? "h-9 w-9 bg-[var(--color-neon)] text-[var(--color-primary)]"
-      : "h-9 w-9 text-white hover:text-[var(--color-neon)]"
+      ? "motion-press h-9 w-9 bg-[var(--color-neon)] text-[var(--color-primary)]"
+      : "motion-press h-9 w-9 text-white hover:text-[var(--color-neon)]"
   }`;
 
   const closeMobile = () => setMobileOpen(false);
@@ -189,7 +199,7 @@ export function Navbar({
         <form
           action="/magazin"
           onSubmit={() => setSearchFocused(false)}
-          className={`relative flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-2 transition sm:px-4 ${
+          className={`relative flex min-w-0 flex-1 items-center gap-2 rounded-full px-3 py-2 transition-[background-color,box-shadow,color] duration-[var(--duration-180)] ease-[var(--ease-out)] sm:px-4 ${
             searchFocused
               ? "z-50 bg-white text-[var(--color-primary)] ring-2 ring-[var(--color-secondary)] shadow-lg"
               : "bg-white/10 ring-1 ring-white/10 hover:bg-white/15"
@@ -220,7 +230,7 @@ export function Navbar({
           {/* Desktop: Blog */}
           <Link
             href="/blog"
-            className="hidden items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-white lg:flex"
+            className="motion-press hidden items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-white lg:flex"
           >
             <Newspaper className="h-4 w-4" />
             <span>Blog</span>
@@ -257,7 +267,7 @@ export function Navbar({
           <Link
             href="/favorite"
             aria-label="Favorite"
-            className="relative flex h-9 w-9 items-center justify-center"
+            className="motion-press relative flex h-9 w-9 items-center justify-center"
           >
             <Heart className="h-5 w-5" />
             <span className="absolute -right-1 -top-1 flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[10px] font-bold text-[var(--color-primary)]">
@@ -273,7 +283,7 @@ export function Navbar({
             type="button"
             aria-label="Deschide meniul"
             onClick={() => setMobileOpen(true)}
-            className="flex h-9 w-9 items-center justify-center lg:hidden"
+            className="motion-press flex h-9 w-9 items-center justify-center lg:hidden"
           >
             <Menu className="h-6 w-6" />
           </button>
@@ -281,14 +291,15 @@ export function Navbar({
       </div>
 
       {/* Search focus overlay */}
-      {searchFocused && (
+      {searchOverlay.shouldRender && (
         <div
           aria-hidden
+          data-state={searchOverlay.state}
           onMouseDown={(e) => {
             e.preventDefault();
             searchInputRef.current?.blur();
           }}
-          className="fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
+          className="motion-overlay fixed inset-0 z-40 bg-black/55 backdrop-blur-[2px]"
         />
       )}
 
@@ -304,16 +315,23 @@ export function Navbar({
       )}
 
       {/* Mobile drawer */}
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div className="absolute inset-0 bg-black/60" onClick={closeMobile} />
-          <aside className="absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-white text-[var(--color-primary)] shadow-2xl">
+      {mobileDrawer.shouldRender && (
+        <div className="pointer-events-none fixed inset-0 z-50 lg:hidden">
+          <div
+            data-state={mobileDrawer.state}
+            className="motion-overlay absolute inset-0 bg-black/60 backdrop-blur-[2px]"
+            onClick={closeMobile}
+          />
+          <aside
+            data-state={mobileDrawer.state}
+            className="motion-drawer-right pointer-events-auto absolute right-0 top-0 flex h-full w-80 max-w-[85vw] flex-col bg-white text-[var(--color-primary)] shadow-2xl"
+          >
             {/* Drawer header */}
             <div className="flex items-center justify-between px-5 pb-4 pt-6">
               <Link
                 href="/blog"
                 onClick={closeMobile}
-                className="flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-[var(--color-primary)] hover:text-white"
+                className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
               >
                 <Newspaper className="h-4 w-4" />
                 Blog
@@ -323,7 +341,7 @@ export function Navbar({
                 type="button"
                 aria-label="Închide"
                 onClick={closeMobile}
-                className="transition hover:text-[var(--color-primary-hover)]"
+                className="motion-press rounded-full hover:text-[var(--color-primary-hover)]"
               >
                 <X className="h-6 w-6" />
               </button>
@@ -345,7 +363,7 @@ export function Navbar({
                   <Link
                     href="/cont"
                     onClick={closeMobile}
-                    className="block rounded-[1.1rem] px-3 py-3 transition hover:bg-[var(--color-surface)]"
+                    className="motion-press block rounded-[1.1rem] px-3 py-3 hover:bg-[var(--color-surface)]"
                   >
                     <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary-light)]">
                       Cont activ
@@ -370,7 +388,7 @@ export function Navbar({
                       <Link
                         href="/admin"
                         onClick={closeMobile}
-                        className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[var(--color-surface)]"
+                        className="motion-press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--color-surface)]"
                       >
                         <Shield className="h-4 w-4" />
                         Admin
@@ -379,19 +397,19 @@ export function Navbar({
                     <Link
                       href="/cont/comenzi"
                       onClick={closeMobile}
-                      className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition hover:bg-[var(--color-surface)]"
+                      className="motion-press flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium hover:bg-[var(--color-surface)]"
                     >
                       <Package className="h-4 w-4" />
                       Comenzile mele
                     </Link>
-                    <SignOutButton className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 transition hover:bg-white" />
+                    <SignOutButton className="motion-press flex items-center gap-3 rounded-xl px-3 py-2.5 text-left text-sm font-medium text-rose-600 hover:bg-white" />
                   </div>
                 </div>
               ) : (
                 <Link
                   href="/autentificare"
                   onClick={closeMobile}
-                  className="mb-3 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
+                  className="motion-press mb-3 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)]"
                 >
                   <User className="h-4 w-4" />
                   Intră în cont

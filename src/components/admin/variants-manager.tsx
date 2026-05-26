@@ -12,7 +12,7 @@ import {
   removeCategoryOptionType,
   setCategoryOptionTypes,
 } from "@/actions/variants";
-import { Card, FieldLabel, inputClass } from "@/components/admin/ui";
+import { FormSection, inputClass } from "@/components/admin/ui";
 
 export type OptionType = {
   id: number;
@@ -133,15 +133,11 @@ export function VariantsManager({ optionTypes, categories }: Props) {
 
   return (
     <div className="grid gap-6 lg:grid-cols-2">
-      <Card>
-        <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-          Tipuri de opțiuni
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-          Ex: Diametru, Gramaj, Aromă.
-        </p>
-
-        <div className="mt-4 flex gap-2">
+      <FormSection
+        title="Tipuri de opțiuni"
+        description="Ex: Diametru, Gramaj, Aromă."
+      >
+        <div className="flex gap-2">
           <input
             className={inputClass}
             placeholder="Nume tip (ex: Diametru)"
@@ -158,7 +154,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
           </button>
         </div>
 
-        <div className="mt-5 space-y-4">
+        <div className="space-y-4">
           {optionTypes.length === 0 && (
             <p className="text-sm text-[var(--color-text-muted)]">
               Niciun tip definit încă.
@@ -167,7 +163,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
           {optionTypes.map((t) => (
             <div
               key={t.id}
-              className="rounded-xl border border-black/5 bg-[var(--color-surface)]/60 p-4"
+              className="rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-4"
             >
               <div className="flex items-center justify-between gap-3">
                 <div>
@@ -239,17 +235,13 @@ export function VariantsManager({ optionTypes, categories }: Props) {
             </div>
           ))}
         </div>
-      </Card>
+      </FormSection>
 
-      <Card>
-        <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-          Asociere categorii
-        </h2>
-        <p className="mt-1 text-sm text-[var(--color-text-muted)]">
-          Alege ce tipuri de opțiuni sunt disponibile pe fiecare categorie.
-        </p>
-
-        <div className="mt-4 space-y-4">
+      <FormSection
+        title="Asociere categorii"
+        description="Alege ce tipuri de opțiuni sunt disponibile pe fiecare categorie."
+      >
+        <div className="space-y-4">
           {categories.length === 0 && (
             <p className="text-sm text-[var(--color-text-muted)]">
               Nu există categorii.
@@ -260,7 +252,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
             return (
               <div
                 key={c.id}
-                className="rounded-xl border border-black/5 bg-[var(--color-surface)]/60 p-4"
+                className="rounded-xl border border-[var(--color-primary)]/12 bg-[var(--color-surface)] p-4"
               >
                 <div className="flex items-center justify-between">
                   <p className="font-semibold">{c.name}</p>
@@ -309,7 +301,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
             );
           })}
         </div>
-      </Card>
+      </FormSection>
     </div>
   );
 }

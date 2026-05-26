@@ -27,7 +27,7 @@ export default async function AdminLayout({
       <AdminSidebar />
 
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-black/5 bg-white/85 px-4 py-3 backdrop-blur-sm sm:px-6 sm:py-4">
+        <header className="sticky top-0 z-10 flex items-center justify-between gap-3 border-b border-[var(--color-primary)]/10 bg-white/85 px-4 py-3 backdrop-blur-sm sm:px-6 sm:py-4">
           <div className="flex min-w-0 items-center gap-3">
             <AdminMobileMenu />
             <div className="min-w-0">

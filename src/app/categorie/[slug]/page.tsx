@@ -167,7 +167,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           <div className="mb-6 flex flex-wrap gap-2">
             <Link
               href={subcatHref(null)}
-              className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+              className={`motion-press rounded-full px-4 py-1.5 text-sm font-semibold ${
                 !selectedSubcatSlug
                   ? "bg-[var(--color-primary)] text-white"
                   : "bg-white text-[var(--color-primary)] border border-black/10 hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
@@ -179,7 +179,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
               <Link
                 key={sub.slug}
                 href={subcatHref(sub.slug)}
-                className={`rounded-full px-4 py-1.5 text-sm font-semibold transition ${
+                className={`motion-press rounded-full px-4 py-1.5 text-sm font-semibold ${
                   selectedSubcatSlug === sub.slug
                     ? "bg-[var(--color-primary)] text-white"
                     : "bg-white text-[var(--color-primary)] border border-black/10 hover:border-[var(--color-primary)] hover:bg-[var(--color-primary)]/5"
@@ -214,7 +214,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                 </p>
               </div>
             ) : (
-              <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+              <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {items.map((p) => {
                   const card: ProductCardData = {
                     id: p.id,
@@ -241,7 +241,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                     key={n}
                     href={pageHref(n)}
                     scroll={false}
-                    className={`rounded-full px-4 py-2 text-sm font-semibold transition ${
+                    className={`motion-press rounded-full px-4 py-2 text-sm font-semibold ${
                       n === page
                         ? "bg-[var(--color-primary)] text-white"
                         : "bg-white text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
