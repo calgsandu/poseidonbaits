@@ -183,7 +183,7 @@ export function ProductDetail({ product }: Props) {
           </div>
         </div>
         {images.length > 1 && (
-          <div className="flex flex-wrap gap-3">
+          <div className="flex flex-wrap justify-center gap-3">
             {images.map((img, i) => (
               <button
                 key={img.url + i}
@@ -230,11 +230,11 @@ export function ProductDetail({ product }: Props) {
           <span className="font-display text-4xl text-[var(--color-primary)]">
             {price} lei
           </span>
-          {comparePrice && comparePrice > price && (
+          {comparePrice && comparePrice > price ? (
             <span className="text-lg text-[var(--color-text-muted)] line-through">
               {comparePrice} lei
             </span>
-          )}
+          ) : null}
         </div>
 
         {product.optionTypes.map((t) => {

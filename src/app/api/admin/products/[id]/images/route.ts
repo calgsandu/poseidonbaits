@@ -1,0 +1,255 @@
+import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
+import { and, asc, desc, eq, inArray, ne } from "drizzle-orm";
+import { revalidatePath } from "next/cache";
+import { NextResponse } from "next/server";
+import { z } from "zod";
+import { requireAdmin } from "@/lib/auth/helpers";
+import { db } from "@/lib/db";
+import { productImages, products } from "@/lib/db/schema";
+
+const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
+const ALLOWED_IMAGE_TYPES = new Set([
+  "image/jpeg",
+  "image/png",
+  "image/webp",
+]);
+const MAX_IMAGES_PER_PRODUCT = 10;
+
+cloudinary.config({
+  cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
+  api_key: process.env.CLOUDINARY_API_KEY,
+  api_secret: process.env.CLOUDINARY_API_SECRET,
+  secure: true,
+});
+
+function uploadImage(buffer: Buffer, publicId: string) {
+  return new Promise<UploadApiResponse>((resolve, reject) => {
+    const stream = cloudinary.uploader.upload_stream(
+      {
+        folder: "poseidon/products/manual",
+        public_id: publicId,
+        overwrite: true,
+        resource_type: "image",
+        transformation: [{ quality: "auto", fetch_format: "auto" }],
+      },
+      (error, result) => {
+        if (error) {
+          reject(error);
+          return;
+        }
+        if (!result) {
+          reject(new Error("Cloudinary nu a returnat un rezultat."));
+          return;
+        }
+        resolve(result);
+      },
+    );
+    stream.end(buffer);
+  });
+}
+
+async function getProduct(id: string) {
+  const [product] = await db
+    .select({ id: products.id, name: products.name, slug: products.slug })
+    .from(products)
+    .where(eq(products.id, id))
+    .limit(1);
+  return product ?? null;
+}
+
+function invalidate(productSlug: string, productId: string) {
+  revalidatePath("/admin/produse");
+  revalidatePath(`/admin/produse/${productId}`);
+  revalidatePath("/magazin");
+  revalidatePath(`/magazin/${productSlug}`);
+}
+
+export async function POST(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  await requireAdmin();
+
+  if (
+    !process.env.CLOUDINARY_CLOUD_NAME ||
+    !process.env.CLOUDINARY_API_KEY ||
+    !process.env.CLOUDINARY_API_SECRET
+  ) {
+    return NextResponse.json(
+      { message: "Cloudinary nu este configurat." },
+      { status: 500 },
+    );
+  }
+
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (!product) {
+    return NextResponse.json(
+      { message: "Produsul nu a fost găsit." },
+      { status: 404 },
+    );
+  }
+
+  const existingCount = await db
+    .select({ id: productImages.id })
+    .from(productImages)
+    .where(eq(productImages.productId, product.id));
+
+  if (existingCount.length >= MAX_IMAGES_PER_PRODUCT) {
+    return NextResponse.json(
+      { message: `Maxim ${MAX_IMAGES_PER_PRODUCT} imagini per produs.` },
+      { status: 400 },
+    );
+  }
+
+  const formData = await request.formData();
+  const file = formData.get("image");
+
+  if (!(file instanceof File)) {
+    return NextResponse.json(
+      { message: "Alege o imagine validă." },
+      { status: 400 },
+    );
+  }
+
+  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
+    return NextResponse.json(
+      { message: "Format invalid. Acceptăm JPG, PNG sau WEBP." },
+      { status: 400 },
+    );
+  }
+
+  if (file.size > MAX_IMAGE_SIZE) {
+    return NextResponse.json(
+      { message: "Imaginea trebuie să fie mai mică de 5MB." },
+      { status: 400 },
+    );
+  }
+
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const publicId = `${product.slug}-${Date.now().toString(36)}-${Math.random()
+    .toString(36)
+    .slice(2, 8)}`;
+  const uploaded = await uploadImage(buffer, publicId);
+
+  const nextSortOrder = existingCount.length;
+  const isFirst = existingCount.length === 0;
+
+  const [created] = await db
+    .insert(productImages)
+    .values({
+      productId: product.id,
+      url: uploaded.secure_url,
+      publicId: uploaded.public_id,
+      altText: product.name,
+      sortOrder: nextSortOrder,
+      isPrimary: isFirst,
+    })
+    .returning({
+      id: productImages.id,
+      url: productImages.url,
+      publicId: productImages.publicId,
+      altText: productImages.altText,
+      sortOrder: productImages.sortOrder,
+      isPrimary: productImages.isPrimary,
+    });
+
+  invalidate(product.slug, product.id);
+
+  return NextResponse.json({ image: created });
+}
+
+const patchSchema = z.object({
+  order: z
+    .array(
+      z.object({
+        id: z.string().uuid(),
+        sortOrder: z.number().int().min(0).max(99),
+        isPrimary: z.boolean(),
+      }),
+    )
+    .min(1)
+    .max(MAX_IMAGES_PER_PRODUCT),
+});
+
+export async function PATCH(
+  request: Request,
+  { params }: { params: Promise<{ id: string }> },
+) {
+  await requireAdmin();
+
+  const { id } = await params;
+  const product = await getProduct(id);
+  if (!product) {
+    return NextResponse.json(
+      { message: "Produsul nu a fost găsit." },
+      { status: 404 },
+    );
+  }
+
+  const body = await request.json().catch(() => null);
+  const parsed = patchSchema.safeParse(body);
+  if (!parsed.success) {
+    return NextResponse.json(
+      { message: "Date invalide." },
+      { status: 400 },
+    );
+  }
+
+  const ids = parsed.data.order.map((o) => o.id);
+  const existing = await db
+    .select({ id: productImages.id })
+    .from(productImages)
+    .where(
+      and(
+        eq(productImages.productId, product.id),
+        inArray(productImages.id, ids),
+      ),
+    );
+
+  if (existing.length !== ids.length) {
+    return NextResponse.json(
+      { message: "Imagini necunoscute." },
+      { status: 400 },
+    );
+  }
+
+  const primaries = parsed.data.order.filter((o) => o.isPrimary);
+  if (primaries.length !== 1) {
+    return NextResponse.json(
+      { message: "Exact o imagine principală." },
+      { status: 400 },
+    );
+  }
+
+  const now = new Date();
+  await Promise.all(
+    parsed.data.order.map((o) =>
+      db
+        .update(productImages)
+        .set({
+          sortOrder: o.sortOrder,
+          isPrimary: o.isPrimary,
+          updatedAt: now,
+        })
+        .where(eq(productImages.id, o.id)),
+    ),
+  );
+
+  const updated = await db
+    .select({
+      id: productImages.id,
+      url: productImages.url,
+      publicId: productImages.publicId,
+      altText: productImages.altText,
+      sortOrder: productImages.sortOrder,
+      isPrimary: productImages.isPrimary,
+    })
+    .from(productImages)
+    .where(eq(productImages.productId, product.id))
+    .orderBy(desc(productImages.isPrimary), asc(productImages.sortOrder));
+
+  invalidate(product.slug, product.id);
+
+  return NextResponse.json({ images: updated });
+}

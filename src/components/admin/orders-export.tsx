@@ -41,7 +41,7 @@ export function OrdersExportButton() {
   const [from, setFrom] = useState(() => daysAgoISO(29));
   const [to, setTo] = useState(() => todayISO());
   const [selectedStatuses, setSelectedStatuses] = useState<string[]>([]);
-  const popover = useAnimatedDisclosure(open, 180);
+  const popover = useAnimatedDisclosure(open, 240);
   const rootRef = useRef<HTMLDivElement>(null);
 
   useEffect(() => {

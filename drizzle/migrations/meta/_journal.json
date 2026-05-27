@@ -29,6 +29,13 @@
       "when": 1776553587733,
       "tag": "0003_fuzzy_search",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1779235200000,
+      "tag": "0004_wishlist_cart",
+      "breakpoints": true
     }
   ]
 }

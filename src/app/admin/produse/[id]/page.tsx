@@ -39,10 +39,14 @@ export default async function EditProductPage({
     .from(categories)
     .orderBy(asc(categories.name));
 
-  const [primaryImage] = await db
+  const imageRows = await db
     .select({
+      id: productImages.id,
       url: productImages.url,
+      publicId: productImages.publicId,
       altText: productImages.altText,
+      sortOrder: productImages.sortOrder,
+      isPrimary: productImages.isPrimary,
     })
     .from(productImages)
     .where(eq(productImages.productId, product.id))
@@ -50,8 +54,7 @@ export default async function EditProductPage({
       desc(productImages.isPrimary),
       asc(productImages.sortOrder),
       asc(productImages.id),
-    )
-    .limit(1);
+    );
 
   let optionTypes: {
     id: number;
@@ -146,7 +149,7 @@ export default async function EditProductPage({
           mode="edit"
           id={product.id}
           categories={cats}
-          primaryImage={primaryImage ?? null}
+          images={imageRows}
           initialValues={{
             name: product.name,
             slug: product.slug,

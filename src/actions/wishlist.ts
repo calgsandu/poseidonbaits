@@ -1,0 +1,93 @@
+"use server";
+
+import { and, eq, inArray, sql } from "drizzle-orm";
+import { z } from "zod";
+import { db } from "@/lib/db";
+import { wishlistItems } from "@/lib/db/schema";
+import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+
+const itemSchema = z.object({
+  productId: z.string().uuid(),
+  slug: z.string().min(1).max(255),
+  name: z.string().min(1).max(255),
+  categoryName: z.string().max(255).nullable(),
+  basePrice: z.number().nonnegative(),
+  compareAtPrice: z.number().nonnegative().nullable(),
+  imageUrl: z.string().max(2048).nullable(),
+  weight: z.string().max(100).nullable(),
+  isNew: z.boolean(),
+  promotionLabel: z.string().max(255).nullable(),
+});
+
+const itemsSchema = z.array(itemSchema).max(500);
+
+export type ServerWishlistItem = z.infer<typeof itemSchema>;
+
+export async function getServerWishlist(): Promise<ServerWishlistItem[]> {
+  const currentUser = await getCurrentUserWithProfile();
+  if (!currentUser) return [];
+
+  const rows = await db
+    .select({ snapshot: wishlistItems.snapshot })
+    .from(wishlistItems)
+    .where(eq(wishlistItems.userId, currentUser.session.user.id));
+
+  return rows
+    .map((r) => itemSchema.safeParse(r.snapshot))
+    .filter((p): p is { success: true; data: ServerWishlistItem } => p.success)
+    .map((p) => p.data);
+}
+
+export async function syncWishlist(
+  items: ServerWishlistItem[],
+): Promise<ServerWishlistItem[]> {
+  const currentUser = await getCurrentUserWithProfile();
+  if (!currentUser) return [];
+
+  const parsed = itemsSchema.safeParse(items);
+  if (!parsed.success) return [];
+
+  const userId = currentUser.session.user.id;
+  const dedupedByProduct = new Map<string, ServerWishlistItem>();
+  for (const item of parsed.data) dedupedByProduct.set(item.productId, item);
+  const desired = Array.from(dedupedByProduct.values());
+
+  const existing = await db
+    .select({ productId: wishlistItems.productId })
+    .from(wishlistItems)
+    .where(eq(wishlistItems.userId, userId));
+
+  const desiredIds = new Set(desired.map((i) => i.productId));
+  const toRemove = existing
+    .map((r) => r.productId)
+    .filter((id) => !desiredIds.has(id));
+
+  if (toRemove.length > 0) {
+    await db
+      .delete(wishlistItems)
+      .where(
+        and(
+          eq(wishlistItems.userId, userId),
+          inArray(wishlistItems.productId, toRemove),
+        ),
+      );
+  }
+
+  if (desired.length > 0) {
+    await db
+      .insert(wishlistItems)
+      .values(
+        desired.map((item) => ({
+          userId,
+          productId: item.productId,
+          snapshot: item,
+        })),
+      )
+      .onConflictDoUpdate({
+        target: [wishlistItems.userId, wishlistItems.productId],
+        set: { snapshot: sql`excluded.snapshot` },
+      });
+  }
+
+  return desired;
+}

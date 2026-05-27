@@ -16,13 +16,16 @@
   --color-surface: #f4f7fa;
   --color-text-muted: #5a7388;
   --color-text-soft: #98a9b5;
-  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
-  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --duration-120: 120ms;
-  --duration-180: 180ms;
-  --duration-240: 240ms;
-  --duration-320: 320ms;
+  --ease-drawer: cubic-bezier(0.22, 0.85, 0.25, 1);
+  --duration-120: 220ms;
+  --duration-180: 300ms;
+  --duration-240: 360ms;
+  --duration-320: 420ms;
+  --duration-content: 1000ms;
+  --duration-media: 1800ms;
+  --duration-reveal: 900ms;
 }
 
 @theme inline {
@@ -185,17 +188,25 @@ textarea.admin-input {
 }
 
 .motion-card {
-  transition-property: transform, box-shadow, border-color, background-color;
-  transition-duration: var(--duration-240);
+  transition-property: box-shadow, border-color, background-color;
+  transition-duration: var(--duration-content);
   transition-timing-function: var(--ease-out);
 }
-.motion-card:hover {
-  transform: translateY(-3px);
+
+.motion-card-lift {
+  transition-property: transform, box-shadow, border-color, background-color;
+  transition-duration: var(--duration-content);
+  transition-timing-function: var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  .motion-card-lift:hover {
+    transform: translateY(-2px);
+  }
 }
 
 .motion-image {
-  transition-property: transform, opacity;
-  transition-duration: var(--duration-320);
+  transition-property: transform, scale, opacity;
+  transition-duration: var(--duration-media);
   transition-timing-function: var(--ease-out);
 }
 
@@ -267,11 +278,9 @@ textarea.admin-input {
 @keyframes motion-reveal {
   from {
     opacity: 0;
-    transform: translateY(8px);
   }
   to {
     opacity: 1;
-    transform: translateY(0);
   }
 }
 
@@ -285,13 +294,13 @@ textarea.admin-input {
 }
 
 .motion-reveal {
-  animation: motion-reveal var(--duration-320) var(--ease-out) both;
+  animation: motion-reveal var(--duration-reveal) var(--ease-out) both;
 }
 .motion-fade-in {
-  animation: motion-fade-in var(--duration-240) var(--ease-out) both;
+  animation: motion-fade-in var(--duration-content) var(--ease-out) both;
 }
 .motion-reveal-list > * {
-  animation: motion-reveal var(--duration-320) var(--ease-out) both;
+  animation: motion-reveal var(--duration-reveal) var(--ease-out) both;
 }
 .motion-reveal-list > *:nth-child(2) {
   animation-delay: 35ms;

@@ -126,7 +126,7 @@ export default async function AccountOrdersPage() {
               return (
                 <article
                   key={order.id}
-                  className="overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-sm transition hover:-translate-y-0.5 hover:shadow-lg"
+                  className="motion-card overflow-hidden rounded-[2rem] border border-black/5 bg-white shadow-sm hover:shadow-lg"
                 >
                   <div className="flex flex-col gap-4 border-b border-black/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                     <div className="grid gap-4 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-5">

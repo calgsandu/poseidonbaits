@@ -14,7 +14,10 @@ import {
 import { Checkbox } from "@/components/ui/checkbox";
 import { NumberInput } from "@/components/ui/number-input";
 import { Select } from "@/components/ui/select";
-import { ProductImageUploader } from "@/components/admin/product-image-uploader";
+import {
+  ProductImagesManager,
+  type ProductImage,
+} from "@/components/admin/product-images-manager";
 import {
   createProduct,
   deleteProduct,
@@ -29,10 +32,7 @@ type Props = {
   id?: string;
   initialValues: Partial<ProductFormInput>;
   categories: Option[];
-  primaryImage?: {
-    url: string;
-    altText: string | null;
-  } | null;
+  images?: ProductImage[];
 };
 
 function makeSlug(value: string) {
@@ -44,7 +44,7 @@ export function ProductForm({
   id,
   initialValues,
   categories,
-  primaryImage = null,
+  images = [],
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -283,7 +283,7 @@ export function ProductForm({
 
         <aside className="space-y-6">
           {mode === "edit" && id ? (
-            <ProductImageUploader productId={id} primaryImage={primaryImage} />
+            <ProductImagesManager productId={id} initialImages={images} />
           ) : null}
 
           <FormSection title="Organizare">

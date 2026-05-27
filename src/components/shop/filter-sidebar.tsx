@@ -23,7 +23,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
   const searchParams = useSearchParams();
   const [, startTransition] = useTransition();
   const [mobileOpen, setMobileOpen] = useState(false);
-  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 320);
+  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 280);
 
   const currentPriceMin = searchParams.get("priceMin");
   const currentPriceMax = searchParams.get("priceMax");

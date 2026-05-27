@@ -76,7 +76,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   return (
-    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
+    <article className="motion-card motion-card-lift group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
       <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
           href={`/magazin/${product.slug}`}
@@ -87,7 +87,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="motion-image object-cover group-hover:scale-105"
+            className="motion-image object-cover group-hover:scale-[1.015]"
           />
         </Link>
         <button
@@ -133,7 +133,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             <span className="font-display block text-2xl text-[var(--color-primary)]">
               {product.price} lei
             </span>
-            {product.compareAtPrice ? (
+            {product.compareAtPrice && product.compareAtPrice > product.price ? (
               <span className="text-sm text-[var(--color-text-soft)] line-through">
                 {product.compareAtPrice} lei
               </span>

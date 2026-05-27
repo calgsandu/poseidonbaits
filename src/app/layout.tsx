@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "./globals.css";
 import { AuthProvider } from "@/components/auth/auth-provider";
+import { StoreSync } from "@/components/auth/store-sync";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
@@ -60,6 +61,7 @@ export default async function RootLayout({
     >
       <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
         <AuthProvider>
+          <StoreSync />
           <SiteChrome categories={navCategories} isAdmin={isAdmin}>
             {children}
           </SiteChrome>

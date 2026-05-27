@@ -34,7 +34,7 @@ import { useHydrated } from "@/lib/stores/use-hydrated";
 function DesktopCatItem({ cat }: { cat: NavCategory }) {
   const [open, setOpen] = useState(false);
   const hasChildren = (cat.subcategories?.length ?? 0) > 0;
-  const dropdown = useAnimatedDisclosure(open && hasChildren, 180);
+  const dropdown = useAnimatedDisclosure(open && hasChildren, 240);
 
   return (
     <div
@@ -88,7 +88,7 @@ function MobileCatItem({
 }) {
   const [expanded, setExpanded] = useState(false);
   const hasChildren = (cat.subcategories?.length ?? 0) > 0;
-  const accordion = useAnimatedDisclosure(expanded && hasChildren, 240);
+  const accordion = useAnimatedDisclosure(expanded && hasChildren, 250);
 
   if (!hasChildren) {
     return (
@@ -158,8 +158,8 @@ export function Navbar({
 }) {
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchFocused, setSearchFocused] = useState(false);
-  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 320);
-  const searchOverlay = useAnimatedDisclosure(searchFocused, 180);
+  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 280);
+  const searchOverlay = useAnimatedDisclosure(searchFocused, 220);
   const searchInputRef = useRef<HTMLInputElement>(null);
   const hydrated = useHydrated();
   const { data: session } = authClient.useSession();

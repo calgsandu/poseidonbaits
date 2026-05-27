@@ -10,8 +10,9 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
   const label = product.promotionLabel ?? "Cel mai bine vândut";
   const description =
     product.promotionDescription ?? product.description ?? null;
-  const hasDiscount =
-    product.compareAtPrice && product.compareAtPrice > product.basePrice;
+  const hasDiscount = Boolean(
+    product.compareAtPrice && product.compareAtPrice > product.basePrice,
+  );
 
   return (
     <section className="mx-auto max-w-7xl px-4 pb-8 pt-4 lg:px-6 lg:pt-5">
@@ -33,7 +34,7 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
               alt={product.name}
               fill
               sizes="100vw"
-              className="motion-image object-contain p-4 group-hover:scale-105"
+              className="motion-image object-contain p-4 group-hover:scale-[1.015]"
             />
           </div>
 
@@ -75,7 +76,7 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
               alt={product.name}
               fill
               sizes="(min-width: 1024px) 45vw, 100vw"
-              className="motion-image object-contain group-hover:scale-[1.04]"
+              className="motion-image object-contain group-hover:scale-[1.015]"
             />
           </div>
         </div>

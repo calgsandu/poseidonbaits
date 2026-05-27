@@ -35,7 +35,7 @@ export function BlogCard({
             alt={post.title}
             fill
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="motion-image object-cover group-hover:scale-105"
+            className="motion-image object-cover group-hover:scale-[1.015]"
             priority
           />
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[var(--color-primary-dark)] lg:via-transparent lg:to-transparent" />
@@ -81,7 +81,7 @@ export function BlogCard({
           alt={post.title}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="motion-image object-cover group-hover:scale-105"
+          className="motion-image object-cover group-hover:scale-[1.015]"
         />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-5">

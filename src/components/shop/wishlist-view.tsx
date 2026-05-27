@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { Heart } from "lucide-react";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { ProductGridSkeleton } from "@/components/shop/skeletons";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
@@ -11,7 +12,16 @@ export function WishlistView() {
   const items = useWishlistStore((s) => s.items);
   const clear = useWishlistStore((s) => s.clear);
 
-  if (!hydrated || items.length === 0) {
+  if (!hydrated) {
+    return (
+      <div>
+        <div className="mb-5 h-4 w-32 animate-pulse rounded bg-[color:color-mix(in_srgb,var(--color-primary)_8%,transparent)]" />
+        <ProductGridSkeleton count={6} />
+      </div>
+    );
+  }
+
+  if (items.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-surface)] text-[var(--color-primary)]">

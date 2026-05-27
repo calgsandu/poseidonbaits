@@ -137,7 +137,7 @@ export function AdminMobileMenu() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mounted, setMounted] = useState(false);
-  const drawerState = useAnimatedDisclosure(open, 320);
+  const drawerState = useAnimatedDisclosure(open, 280);
 
   useEffect(() => {
     const timeout = window.setTimeout(() => setMounted(true), 0);

@@ -26,6 +26,7 @@ type CartState = {
   removeItem: (key: string) => void;
   setQuantity: (key: string, quantity: number) => void;
   clear: () => void;
+  setItems: (items: CartItem[]) => void;
 };
 
 const UUID_RE =
@@ -142,6 +143,7 @@ export const useCartStore = create<CartState>()(
           ),
         })),
       clear: () => set({ items: [] }),
+      setItems: (items) => set({ items }),
     }),
     {
       name: "poseidon-cart",

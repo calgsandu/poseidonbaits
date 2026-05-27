@@ -46,7 +46,7 @@ export function CategoryShowcase({
                 alt={cat.name}
                 fill
                 sizes="(min-width: 1024px) 33vw, 50vw"
-                className="motion-image object-cover group-hover:scale-105"
+                className="motion-image object-cover group-hover:scale-[1.015]"
                 style={
                   cat.imageUrl
                     ? undefined

@@ -14,8 +14,9 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
-  const menu = useAnimatedDisclosure(open, 180);
+  const menu = useAnimatedDisclosure(open, 240);
   const wrapperRef = useRef<HTMLDivElement>(null);
+  const [imageBroken, setImageBroken] = useState(false);
 
   useEffect(() => {
     if (!open) return;
@@ -65,13 +66,16 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
         onClick={() => setOpen((v) => !v)}
         className="motion-press flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-2 py-1.5 hover:bg-white/12"
       >
-        {session.user.image ? (
+        {session.user.image && !imageBroken ? (
           <Image
             src={session.user.image}
             alt={session.user.name ?? session.user.email}
             className="h-7 w-7 rounded-full object-cover"
             height={28}
             width={28}
+            referrerPolicy="no-referrer"
+            unoptimized
+            onError={() => setImageBroken(true)}
           />
         ) : (
           <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-secondary)] text-xs font-bold text-[var(--color-primary)]">

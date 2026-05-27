@@ -105,7 +105,7 @@ export default async function AdminGalleryPage({
                   <img
                     src={c.imageUrl}
                     alt={c.fishType ?? "Captură"}
-                    className="h-full w-full object-cover transition group-hover:scale-105"
+                    className="motion-image h-full w-full object-cover group-hover:scale-[1.015]"
                   />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 text-xs text-white">

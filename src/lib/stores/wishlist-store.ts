@@ -22,6 +22,7 @@ type WishlistState = {
   remove: (slug: string) => void;
   has: (slug: string) => boolean;
   clear: () => void;
+  setItems: (items: WishlistItem[]) => void;
 };
 
 export const useWishlistStore = create<WishlistState>()(
@@ -41,6 +42,7 @@ export const useWishlistStore = create<WishlistState>()(
         set((state) => ({ items: state.items.filter((i) => i.slug !== slug) })),
       has: (slug) => get().items.some((i) => i.slug === slug),
       clear: () => set({ items: [] }),
+      setItems: (items) => set({ items }),
     }),
     {
       name: "poseidon-wishlist",

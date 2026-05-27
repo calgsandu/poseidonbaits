@@ -39,7 +39,7 @@ export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
                 alt={title || "Captură"}
                 fill
                 sizes="(min-width: 1024px) 33vw, 100vw"
-                className="motion-image object-cover group-hover:scale-105"
+                className="motion-image object-cover group-hover:scale-[1.015]"
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
               <div className="absolute bottom-0 left-0 p-5">

@@ -6,6 +6,7 @@ import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 import { SHIPPING } from "@/lib/constants";
+import { CartViewSkeleton } from "@/components/shop/skeletons";
 
 const PLACEHOLDER = "/backgroundcategorii.png";
 
@@ -15,7 +16,11 @@ export function CartView() {
   const setQuantity = useCartStore((s) => s.setQuantity);
   const removeItem = useCartStore((s) => s.removeItem);
 
-  if (!hydrated || items.length === 0) {
+  if (!hydrated) {
+    return <CartViewSkeleton />;
+  }
+
+  if (items.length === 0) {
     return (
       <div className="flex flex-col items-center gap-4 rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
         <div className="flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-surface)] text-[var(--color-primary)]">

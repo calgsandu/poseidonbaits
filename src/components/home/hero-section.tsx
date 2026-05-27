@@ -17,7 +17,7 @@ export function HeroSection() {
             fill
             priority
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="motion-image object-cover object-[62%_center] group-hover:scale-105 sm:object-center"
+            className="motion-image object-cover object-[62%_center] group-hover:scale-[1.015] sm:object-center"
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_92%,transparent)] via-[color:color-mix(in_srgb,var(--color-primary)_58%,transparent)] to-[color:color-mix(in_srgb,var(--color-primary)_18%,transparent)] sm:bg-gradient-to-tr sm:from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] sm:via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] sm:to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-10">
@@ -49,7 +49,7 @@ export function HeroSection() {
               alt="Pop-up Dumbells"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"
-              className="motion-image object-cover group-hover:scale-105"
+              className="motion-image object-cover group-hover:scale-[1.015]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">
@@ -71,7 +71,7 @@ export function HeroSection() {
               alt="Locul 1 la competiție"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"
-              className="motion-image object-cover group-hover:scale-105"
+              className="motion-image object-cover group-hover:scale-[1.015]"
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">
