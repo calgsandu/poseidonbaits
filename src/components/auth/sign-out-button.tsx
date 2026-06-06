@@ -1,7 +1,6 @@
 "use client";
 
 import { LogOut } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useTransition } from "react";
 import { authClient } from "@/lib/auth/client";
 
@@ -12,14 +11,18 @@ export function SignOutButton({
   className?: string;
   label?: string;
 }) {
-  const router = useRouter();
   const [isPending, startTransition] = useTransition();
 
   const handleSignOut = () => {
     startTransition(async () => {
-      await authClient.signOut();
-      router.replace("/autentificare?loggedOut=1");
-      router.refresh();
+      try {
+        await authClient.signOut();
+      } catch (error) {
+        console.error("signOut failed", error);
+      }
+      // Hard navigation guarantees a clean, fully reloaded anonymous state and
+      // can never throw into a React error boundary (unlike router.refresh).
+      window.location.assign("/autentificare?loggedOut=1");
     });
   };
 

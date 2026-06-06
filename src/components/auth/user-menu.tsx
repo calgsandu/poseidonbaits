@@ -3,14 +3,12 @@
 import Image from "next/image";
 import Link from "next/link";
 import { LoaderCircle, LogOut, Package, Shield, User } from "lucide-react";
-import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import { authClient } from "@/lib/auth/client";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 
 export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
-  const router = useRouter();
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -139,9 +137,14 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
               onClick={() =>
                 startTransition(async () => {
                   setOpen(false);
-                  await authClient.signOut();
-                  router.replace("/autentificare?loggedOut=1");
-                  router.refresh();
+                  try {
+                    await authClient.signOut();
+                  } catch (error) {
+                    console.error("signOut failed", error);
+                  }
+                  // Hard navigation: clean anonymous reload, never throws into
+                  // a React error boundary.
+                  window.location.assign("/autentificare?loggedOut=1");
                 })
               }
               disabled={isSigningOut}
