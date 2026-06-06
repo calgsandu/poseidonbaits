@@ -91,7 +91,14 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   let navCategories: NavCategory[] = [];
-  const currentUser = await getCurrentUserWithProfile();
+  let currentUser: Awaited<ReturnType<typeof getCurrentUserWithProfile>> = null;
+  try {
+    currentUser = await getCurrentUserWithProfile();
+  } catch {
+    // Session/DB hiccup (e.g. mid-logout re-render) — render as anonymous
+    // instead of crashing the whole app shell into the global error page.
+    currentUser = null;
+  }
   const isAdmin =
     currentUser?.profile?.role === "admin" ||
     currentUser?.profile?.role === "super_admin";
