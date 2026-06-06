@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect } from "react";
+import { useRouter } from "next/navigation";
+import { getRedirectTarget } from "@/lib/navigation-error";
 
 export default function AdminError({
   error,
@@ -9,9 +11,19 @@ export default function AdminError({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+  const redirectTarget = getRedirectTarget(error);
+
   useEffect(() => {
+    if (redirectTarget) {
+      if (redirectTarget.replace) router.replace(redirectTarget.url);
+      else router.push(redirectTarget.url);
+      return;
+    }
     console.error("admin error", error);
-  }, [error]);
+  }, [error, redirectTarget, router]);
+
+  if (redirectTarget) return null;
 
   return (
     <div className="flex min-h-[50vh] flex-col items-center justify-center gap-4 p-8 text-center">

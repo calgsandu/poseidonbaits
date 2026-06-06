@@ -2,6 +2,8 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { getRedirectTarget } from "@/lib/navigation-error";
 
 export default function Error({
   error,
@@ -10,10 +12,22 @@ export default function Error({
   error: Error & { digest?: string };
   reset: () => void;
 }) {
+  const router = useRouter();
+  const redirectTarget = getRedirectTarget(error);
+
   useEffect(() => {
+    if (redirectTarget) {
+      // A redirect() from a Server Component bubbled into this boundary
+      // (nested under client chrome). Honor it instead of showing an error.
+      if (redirectTarget.replace) router.replace(redirectTarget.url);
+      else router.push(redirectTarget.url);
+      return;
+    }
     // Log for diagnostics; never render raw error details to the user.
     console.error("app error", error);
-  }, [error]);
+  }, [error, redirectTarget, router]);
+
+  if (redirectTarget) return null;
 
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
