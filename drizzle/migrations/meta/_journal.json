@@ -36,6 +36,20 @@
       "when": 1779235200000,
       "tag": "0004_wishlist_cart",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1780604122708,
+      "tag": "0005_secure_order_access",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1780649021705,
+      "tag": "0006_postgres_rate_limits",
+      "breakpoints": true
     }
   ]
 }

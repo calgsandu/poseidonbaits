@@ -92,9 +92,31 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-7xl flex-col gap-2 px-4 py-5 text-center text-xs text-white/50 sm:flex-row sm:justify-between sm:text-left lg:px-6">
+        <div className="mx-auto flex max-w-7xl flex-col gap-3 px-4 py-5 text-center text-xs text-white/50 lg:px-6">
+          <nav
+            aria-label="Linkuri legale"
+            className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2"
+          >
+            <Link href="/termeni-si-conditii" className="hover:text-[var(--color-secondary)]">
+              Termeni si conditii
+            </Link>
+            <Link href="/politica-de-confidentialitate" className="hover:text-[var(--color-secondary)]">
+              Confidentialitate
+            </Link>
+            <Link href="/politica-cookies" className="hover:text-[var(--color-secondary)]">
+              Cookies
+            </Link>
+            <Link href="/livrare" className="hover:text-[var(--color-secondary)]">
+              Livrare
+            </Link>
+            <Link href="/retururi" className="hover:text-[var(--color-secondary)]">
+              Retururi
+            </Link>
+          </nav>
+          <div className="flex flex-col gap-2 sm:flex-row sm:justify-between sm:text-left">
           <p>© {new Date().getFullYear()} {SITE.legalName}. Toate drepturile rezervate.</p>
           <p>Testate în regim de competiție.</p>
+          </div>
         </div>
       </div>
     </footer>

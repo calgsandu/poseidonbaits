@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { cartItems } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 
 const itemSchema = z.object({
   key: z.string().min(1).max(100),
@@ -46,6 +47,10 @@ export async function syncCart(
 ): Promise<ServerCartItem[]> {
   const currentUser = await getCurrentUserWithProfile();
   if (!currentUser) return [];
+  const limit = await requireRateLimit("cartSync", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return [];
 
   const parsed = itemsSchema.safeParse(items);
   if (!parsed.success) return [];

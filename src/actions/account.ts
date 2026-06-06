@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { addresses, userProfiles } from "@/lib/db/schema";
 import { requireAuth } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   updateAccountProfileSchema,
   updateDefaultAddressSchema,
@@ -45,6 +46,12 @@ export async function updateAccountProfile(
 
   const currentUser = await requireAuth();
   const userId = currentUser.session.user.id;
+  const limit = await requireRateLimit("accountWrite", {
+    identifier: `user:${userId}`,
+  });
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
 
   await db
     .insert(userProfiles)
@@ -83,6 +90,12 @@ export async function upsertDefaultAddress(
 
   const currentUser = await requireAuth();
   const userId = currentUser.session.user.id;
+  const limit = await requireRateLimit("accountWrite", {
+    identifier: `user:${userId}`,
+  });
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
 
   const [existingDefault] = await db
     .select({ id: addresses.id, label: addresses.label })

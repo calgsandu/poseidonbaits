@@ -1,7 +1,9 @@
 import { WishlistView } from "@/components/shop/wishlist-view";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: "Produse favorite — Poseidon Baits",
+  title: "Produse favorite",
+  ...noIndexMetadata,
 };
 
 export default function WishlistPage() {

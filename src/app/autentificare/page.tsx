@@ -2,11 +2,13 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { LoginForm } from "@/components/auth/login-form";
-import { auth } from "@/lib/auth/server";
+import { getSessionReadOnly } from "@/lib/auth/server";
 import { buildAuthHref, getSafeRedirectPath } from "@/lib/auth/redirects";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: "Autentificare — Poseidon Baits",
+  title: "Autentificare",
+  ...noIndexMetadata,
 };
 export const dynamic = "force-dynamic";
 
@@ -21,7 +23,7 @@ export default async function LoginPage({
 }: {
   searchParams: AuthSearchParams;
 }) {
-  const { data: session } = await auth.getSession();
+  const { data: session } = await getSessionReadOnly();
   if (session?.user) {
     redirect("/cont");
   }

@@ -1,7 +1,9 @@
 import { CartView } from "@/components/shop/cart-view";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: "Coș de cumpărături — Poseidon Baits",
+  title: "Coș de cumpărături",
+  ...noIndexMetadata,
 };
 
 export default function CartPage() {

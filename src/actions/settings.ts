@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   settingUpdateSchema,
   type SettingUpdateInput,
@@ -15,7 +16,11 @@ type Result = { ok: boolean; message: string };
 export async function upsertSetting(
   values: SettingUpdateInput,
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = settingUpdateSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Date invalide." };
@@ -55,7 +60,11 @@ export async function upsertSetting(
 }
 
 export async function deleteSetting(key: string): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(siteSettings).where(eq(siteSettings.key, key));
     revalidatePath("/admin/setari");

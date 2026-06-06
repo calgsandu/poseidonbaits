@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
 import { productImages, products } from "@/lib/db/schema";
+import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
 
 cloudinary.config({
   cloud_name: process.env.CLOUDINARY_CLOUD_NAME,
@@ -14,10 +15,18 @@ cloudinary.config({
 });
 
 export async function DELETE(
-  _request: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string; imageId: string }> },
 ) {
-  await requireAdmin();
+  const ipLimit = await requireRateLimit("adminWrite", { request });
+  if (!ipLimit.success) return rateLimitResponse(ipLimit);
+
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    request,
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return rateLimitResponse(limit);
 
   const { id, imageId } = await params;
 

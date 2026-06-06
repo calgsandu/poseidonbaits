@@ -6,11 +6,13 @@ import { SignOutButton } from "@/components/auth/sign-out-button";
 import { requireAuth } from "@/lib/auth/helpers";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
 import { getDefaultAddressForUser } from "@/lib/db/account-queries";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Contul meu — Poseidon Baits",
+  title: "Contul meu",
+  ...noIndexMetadata,
 };
 
 export default async function AccountPage() {

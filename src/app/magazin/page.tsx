@@ -1,4 +1,5 @@
 import Link from "next/link";
+import type { Metadata } from "next";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
 import {
@@ -7,11 +8,24 @@ import {
   getVisibleCategories,
   type ShopProductFilters,
 } from "@/lib/db/queries";
+import { canonical, openGraph, twitter } from "@/lib/seo";
 
-export const metadata = {
-  title: "Magazin — Poseidon Baits",
+export const metadata: Metadata = {
+  title: "Magazin",
   description:
     "Catalogul complet Poseidon Baits — pop-ups, wafters, boilies, pelete și aditivi testați în regim de competiție.",
+  alternates: canonical("/magazin"),
+  openGraph: openGraph("/magazin", {
+    title: "Magazin Poseidon Baits",
+    description:
+      "Catalogul complet Poseidon Baits — pop-ups, wafters, boilies, pelete și aditivi testați în regim de competiție.",
+  }),
+  twitter: {
+    ...twitter,
+    title: "Magazin Poseidon Baits",
+    description:
+      "Catalogul complet Poseidon Baits — pop-ups, wafters, boilies, pelete și aditivi testați în regim de competiție.",
+  },
 };
 
 type PageProps = {

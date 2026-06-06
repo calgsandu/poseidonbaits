@@ -5,6 +5,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
 import { productImages, products } from "@/lib/db/schema";
+import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -50,7 +51,15 @@ export async function POST(
   request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
-  await requireAdmin();
+  const ipLimit = await requireRateLimit("adminUpload", { request });
+  if (!ipLimit.success) return rateLimitResponse(ipLimit);
+
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminUpload", {
+    request,
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return rateLimitResponse(limit);
 
   if (
     !process.env.CLOUDINARY_CLOUD_NAME ||

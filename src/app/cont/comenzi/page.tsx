@@ -3,11 +3,13 @@ import Link from "next/link";
 import { ArrowLeft, PackageSearch } from "lucide-react";
 import { requireAuth } from "@/lib/auth/helpers";
 import { getOrdersForUser } from "@/lib/db/account-queries";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Comenzile mele — Poseidon Baits",
+  title: "Comenzile mele",
+  ...noIndexMetadata,
 };
 
 const PLACEHOLDER = "/backgroundcategorii.png";

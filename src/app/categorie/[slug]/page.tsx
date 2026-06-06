@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { cache } from "react";
+import { JsonLd } from "@/components/seo/json-ld";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
 import {
@@ -10,6 +12,13 @@ import {
   getSubcategories,
   type CategoryProductFilters,
 } from "@/lib/db/queries";
+import {
+  absoluteUrl,
+  canonical,
+  openGraph,
+  truncateDescription,
+  twitter,
+} from "@/lib/seo";
 
 type PageProps = {
   params: Promise<{ slug: string }>;
@@ -17,6 +26,26 @@ type PageProps = {
 };
 
 const PAGE_SIZE = 24;
+const getCachedCategoryBySlug = cache(getCategoryBySlug);
+
+function buildCategoryBreadcrumbJsonLd(category: NonNullable<Awaited<ReturnType<typeof getCategoryBySlug>>>) {
+  const items = [
+    { name: "Acasă", url: absoluteUrl("/") },
+    { name: "Magazin", url: absoluteUrl("/magazin") },
+    { name: category.name, url: absoluteUrl(`/categorie/${category.slug}`) },
+  ];
+
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((item, index) => ({
+      "@type": "ListItem",
+      position: index + 1,
+      name: item.name,
+      item: item.url,
+    })),
+  };
+}
 
 function parseNumber(v: string | string[] | undefined): number | undefined {
   if (!v) return undefined;
@@ -51,7 +80,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   const { slug } = await params;
   const sp = await searchParams;
 
-  const category = await getCategoryBySlug(slug);
+  const category = await getCachedCategoryBySlug(slug);
   if (!category) notFound();
 
   // Fetch subcategories if this is a parent category
@@ -128,6 +157,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
+      <JsonLd data={buildCategoryBreadcrumbJsonLd(category)} />
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
         {/* Breadcrumb */}
         <nav className="mb-4 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
@@ -261,13 +291,29 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
-  const category = await getCategoryBySlug(slug);
+  const category = await getCachedCategoryBySlug(slug);
   if (!category) return { title: "Categorie — Poseidon Baits" };
+  const title = category.seoTitle ?? category.name;
+  const description = truncateDescription(
+    category.seoDescription ?? category.description,
+    `Produse din categoria ${category.name}.`,
+  );
+  const image = category.imageUrl ?? "/og/poseidon-og.png";
+
   return {
-    title: category.seoTitle ?? `${category.name} — Poseidon Baits`,
-    description:
-      category.seoDescription ??
-      category.description ??
-      `Produse din categoria ${category.name}.`,
+    title,
+    description,
+    alternates: canonical(`/categorie/${category.slug}`),
+    openGraph: openGraph(`/categorie/${category.slug}`, {
+      title,
+      description,
+      image,
+    }),
+    twitter: {
+      ...twitter,
+      title,
+      description,
+      images: [absoluteUrl(image)],
+    },
   };
 }

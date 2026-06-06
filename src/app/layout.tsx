@@ -6,13 +6,64 @@ import { SiteChrome } from "@/components/layout/site-chrome";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
 import type { NavCategory } from "@/lib/constants";
+import {
+  absoluteUrl,
+  canonical,
+  DEFAULT_OG_IMAGE,
+  DEFAULT_SEO_DESCRIPTION,
+  DEFAULT_SEO_TITLE,
+  openGraph,
+  SEO_TITLE_TEMPLATE,
+  SITE_URL,
+  twitter,
+} from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
-  title: "Poseidon Baits — Nadă profesională pentru pescuit",
-  description:
-    "SRL Poseidon Baits — magazin online de nadă profesională pentru carp fishing. Testate în regim de competiție. Cantemir, Moldova.",
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: `${DEFAULT_SEO_TITLE} — Nadă profesională pentru pescuit`,
+    template: SEO_TITLE_TEMPLATE,
+  },
+  description: DEFAULT_SEO_DESCRIPTION,
+  alternates: canonical("/"),
+  openGraph: openGraph("/", {
+    title: `${DEFAULT_SEO_TITLE} — Nadă profesională pentru pescuit`,
+    description: DEFAULT_SEO_DESCRIPTION,
+    image: DEFAULT_OG_IMAGE,
+  }),
+  twitter,
+  manifest: "/manifest.webmanifest",
+  icons: {
+    icon: [
+      { url: "/favicon.ico", sizes: "any" },
+      { url: "/icon.png", type: "image/png", sizes: "512x512" },
+    ],
+    apple: [{ url: "/apple-icon.png", type: "image/png", sizes: "180x180" }],
+    shortcut: ["/favicon.ico"],
+  },
+  applicationName: DEFAULT_SEO_TITLE,
+  appleWebApp: {
+    capable: true,
+    title: DEFAULT_SEO_TITLE,
+  },
+  robots: {
+    index: true,
+    follow: true,
+    googleBot: {
+      index: true,
+      follow: true,
+      "max-image-preview": "large",
+      "max-snippet": -1,
+      "max-video-preview": -1,
+    },
+  },
+  category: "ecommerce",
+  other: {
+    "theme-color": "#0B2545",
+    "og:image:secure_url": absoluteUrl(DEFAULT_OG_IMAGE),
+  },
 };
 
 export const viewport: Viewport = {

@@ -2,14 +2,15 @@
 
 import { AuthUIContext } from "@neondatabase/auth/react";
 import { LoaderCircle } from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
 
 export function AuthCallbackRedirect({ redirectTo }: { redirectTo: string }) {
+  const router = useRouter();
   const [error, setError] = useState<string | null>(null);
   const isRedirecting = useRef(false);
   const {
     hooks: { useIsRestoring, useSession },
-    navigate,
     onSessionChange,
     persistClient,
   } = useContext(AuthUIContext);
@@ -21,12 +22,13 @@ export function AuthCallbackRedirect({ redirectTo }: { redirectTo: string }) {
       setError(null);
       await refetch?.();
       await onSessionChange?.();
-      navigate(redirectTo);
+      router.refresh();
+      router.replace(redirectTo);
     } catch {
       setError("Autentificarea a pornit, dar redirecționarea nu a reușit. Reîncearcă.");
       isRedirecting.current = false;
     }
-  }, [navigate, onSessionChange, redirectTo, refetch]);
+  }, [onSessionChange, redirectTo, refetch, router]);
 
   useEffect(() => {
     if (isRedirecting.current) return;

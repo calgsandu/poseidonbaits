@@ -4,9 +4,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { authClient } from "@/lib/auth/client";
-import { getSignUpErrorMessage } from "@/lib/auth/error-messages";
-import { getSafeRedirectPath } from "@/lib/auth/redirects";
+import { signUpWithCredentials } from "@/actions/auth";
 import { signUpSchema, type SignUpInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
 
@@ -40,24 +38,20 @@ export function RegisterForm({
 
     startTransition(async () => {
       try {
-        const { data, error } = await authClient.signUp.email({
-          name: values.name,
-          email: values.email,
-          password: values.password,
-        });
+        const result = await signUpWithCredentials(values);
 
-        if (error) {
-          setFormError(getSignUpErrorMessage(error.message));
+        if (!result.ok) {
+          setFormError(result.message);
           return;
         }
 
-        const safeRedirect = getSafeRedirectPath(values.redirectTo);
-        const target = data?.token ? safeRedirect : "/autentificare?created=1";
-        router.replace(target);
+        router.replace(result.redirectTo);
         router.refresh();
       } catch (err) {
         setFormError(
-          getSignUpErrorMessage(err instanceof Error ? err.message : null),
+          err instanceof Error
+            ? err.message
+            : "Contul nu a putut fi creat. Încearcă din nou.",
         );
       }
     });

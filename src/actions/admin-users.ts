@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { neonAuthUsers, userProfiles, userRoleEnum } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 
 const roleSchema = z.enum(userRoleEnum.enumValues);
 
@@ -14,6 +15,10 @@ export async function updateUserRole(
   role: z.infer<typeof roleSchema>,
 ): Promise<{ ok: boolean; message: string }> {
   const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const actorRole = currentUser.profile?.role;
   if (actorRole !== "admin" && actorRole !== "super_admin") {
     return { ok: false, message: "Acces interzis." };

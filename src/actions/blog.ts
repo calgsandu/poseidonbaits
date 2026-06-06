@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { blogPosts } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   blogPostFormSchema,
   type BlogPostFormInput,
@@ -34,6 +35,10 @@ export async function createBlogPost(
   values: BlogPostFormInput,
 ): Promise<ActionResult<keyof BlogPostFormInput & string>> {
   const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = blogPostFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -63,6 +68,10 @@ export async function updateBlogPost(
   values: BlogPostFormInput,
 ): Promise<ActionResult<keyof BlogPostFormInput & string>> {
   const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = blogPostFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -103,7 +112,11 @@ export async function updateBlogPost(
 export async function deleteBlogPost(
   id: string,
 ): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(blogPosts).where(eq(blogPosts.id, id));
     revalidatePath("/admin/blog");

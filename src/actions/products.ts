@@ -10,6 +10,7 @@ import {
   variantOptionValues,
 } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   productFormSchema,
   productVariantFormSchema,
@@ -53,7 +54,11 @@ function normalize(input: ProductFormInput) {
 export async function createProduct(
   values: ProductFormInput,
 ): Promise<ActionResult<keyof ProductFormInput & string>> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = productFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -82,7 +87,11 @@ export async function updateProduct(
   id: string,
   values: ProductFormInput,
 ): Promise<ActionResult<keyof ProductFormInput & string>> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = productFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -109,7 +118,11 @@ export async function updateProduct(
 export async function deleteProduct(
   id: string,
 ): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(products).where(eq(products.id, id));
     revalidatePath("/admin/produse");
@@ -123,7 +136,11 @@ export async function deleteProduct(
 export async function createVariant(
   values: ProductVariantFormInput,
 ): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = productVariantFormSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Date invalide." };
@@ -188,7 +205,11 @@ export async function updateVariantBasics(
   isActive: boolean,
   sku: string | null,
 ): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db
       .update(productVariants)
@@ -211,7 +232,11 @@ export async function deleteVariant(
   variantId: string,
   productId: string,
 ): Promise<{ ok: boolean; message: string }> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   await db
     .delete(productVariantOptions)
     .where(eq(productVariantOptions.variantId, variantId));
@@ -219,4 +244,3 @@ export async function deleteVariant(
   revalidatePath(`/admin/produse/${productId}`);
   return { ok: true, message: "Variantă ștearsă." };
 }
-

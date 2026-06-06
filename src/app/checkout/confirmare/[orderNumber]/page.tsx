@@ -1,19 +1,54 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Check, Mail, MapPin, Phone } from "lucide-react";
-import { eq } from "drizzle-orm";
+import { and, eq, or } from "drizzle-orm";
+import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
 import { orderItems, orders } from "@/lib/db/schema";
+import { noIndexMetadata } from "@/lib/seo";
+
+export const dynamic = "force-dynamic";
+export const revalidate = 0;
 
 type PageProps = {
   params: Promise<{ orderNumber: string }>;
+  searchParams: Promise<{ token?: string | string[] }>;
 };
 
-async function getOrder(orderNumber: string) {
+function getPublicToken(searchParams: { token?: string | string[] }) {
+  const token = searchParams.token;
+  return Array.isArray(token) ? token[0] : token;
+}
+
+async function getOrder(
+  orderNumber: string,
+  publicAccessToken: string | undefined,
+  userId: string | null,
+) {
+  const whereClause =
+    userId && publicAccessToken
+      ? and(
+          eq(orders.orderNumber, orderNumber),
+          or(
+            eq(orders.userId, userId),
+            eq(orders.publicAccessToken, publicAccessToken),
+          ),
+        )
+      : userId
+        ? and(eq(orders.orderNumber, orderNumber), eq(orders.userId, userId))
+        : publicAccessToken
+          ? and(
+              eq(orders.orderNumber, orderNumber),
+              eq(orders.publicAccessToken, publicAccessToken),
+            )
+          : null;
+
+  if (!whereClause) return null;
+
   const [order] = await db
     .select()
     .from(orders)
-    .where(eq(orders.orderNumber, orderNumber))
+    .where(whereClause)
     .limit(1);
   if (!order) return null;
 
@@ -32,9 +67,19 @@ async function getOrder(orderNumber: string) {
   return { order, items };
 }
 
-export default async function OrderConfirmationPage({ params }: PageProps) {
+export default async function OrderConfirmationPage({
+  params,
+  searchParams,
+}: PageProps) {
   const { orderNumber } = await params;
-  const data = await getOrder(orderNumber);
+  const sp = await searchParams;
+  const publicAccessToken = getPublicToken(sp);
+  const currentUser = await getCurrentUserWithProfile();
+  const data = await getOrder(
+    orderNumber,
+    publicAccessToken,
+    currentUser?.session.user.id ?? null,
+  );
   if (!data) notFound();
   const { order, items } = data;
 
@@ -174,7 +219,7 @@ export default async function OrderConfirmationPage({ params }: PageProps) {
 export async function generateMetadata({ params }: PageProps) {
   const { orderNumber } = await params;
   return {
-    title: `Comanda ${orderNumber} — Poseidon Baits`,
-    robots: { index: false, follow: false },
+    title: `Comanda ${orderNumber}`,
+    ...noIndexMetadata,
   };
 }

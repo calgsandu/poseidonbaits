@@ -2,9 +2,11 @@ import Link from "next/link";
 import { AuthShell } from "@/components/auth/auth-shell";
 import { ForgotPasswordForm } from "@/components/auth/forgot-password-form";
 import { ResetPasswordForm } from "@/components/auth/reset-password-form";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: "Resetare parolă — Poseidon Baits",
+  title: "Resetare parolă",
+  ...noIndexMetadata,
 };
 
 type ResetSearchParams = Promise<{

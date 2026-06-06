@@ -4,6 +4,7 @@ import {
   boolean,
   date,
   decimal,
+  index,
   integer,
   jsonb,
   pgEnum,
@@ -218,6 +219,7 @@ export const productVariantOptions = pgTable(
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
   orderNumber: varchar("order_number", { length: 20 }).notNull().unique(),
+  publicAccessToken: varchar("public_access_token", { length: 128 }).notNull().unique(),
   userId: uuid("user_id").references(() => neonAuthUsers.id, { onDelete: "set null" }),
   guestEmail: varchar("guest_email", { length: 255 }),
   status: orderStatusEnum("status").notNull().default("pending"),
@@ -379,6 +381,18 @@ export const siteSettings = pgTable("site_settings", {
   type: settingTypeEnum("type").notNull().default("string"),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
 });
+
+export const rateLimits = pgTable(
+  "rate_limits",
+  {
+    key: varchar("key", { length: 255 }).primaryKey(),
+    bucket: varchar("bucket", { length: 64 }).notNull(),
+    count: integer("count").notNull().default(0),
+    resetAt: timestamp("reset_at", { withTimezone: true }).notNull(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("rate_limits_reset_at_idx").on(t.resetAt)],
+);
 
 // ===== RELATIONS =====
 export const neonAuthUsersRelations = relations(neonAuthUsers, ({ one, many }) => ({

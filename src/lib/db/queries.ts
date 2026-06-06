@@ -1066,6 +1066,7 @@ export type BlogPostDetail = BlogPostCard & {
   content: string;
   seoTitle: string | null;
   seoDescription: string | null;
+  updatedAt: Date;
 };
 
 async function attachTagsToPosts<T extends { id: string }>(posts: T[]) {
@@ -1127,6 +1128,7 @@ export async function getBlogPostBySlug(
       coverImageUrl: blogPosts.coverImageUrl,
       publishedAt: blogPosts.publishedAt,
       createdAt: blogPosts.createdAt,
+      updatedAt: blogPosts.updatedAt,
       seoTitle: blogPosts.seoTitle,
       seoDescription: blogPosts.seoDescription,
     })

@@ -1,5 +1,6 @@
 "use server";
 
+import { randomBytes, randomInt } from "crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
@@ -13,6 +14,7 @@ import {
 } from "@/lib/db/schema";
 import { SHIPPING } from "@/lib/constants";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   sendAdminOrderNotification,
   sendOrderConfirmationEmail,
@@ -47,15 +49,19 @@ const placeOrderSchema = z.object({
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
 export type PlaceOrderResult =
-  | { ok: true; orderNumber: string }
+  | { ok: true; orderNumber: string; accessToken: string }
   | { ok: false; error: string };
 
 function generateOrderNumber(): string {
   const year = new Date().getFullYear();
-  const rand = Math.floor(Math.random() * 100000)
-    .toString()
-    .padStart(5, "0");
-  return `PB-${year}-${rand}`;
+  const suffix = `${Date.now().toString(36)}${randomInt(0, 36 ** 2)
+    .toString(36)
+    .padStart(2, "0")}`.toUpperCase();
+  return `PB-${year}-${suffix}`;
+}
+
+function generateOrderAccessToken(): string {
+  return randomBytes(32).toString("base64url");
 }
 
 export async function placeOrder(
@@ -78,6 +84,12 @@ export async function placeOrder(
 
   const currentUser = await getCurrentUserWithProfile();
   const userId = currentUser?.session.user.id ?? null;
+  const limit = await requireRateLimit("checkout", {
+    identifier: userId ? `user:${userId}` : undefined,
+  });
+  if (!limit.success) {
+    return { ok: false, error: limit.message };
+  }
 
   const variantIds = input.items
     .map((i) => i.variantId)
@@ -166,69 +178,110 @@ export async function placeOrder(
   const total = subtotal + shippingCost;
 
   const orderNumber = generateOrderNumber();
-  const [inserted] = await db
-    .insert(orders)
-    .values({
-      orderNumber,
-      userId,
-      guestEmail: userId ? null : input.email,
-      status: "pending",
-      subtotal: subtotal.toFixed(2),
-      shippingCost: shippingCost.toFixed(2),
-      discountAmount: "0",
-      total: total.toFixed(2),
-      currency: "MDL",
-      shippingName: input.fullName,
-      shippingPhone: input.phone,
-      shippingStreet: input.street,
-      shippingCity: input.city,
-      shippingRegion: input.region ?? null,
-      shippingPostalCode: input.postalCode ?? null,
-      shippingCountry: input.country,
-      notes: input.notes ?? null,
-    })
-    .returning({ id: orders.id, orderNumber: orders.orderNumber });
+  const publicAccessToken = generateOrderAccessToken();
 
-  if (!inserted) {
+  let inserted: {
+    id: string;
+    orderNumber: string;
+    publicAccessToken: string;
+  };
+
+  try {
+    inserted = await db.transaction(async (tx) => {
+      const [order] = await tx
+        .insert(orders)
+        .values({
+          orderNumber,
+          publicAccessToken,
+          userId,
+          guestEmail: userId ? null : input.email,
+          status: "pending",
+          subtotal: subtotal.toFixed(2),
+          shippingCost: shippingCost.toFixed(2),
+          discountAmount: "0",
+          total: total.toFixed(2),
+          currency: "MDL",
+          shippingName: input.fullName,
+          shippingPhone: input.phone,
+          shippingStreet: input.street,
+          shippingCity: input.city,
+          shippingRegion: input.region ?? null,
+          shippingPostalCode: input.postalCode ?? null,
+          shippingCountry: input.country,
+          notes: input.notes ?? null,
+        })
+        .returning({
+          id: orders.id,
+          orderNumber: orders.orderNumber,
+          publicAccessToken: orders.publicAccessToken,
+        });
+
+      if (!order) {
+        throw new Error("ORDER_INSERT_FAILED");
+      }
+
+      await tx.insert(orderItems).values(
+        resolved.map((r) => ({
+          orderId: order.id,
+          productId: r.productId,
+          variantId: r.variantId,
+          productName: r.productName,
+          variantInfo: r.variantInfo,
+          quantity: r.quantity,
+          unitPrice: r.unitPrice.toFixed(2),
+          totalPrice: r.totalPrice.toFixed(2),
+        })),
+      );
+
+      for (const r of resolved) {
+        if (!r.variantId) continue;
+        const [updatedVariant] = await tx
+          .update(productVariants)
+          .set({
+            stock: sql`${productVariants.stock} - ${r.quantity}`,
+            updatedAt: new Date(),
+          })
+          .where(
+            and(
+              eq(productVariants.id, r.variantId),
+              sql`${productVariants.stock} >= ${r.quantity}`,
+            ),
+          )
+          .returning({ id: productVariants.id });
+
+        if (!updatedVariant) {
+          throw new Error("STOCK_CHANGED");
+        }
+      }
+
+      await tx.insert(orderStatusHistory).values({
+        orderId: order.id,
+        oldStatus: null,
+        newStatus: "pending",
+        changedBy: userId,
+        note: "Comandă plasată",
+      });
+
+      return order;
+    });
+  } catch (error) {
+    if (error instanceof Error && error.message === "STOCK_CHANGED") {
+      return {
+        ok: false,
+        error: "Stocul s-a modificat între timp. Verifică produsele din coș.",
+      };
+    }
+
+    console.error("Order placement failed", error);
     return { ok: false, error: "Nu am putut salva comanda. Încearcă din nou." };
   }
 
-  await db.insert(orderItems).values(
-    resolved.map((r) => ({
-      orderId: inserted.id,
-      productId: r.productId,
-      variantId: r.variantId,
-      productName: r.productName,
-      variantInfo: r.variantInfo,
-      quantity: r.quantity,
-      unitPrice: r.unitPrice.toFixed(2),
-      totalPrice: r.totalPrice.toFixed(2),
-    })),
-  );
-
-  for (const r of resolved) {
-    if (!r.variantId) continue;
-    await db
-      .update(productVariants)
-      .set({ stock: sql`${productVariants.stock} - ${r.quantity}` })
-      .where(
-        and(
-          eq(productVariants.id, r.variantId),
-          sql`${productVariants.stock} >= ${r.quantity}`,
-        ),
-      );
-  }
-
-  await db.insert(orderStatusHistory).values({
-    orderId: inserted.id,
-    oldStatus: null,
-    newStatus: "pending",
-    changedBy: userId,
-    note: "Comandă plasată",
-  });
-
   if (userId && input.saveAddress) {
-    await saveShippingAddressForUser(userId, input);
+    try {
+      await saveShippingAddressForUser(userId, input);
+    } catch (error) {
+      console.error("Saving checkout address failed", error);
+    }
   }
 
   const emailProps: OrderEmailProps = {
@@ -269,7 +322,11 @@ export async function placeOrder(
     sendAdminOrderNotification(emailProps),
   ]);
 
-  return { ok: true, orderNumber: inserted.orderNumber };
+  return {
+    ok: true,
+    orderNumber: inserted.orderNumber,
+    accessToken: inserted.publicAccessToken,
+  };
 }
 
 async function saveShippingAddressForUser(

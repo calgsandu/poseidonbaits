@@ -4,6 +4,7 @@ import { auth } from "@/lib/auth/server";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
 import { sendWelcomeEmail } from "@/lib/email/send";
 import { SITE_URL } from "@/lib/email/client";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   forgotPasswordSchema,
   resetPasswordSchema,
@@ -62,6 +63,11 @@ function getSignUpErrorMessage(message?: string) {
 export async function signInWithCredentials(
   values: SignInInput,
 ): Promise<AuthActionState> {
+  const limit = await requireRateLimit("auth");
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
+
   const parsed = signInSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -76,6 +82,7 @@ export async function signInWithCredentials(
   const { error } = await auth.signIn.email({
     email: parsed.data.email,
     password: parsed.data.password,
+    rememberMe: true,
   });
 
   if (error) {
@@ -94,6 +101,11 @@ export async function signInWithCredentials(
 export async function signUpWithCredentials(
   values: SignUpInput,
 ): Promise<AuthActionState> {
+  const limit = await requireRateLimit("auth");
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
+
   const parsed = signUpSchema.safeParse(values);
 
   if (!parsed.success) {
@@ -145,6 +157,11 @@ type ForgotPasswordState =
 export async function requestPasswordReset(
   values: ForgotPasswordInput,
 ): Promise<ForgotPasswordState> {
+  const limit = await requireRateLimit("auth");
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
+
   const parsed = forgotPasswordSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -179,6 +196,11 @@ type ResetPasswordState =
 export async function resetPasswordWithToken(
   values: ResetPasswordInput,
 ): Promise<ResetPasswordState> {
+  const limit = await requireRateLimit("auth");
+  if (!limit.success) {
+    return { ok: false, message: limit.message };
+  }
+
   const parsed = resetPasswordSchema.safeParse(values);
   if (!parsed.success) {
     return {

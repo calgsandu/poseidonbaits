@@ -1,11 +1,13 @@
 import { CheckoutView } from "@/components/shop/checkout-view";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getDefaultAddressForUser } from "@/lib/db/account-queries";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Finalizare comandă — Poseidon Baits",
+  title: "Finalizare comandă",
+  ...noIndexMetadata,
 };
 
 export default async function CheckoutPage() {

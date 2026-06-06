@@ -4,7 +4,7 @@ import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
 import { db } from "@/lib/db";
 import { neonAuthUsers, userProfiles, userRoleEnum } from "@/lib/db/schema";
-import { auth } from "./server";
+import { getSessionReadOnly, type AuthSession } from "./server";
 
 type UserRole = (typeof userRoleEnum.enumValues)[number];
 
@@ -15,7 +15,7 @@ export type CurrentUser = {
     createdAt: Date;
     updatedAt: Date;
   } | null;
-  session: NonNullable<Awaited<ReturnType<typeof auth.getSession>>["data"]>;
+  session: AuthSession;
 };
 
 async function getUserProfile(userId: string) {
@@ -56,7 +56,7 @@ export async function ensureUserProfile(userId: string) {
 }
 
 export async function getCurrentUserWithProfile() {
-  const { data: session } = await auth.getSession();
+  const { data: session } = await getSessionReadOnly();
 
   if (!session?.user) {
     return null;

@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { catchesGallery } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   catchFormSchema,
   type CatchFormInput,
@@ -28,7 +29,11 @@ function normalize(input: CatchFormInput) {
 }
 
 export async function createCatch(values: CatchFormInput): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = catchFormSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Verifică datele." };
@@ -51,7 +56,11 @@ export async function updateCatch(
   id: string,
   values: CatchFormInput,
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = catchFormSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Verifică datele." };
@@ -71,7 +80,11 @@ export async function updateCatch(
 }
 
 export async function deleteCatch(id: string): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(catchesGallery).where(eq(catchesGallery.id, id));
     revalidatePath("/admin/galerie");

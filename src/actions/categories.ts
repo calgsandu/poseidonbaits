@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   categoryFormSchema,
   type CategoryFormInput,
@@ -34,7 +35,11 @@ function normalize(input: CategoryFormInput) {
 export async function createCategory(
   values: CategoryFormInput,
 ): Promise<ActionResult<keyof CategoryFormInput & string>> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = categoryFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -63,7 +68,11 @@ export async function updateCategory(
   id: number,
   values: CategoryFormInput,
 ): Promise<ActionResult<keyof CategoryFormInput & string>> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = categoryFormSchema.safeParse(values);
   if (!parsed.success) {
     return {
@@ -94,7 +103,11 @@ export async function updateCategory(
 }
 
 export async function deleteCategory(id: number): Promise<ActionResult> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(categories).where(eq(categories.id, id));
     revalidatePath("/admin/categorii");

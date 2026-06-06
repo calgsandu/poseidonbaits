@@ -1,6 +1,7 @@
 import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -24,6 +25,35 @@ cloudinary.config({
   secure: true,
 });
 
+// Verify the actual file bytes match a real image format, not just the
+// client-supplied Content-Type header (which is trivially spoofable).
+function sniffImageType(buffer: Buffer): "image/jpeg" | "image/png" | "image/webp" | null {
+  if (buffer.length >= 3 && buffer[0] === 0xff && buffer[1] === 0xd8 && buffer[2] === 0xff) {
+    return "image/jpeg";
+  }
+  if (
+    buffer.length >= 8 &&
+    buffer[0] === 0x89 &&
+    buffer[1] === 0x50 &&
+    buffer[2] === 0x4e &&
+    buffer[3] === 0x47 &&
+    buffer[4] === 0x0d &&
+    buffer[5] === 0x0a &&
+    buffer[6] === 0x1a &&
+    buffer[7] === 0x0a
+  ) {
+    return "image/png";
+  }
+  if (
+    buffer.length >= 12 &&
+    buffer.toString("ascii", 0, 4) === "RIFF" &&
+    buffer.toString("ascii", 8, 12) === "WEBP"
+  ) {
+    return "image/webp";
+  }
+  return null;
+}
+
 function uploadBuffer(buffer: Buffer, folder: string) {
   return new Promise<UploadApiResponse>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
@@ -43,7 +73,15 @@ function uploadBuffer(buffer: Buffer, folder: string) {
 }
 
 export async function POST(request: Request) {
-  await requireAdmin();
+  const ipLimit = await requireRateLimit("adminUpload", { request });
+  if (!ipLimit.success) return rateLimitResponse(ipLimit);
+
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminUpload", {
+    request,
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return rateLimitResponse(limit);
 
   if (
     !process.env.CLOUDINARY_CLOUD_NAME ||
@@ -82,8 +120,16 @@ export async function POST(request: Request) {
     );
   }
 
+  const buffer = Buffer.from(await file.arrayBuffer());
+  const sniffed = sniffImageType(buffer);
+  if (!sniffed || !ALLOWED_IMAGE_TYPES.has(sniffed)) {
+    return NextResponse.json(
+      { message: "Fișierul nu este o imagine validă." },
+      { status: 400 },
+    );
+  }
+
   try {
-    const buffer = Buffer.from(await file.arrayBuffer());
     const result = await uploadBuffer(buffer, folder);
     return NextResponse.json({
       url: result.secure_url,

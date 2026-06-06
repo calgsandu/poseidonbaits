@@ -6,6 +6,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { orderStatusEnum, orderStatusHistory, orders } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 
 const statusSchema = z.enum(orderStatusEnum.enumValues);
 
@@ -22,6 +23,10 @@ export async function updateOrderStatus(
   values: UpdateOrderInput,
 ): Promise<{ ok: boolean; message: string }> {
   const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = updateSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Date invalide." };

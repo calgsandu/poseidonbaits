@@ -5,11 +5,13 @@ import {
 } from "@/components/admin/admin-sidebar";
 import { AdminBreadcrumbs } from "@/components/admin/breadcrumbs";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
 
 export const metadata = {
-  title: "Admin — Poseidon Baits",
+  title: "Admin",
+  ...noIndexMetadata,
 };
 
 export default async function AdminLayout({

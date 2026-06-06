@@ -9,6 +9,7 @@ import {
   variantOptionValues,
 } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 import {
   optionTypeFormSchema,
   optionValueFormSchema,
@@ -21,7 +22,11 @@ type Result = { ok: true; message: string } | { ok: false; message: string };
 export async function createOptionType(
   values: OptionTypeFormInput,
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = optionTypeFormSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Date invalide." };
@@ -37,7 +42,11 @@ export async function createOptionType(
 }
 
 export async function deleteOptionType(id: number): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(variantOptionTypes).where(eq(variantOptionTypes.id, id));
     revalidatePath("/admin/variante");
@@ -51,7 +60,11 @@ export async function deleteOptionType(id: number): Promise<Result> {
 export async function createOptionValue(
   values: OptionValueFormInput,
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   const parsed = optionValueFormSchema.safeParse(values);
   if (!parsed.success) {
     return { ok: false, message: "Date invalide." };
@@ -67,7 +80,11 @@ export async function createOptionValue(
 }
 
 export async function deleteOptionValue(id: number): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(variantOptionValues).where(eq(variantOptionValues.id, id));
     revalidatePath("/admin/variante");
@@ -82,7 +99,11 @@ export async function setCategoryOptionTypes(
   categoryId: number,
   optionTypeIds: number[],
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db
       .delete(categoryOptionTypes)
@@ -108,7 +129,11 @@ export async function removeCategoryOptionType(
   categoryId: number,
   optionTypeId: number,
 ): Promise<Result> {
-  await requireAdmin();
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
   await db
     .delete(categoryOptionTypes)
     .where(

@@ -6,9 +6,7 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
-import { authClient } from "@/lib/auth/client";
-import { getSignInErrorMessage } from "@/lib/auth/error-messages";
-import { getSafeRedirectPath } from "@/lib/auth/redirects";
+import { signInWithCredentials } from "@/actions/auth";
 import { signInSchema, type SignInInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
 
@@ -43,22 +41,20 @@ export function LoginForm({
 
     startTransition(async () => {
       try {
-        const { error } = await authClient.signIn.email({
-          email: values.email,
-          password: values.password,
-        });
+        const result = await signInWithCredentials(values);
 
-        if (error) {
-          setFormError(getSignInErrorMessage(error.message));
+        if (!result.ok) {
+          setFormError(result.message);
           return;
         }
 
-        const safeRedirect = getSafeRedirectPath(values.redirectTo);
-        router.replace(safeRedirect);
+        router.replace(result.redirectTo);
         router.refresh();
       } catch (err) {
         setFormError(
-          getSignInErrorMessage(err instanceof Error ? err.message : null),
+          err instanceof Error
+            ? err.message
+            : "Autentificarea a eșuat. Încearcă din nou.",
         );
       }
     });

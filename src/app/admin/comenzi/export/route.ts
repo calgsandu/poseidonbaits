@@ -9,6 +9,7 @@ import {
   orderStatusEnum,
   orders,
 } from "@/lib/db/schema";
+import { rateLimitHeaders, rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
 
 export const dynamic = "force-dynamic";
 
@@ -60,7 +61,15 @@ function headerStyle(
 }
 
 export async function GET(req: Request) {
-  await requireAdmin();
+  const ipLimit = await requireRateLimit("adminExport", { request: req });
+  if (!ipLimit.success) return rateLimitResponse(ipLimit);
+
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminExport", {
+    request: req,
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return rateLimitResponse(limit);
 
   const url = new URL(req.url);
   const from = url.searchParams.get("from");
@@ -367,6 +376,7 @@ export async function GET(req: Request) {
       "Content-Disposition": `attachment; filename="${filename}"`,
       "Content-Length": String(buffer.byteLength),
       "Cache-Control": "no-store",
+      ...Object.fromEntries(rateLimitHeaders(limit)),
     },
   });
 }

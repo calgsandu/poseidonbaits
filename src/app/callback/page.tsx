@@ -1,8 +1,10 @@
 import { AuthCallbackRedirect } from "@/components/auth/auth-callback-redirect";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
+import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
-  title: "Procesare autentificare — Poseidon Baits",
+  title: "Procesare autentificare",
+  ...noIndexMetadata,
 };
 
 type CallbackSearchParams = Promise<{

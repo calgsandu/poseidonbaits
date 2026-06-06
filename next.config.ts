@@ -29,7 +29,8 @@ const contentSecurityPolicy = [
   `connect-src 'self'${connectSrcExtra ? ` ${connectSrcExtra}` : ""}`,
   "font-src 'self' https://fonts.gstatic.com data:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
+  // 'unsafe-eval' is only needed for dev tooling (React Refresh); drop it in prod.
+  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
   "object-src 'none'",
   isDev ? "" : "upgrade-insecure-requests",
 ]

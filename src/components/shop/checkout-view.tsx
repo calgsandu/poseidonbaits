@@ -52,6 +52,7 @@ export function CheckoutView({
     () => initialValues ?? emptyForm,
   );
   const [saveAddress, setSaveAddress] = useState<boolean>(!hasDefaultAddress);
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pending, startTransition] = useTransition();
@@ -103,6 +104,12 @@ export function CheckoutView({
     if (pending || isSubmitting) return;
 
     setError(null);
+    if (!acceptedLegal) {
+      setError(
+        "Pentru a plasa comanda trebuie sa accepti termenii si politica de confidentialitate.",
+      );
+      return;
+    }
     setIsSubmitting(true);
     const payload = {
       email: form.email.trim(),
@@ -131,7 +138,11 @@ export function CheckoutView({
         return;
       }
       clear();
-      router.push(`/checkout/confirmare/${result.orderNumber}`);
+      router.push(
+        `/checkout/confirmare/${result.orderNumber}?token=${encodeURIComponent(
+          result.accessToken,
+        )}`,
+      );
     });
   };
 
@@ -324,9 +335,46 @@ export function CheckoutView({
             </p>
           )}
 
+          <label className="mt-5 flex items-start gap-3 rounded-xl border border-black/10 bg-[var(--color-surface)] p-3 text-xs leading-5 text-[var(--color-text-muted)]">
+            <input
+              type="checkbox"
+              required
+              checked={acceptedLegal}
+              onChange={(event) => setAcceptedLegal(event.target.checked)}
+              className="mt-1 h-4 w-4 shrink-0 accent-[var(--color-primary)]"
+            />
+            <span>
+              Accept{" "}
+              <Link
+                href="/termeni-si-conditii"
+                target="_blank"
+                className="font-semibold text-[var(--color-primary)] underline"
+              >
+                termenii si conditiile
+              </Link>
+              ,{" "}
+              <Link
+                href="/politica-de-confidentialitate"
+                target="_blank"
+                className="font-semibold text-[var(--color-primary)] underline"
+              >
+                politica de confidentialitate
+              </Link>{" "}
+              si informatiile privind{" "}
+              <Link
+                href="/livrare"
+                target="_blank"
+                className="font-semibold text-[var(--color-primary)] underline"
+              >
+                livrarea
+              </Link>
+              .
+            </span>
+          </label>
+
           <button
             type="submit"
-            disabled={pending || isSubmitting}
+            disabled={pending || isSubmitting || !acceptedLegal}
             className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] hover:text-white focus-visible:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:text-white"
           >
             {pending || isSubmitting ? "Se procesează..." : "Plasează comanda"}

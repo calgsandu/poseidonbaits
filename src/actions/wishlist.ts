@@ -5,6 +5,7 @@ import { z } from "zod";
 import { db } from "@/lib/db";
 import { wishlistItems } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
+import { requireRateLimit } from "@/lib/rate-limit";
 
 const itemSchema = z.object({
   productId: z.string().uuid(),
@@ -43,6 +44,10 @@ export async function syncWishlist(
 ): Promise<ServerWishlistItem[]> {
   const currentUser = await getCurrentUserWithProfile();
   if (!currentUser) return [];
+  const limit = await requireRateLimit("wishlistSync", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return [];
 
   const parsed = itemsSchema.safeParse(items);
   if (!parsed.success) return [];
