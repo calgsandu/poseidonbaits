@@ -8,6 +8,12 @@ import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
+function formatPrice(value: number): string {
+  return new Intl.NumberFormat("ro-MD", {
+    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+}
+
 export type ProductCardData = {
   id: string;
   slug: string;
@@ -48,6 +54,18 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   const active = hydrated && isWishlisted;
   const [added, setAdded] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const isDiscounted =
+    typeof product.compareAtPrice === "number" &&
+    product.compareAtPrice > product.price &&
+    product.price > 0;
+  const discountPercent = isDiscounted
+    ? Math.round(
+        ((product.compareAtPrice! - product.price) / product.compareAtPrice!) *
+          100,
+      )
+    : 0;
+  const promoLabel =
+    !isDiscounted && product.discountLabel ? product.discountLabel : null;
 
   useEffect(() => {
     return () => {
@@ -76,7 +94,13 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   };
 
   return (
-    <article className="motion-card motion-card-lift group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
+    <article
+      className={`motion-card motion-card-lift group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 hover:shadow-xl ${
+        isDiscounted
+          ? "ring-2 ring-rose-500/80 shadow-[0_14px_35px_rgba(220,53,69,0.18)]"
+          : "ring-black/5"
+      }`}
+    >
       <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
           href={`/magazin/${product.slug}`}
@@ -103,13 +127,23 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         >
           <Heart className={`h-4 w-4 ${active ? "fill-rose-500" : ""}`} />
         </button>
+        {isDiscounted && (
+          <div className="absolute left-0 top-5 z-10 flex items-center gap-2 rounded-r-md bg-rose-600 px-3 py-2 text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)] sm:px-4">
+            <span className="text-[10px] font-black uppercase leading-none tracking-[0.16em]">
+              Reducere
+            </span>
+            <span className="font-display text-2xl leading-none tracking-wide">
+              -{discountPercent}%
+            </span>
+          </div>
+        )}
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
-          {product.discountLabel && (
+          {promoLabel && (
             <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
-              {product.discountLabel}
+              {promoLabel}
             </span>
           )}
-          {product.isNew && (
+          {product.isNew && !isDiscounted && (
             <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
               Nou
             </span>
@@ -130,12 +164,16 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <div className="min-w-0">
-            <span className="font-display block text-2xl text-[var(--color-primary)]">
-              {product.price} lei
+            <span
+              className={`font-display block text-2xl ${
+                isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
+              }`}
+            >
+              {formatPrice(product.price)} lei
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price ? (
               <span className="text-sm text-[var(--color-text-soft)] line-through">
-                {product.compareAtPrice} lei
+                {formatPrice(product.compareAtPrice)} lei
               </span>
             ) : null}
           </div>

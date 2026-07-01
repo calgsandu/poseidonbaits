@@ -12,6 +12,12 @@ const PLACEHOLDER = "/backgroundcategorii.png";
 
 type Props = { product: ProductDetail };
 
+function formatPrice(value: number): string {
+  return new Intl.NumberFormat("ro-MD", {
+    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
+  }).format(value);
+}
+
 function matchesSelection(
   variant: ProductDetailVariant,
   selected: Record<number, number | null>,
@@ -65,12 +71,14 @@ export function ProductDetail({ product }: Props) {
       : product.basePrice;
   const comparePrice =
     selectedVariant?.compareAtPrice ?? product.compareAtPrice;
+  const isDiscounted =
+    typeof comparePrice === "number" && comparePrice > price && price > 0;
+  const discountPercent = isDiscounted
+    ? Math.round(((comparePrice - price) / comparePrice) * 100)
+    : 0;
 
   const promoBadge =
-    product.promotionLabel ??
-    (comparePrice && comparePrice > price && price > 0
-      ? `-${Math.round(((comparePrice - price) / comparePrice) * 100)}%`
-      : null);
+    !isDiscounted && product.promotionLabel ? product.promotionLabel : null;
 
   const maxStock = selectedVariant?.stock ?? 99;
   const inStock = selectedVariant ? selectedVariant.stock > 0 : false;
@@ -170,12 +178,17 @@ export function ProductDetail({ product }: Props) {
             />
           </button>
           <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
+            {isDiscounted && (
+              <span className="rounded-r-md bg-rose-600 px-4 py-2 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)]">
+                Reducere -{discountPercent}%
+              </span>
+            )}
             {promoBadge && (
               <span className="rounded-full bg-rose-500 px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-white shadow-sm">
                 {promoBadge}
               </span>
             )}
-            {product.isNew && (
+            {product.isNew && !isDiscounted && (
               <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
                 Nou
               </span>
@@ -226,13 +239,24 @@ export function ProductDetail({ product }: Props) {
           )}
         </div>
 
-        <div className="flex items-baseline gap-3">
-          <span className="font-display text-4xl text-[var(--color-primary)]">
-            {price} lei
-          </span>
-          {comparePrice && comparePrice > price ? (
+        <div className="flex flex-wrap items-end gap-3">
+          <div>
+            <span
+              className={`font-display block text-4xl ${
+                isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
+              }`}
+            >
+              {formatPrice(price)} lei
+            </span>
+          </div>
+          {isDiscounted ? (
+            <span className="pb-1 text-lg text-[var(--color-text-muted)] line-through">
+              {formatPrice(comparePrice)} lei
+            </span>
+          ) : null}
+          {!isDiscounted && comparePrice && comparePrice > price ? (
             <span className="text-lg text-[var(--color-text-muted)] line-through">
-              {comparePrice} lei
+              {formatPrice(comparePrice)} lei
             </span>
           ) : null}
         </div>
