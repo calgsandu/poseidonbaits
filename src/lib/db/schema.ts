@@ -215,6 +215,23 @@ export const productVariantOptions = pgTable(
   (t) => [unique().on(t.variantId, t.optionTypeId)],
 );
 
+export const productImageOptionValues = pgTable(
+  "product_image_option_values",
+  {
+    id: serial("id").primaryKey(),
+    imageId: uuid("image_id")
+      .notNull()
+      .references(() => productImages.id, { onDelete: "cascade" }),
+    optionTypeId: integer("option_type_id")
+      .notNull()
+      .references(() => variantOptionTypes.id, { onDelete: "cascade" }),
+    optionValueId: integer("option_value_id")
+      .notNull()
+      .references(() => variantOptionValues.id, { onDelete: "cascade" }),
+  },
+  (t) => [unique().on(t.imageId, t.optionTypeId)],
+);
+
 // ===== ORDERS =====
 export const orders = pgTable("orders", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -437,11 +454,12 @@ export const productsRelations = relations(products, ({ one, many }) => ({
   variants: many(productVariants),
 }));
 
-export const productImagesRelations = relations(productImages, ({ one }) => ({
+export const productImagesRelations = relations(productImages, ({ one, many }) => ({
   product: one(products, {
     fields: [productImages.productId],
     references: [products.id],
   }),
+  optionValues: many(productImageOptionValues),
 }));
 
 export const productVariantsRelations = relations(
@@ -468,6 +486,24 @@ export const productVariantOptionsRelations = relations(
     }),
     optionValue: one(variantOptionValues, {
       fields: [productVariantOptions.optionValueId],
+      references: [variantOptionValues.id],
+    }),
+  }),
+);
+
+export const productImageOptionValuesRelations = relations(
+  productImageOptionValues,
+  ({ one }) => ({
+    image: one(productImages, {
+      fields: [productImageOptionValues.imageId],
+      references: [productImages.id],
+    }),
+    optionType: one(variantOptionTypes, {
+      fields: [productImageOptionValues.optionTypeId],
+      references: [variantOptionTypes.id],
+    }),
+    optionValue: one(variantOptionValues, {
+      fields: [productImageOptionValues.optionValueId],
       references: [variantOptionValues.id],
     }),
   }),
