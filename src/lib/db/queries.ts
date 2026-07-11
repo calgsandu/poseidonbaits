@@ -6,6 +6,7 @@ import {
   blogTags,
   categories,
   catchesGallery,
+  productImageOptionValues,
   productImages,
   productVariantOptions,
   productVariants,
@@ -529,6 +530,7 @@ export type ProductDetailImage = {
   altText: string | null;
   isPrimary: boolean;
   sortOrder: number;
+  optionValues: { optionTypeId: number; optionValueId: number }[];
 };
 
 export type ProductDetailOption = {
@@ -620,6 +622,29 @@ export async function getProductBySlug(
       asc(productImages.sortOrder),
       asc(productImages.id),
     );
+
+  const imageIds = imageRows.map((image) => image.id);
+  const imageOptionRows =
+    imageIds.length === 0
+      ? []
+      : await db
+          .select({
+            imageId: productImageOptionValues.imageId,
+            optionTypeId: productImageOptionValues.optionTypeId,
+            optionValueId: productImageOptionValues.optionValueId,
+          })
+          .from(productImageOptionValues)
+          .where(inArray(productImageOptionValues.imageId, imageIds));
+
+  const productDetailImages: ProductDetailImage[] = imageRows.map((image) => ({
+    ...image,
+    optionValues: imageOptionRows
+      .filter((row) => row.imageId === image.id)
+      .map(({ optionTypeId, optionValueId }) => ({
+        optionTypeId,
+        optionValueId,
+      })),
+  }));
 
   const variantRows = await db
     .select({
@@ -729,7 +754,7 @@ export async function getProductBySlug(
       p.categoryId && p.categoryName && p.categorySlug
         ? { id: p.categoryId, name: p.categoryName, slug: p.categorySlug }
         : null,
-    images: imageRows,
+    images: productDetailImages,
     optionTypes,
     variants,
   };

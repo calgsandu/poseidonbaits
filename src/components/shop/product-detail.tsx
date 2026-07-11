@@ -2,8 +2,20 @@
 
 import Image from "next/image";
 import { useMemo, useState } from "react";
-import { Check, Heart, Minus, Plus, ShoppingCart } from "lucide-react";
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  Heart,
+  Minus,
+  Plus,
+  ShoppingCart,
+} from "lucide-react";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
+import {
+  findMatchingImageIndex,
+  getAdjacentImageIndex,
+} from "@/lib/product-image-rules";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -43,8 +55,30 @@ export function ProductDetail({ product }: Props) {
     return obj;
   }, [product.optionTypes, firstVariant]);
 
+  const images = useMemo(
+    () =>
+      product.images.length > 0
+        ? product.images.map((image) => ({
+            url: image.url,
+            alt: image.altText ?? product.name,
+            sortOrder: image.sortOrder,
+            optionValues: image.optionValues,
+          }))
+        : [
+            {
+              url: PLACEHOLDER,
+              alt: product.name,
+              sortOrder: 0,
+              optionValues: [],
+            },
+          ],
+    [product.images, product.name],
+  );
+
   const [selected, setSelected] = useState(initialSelected);
-  const [activeImage, setActiveImage] = useState(0);
+  const [activeImage, setActiveImage] = useState(
+    () => findMatchingImageIndex(images, initialSelected) ?? 0,
+  );
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -83,25 +117,28 @@ export function ProductDetail({ product }: Props) {
   const maxStock = selectedVariant?.stock ?? 99;
   const inStock = selectedVariant ? selectedVariant.stock > 0 : false;
 
-  const images =
-    product.images.length > 0
-      ? product.images.map((i) => ({ url: i.url, alt: i.altText ?? product.name }))
-      : [{ url: PLACEHOLDER, alt: product.name }];
-
   const isValueDisabled = (typeId: number, valueId: number): boolean => {
     const probe: Record<number, number | null> = { ...selected, [typeId]: valueId };
     return !product.variants.some((v) => matchesSelection(v, probe));
   };
 
   const toggleValue = (typeId: number, valueId: number) => {
-    setSelected((prev) => ({
-      ...prev,
-      [typeId]: prev[typeId] === valueId ? null : valueId,
-    }));
+    const nextSelection = {
+      ...selected,
+      [typeId]: selected[typeId] === valueId ? null : valueId,
+    };
+    setSelected(nextSelection);
+    const matchingImage = findMatchingImageIndex(images, nextSelection);
+    if (matchingImage !== null) setActiveImage(matchingImage);
     setAdded(false);
   };
 
   const primaryImageUrl = images[0]?.url ?? null;
+  const matchingCartImage = findMatchingImageIndex(images, selected);
+  const cartImageUrl =
+    matchingCartImage !== null
+      ? images[matchingCartImage]?.url ?? primaryImageUrl
+      : primaryImageUrl;
   const optionsLabel = selectedVariant
     ? selectedVariant.options
         .map((o) => `${o.typeName}: ${o.value}`)
@@ -118,7 +155,7 @@ export function ProductDetail({ product }: Props) {
       categoryName: product.category?.name ?? null,
       unitPrice: price,
       compareAtPrice: comparePrice ?? null,
-      imageUrl: primaryImageUrl,
+      imageUrl: cartImageUrl,
       weight: product.weight ?? null,
       optionsLabel,
       quantity,
@@ -143,10 +180,31 @@ export function ProductDetail({ product }: Props) {
     });
   };
 
+  const navigateImage = (direction: -1 | 1) => {
+    setActiveImage((current) =>
+      getAdjacentImageIndex(current, images.length, direction),
+    );
+  };
+
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
       <div className="flex flex-col gap-4">
-        <div className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none">
+        <div
+          className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none"
+          role="group"
+          aria-label="Galerie produs"
+          tabIndex={images.length > 1 ? 0 : undefined}
+          onKeyDown={(event) => {
+            if (event.key === "ArrowLeft") {
+              event.preventDefault();
+              navigateImage(-1);
+            }
+            if (event.key === "ArrowRight") {
+              event.preventDefault();
+              navigateImage(1);
+            }
+          }}
+        >
           <Image
             key={images[activeImage]?.url ?? PLACEHOLDER}
             src={images[activeImage]?.url ?? PLACEHOLDER}
@@ -194,6 +252,26 @@ export function ProductDetail({ product }: Props) {
               </span>
             )}
           </div>
+          {images.length > 1 && (
+            <>
+              <button
+                type="button"
+                aria-label="Imaginea precedentă"
+                onClick={() => navigateImage(-1)}
+                className="motion-press absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[var(--color-primary)] shadow-md backdrop-blur-sm hover:bg-white sm:left-4 sm:h-12 sm:w-12"
+              >
+                <ChevronLeft className="h-6 w-6" />
+              </button>
+              <button
+                type="button"
+                aria-label="Imaginea următoare"
+                onClick={() => navigateImage(1)}
+                className="motion-press absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[var(--color-primary)] shadow-md backdrop-blur-sm hover:bg-white sm:right-4 sm:h-12 sm:w-12"
+              >
+                <ChevronRight className="h-6 w-6" />
+              </button>
+            </>
+          )}
         </div>
         {images.length > 1 && (
           <div className="flex flex-wrap justify-center gap-3">
