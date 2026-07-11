@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import {
   categories,
   categoryOptionTypes,
+  productImageOptionValues,
   productImages,
   productVariantOptions,
   productVariants,
@@ -55,6 +56,29 @@ export default async function EditProductPage({
       asc(productImages.sortOrder),
       asc(productImages.id),
     );
+
+  const imageIds = imageRows.map((image) => image.id);
+  const imageOptionRows =
+    imageIds.length === 0
+      ? []
+      : await db
+          .select({
+            imageId: productImageOptionValues.imageId,
+            optionTypeId: productImageOptionValues.optionTypeId,
+            optionValueId: productImageOptionValues.optionValueId,
+          })
+          .from(productImageOptionValues)
+          .where(inArray(productImageOptionValues.imageId, imageIds));
+
+  const images = imageRows.map((image) => ({
+    ...image,
+    optionValues: imageOptionRows
+      .filter((row) => row.imageId === image.id)
+      .map(({ optionTypeId, optionValueId }) => ({
+        optionTypeId,
+        optionValueId,
+      })),
+  }));
 
   let optionTypes: {
     id: number;
@@ -149,7 +173,8 @@ export default async function EditProductPage({
           mode="edit"
           id={product.id}
           categories={cats}
-          images={imageRows}
+          images={images}
+          imageOptionTypes={optionTypes}
           initialValues={{
             name: product.name,
             slug: product.slug,

@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   findMatchingImageIndex,
   getAdjacentImageIndex,
+  isImageRuleSupportedByVariants,
 } from "./product-image-rules";
 
 const images = [
@@ -54,4 +55,59 @@ test("wraps adjacent image indexes", () => {
 
 test("returns zero when navigating an empty gallery", () => {
   assert.equal(getAdjacentImageIndex(0, 0, 1), 0);
+});
+
+test("accepts a rule contained by at least one real variant", () => {
+  const variants = [
+    [
+      { optionTypeId: 1, optionValueId: 10 },
+      { optionTypeId: 2, optionValueId: 20 },
+    ],
+    [
+      { optionTypeId: 1, optionValueId: 11 },
+      { optionTypeId: 2, optionValueId: 20 },
+    ],
+  ];
+
+  assert.equal(
+    isImageRuleSupportedByVariants(
+      [{ optionTypeId: 1, optionValueId: 10 }],
+      variants,
+    ),
+    true,
+  );
+  assert.equal(
+    isImageRuleSupportedByVariants(
+      [
+        { optionTypeId: 1, optionValueId: 10 },
+        { optionTypeId: 2, optionValueId: 20 },
+      ],
+      variants,
+    ),
+    true,
+  );
+});
+
+test("rejects values that exist only across different variants", () => {
+  const variants = [
+    [
+      { optionTypeId: 1, optionValueId: 10 },
+      { optionTypeId: 2, optionValueId: 21 },
+    ],
+    [
+      { optionTypeId: 1, optionValueId: 11 },
+      { optionTypeId: 2, optionValueId: 20 },
+    ],
+  ];
+
+  assert.equal(
+    isImageRuleSupportedByVariants(
+      [
+        { optionTypeId: 1, optionValueId: 10 },
+        { optionTypeId: 2, optionValueId: 20 },
+      ],
+      variants,
+    ),
+    false,
+  );
 });

@@ -11,6 +11,13 @@ import {
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { FieldLabel } from "@/components/admin/ui";
+import {
+  ProductImageRuleEditor,
+  type ProductImageOptionType,
+  type ProductImageOptionValue,
+} from "@/components/admin/product-image-rule-editor";
+
+export type { ProductImageOptionType } from "@/components/admin/product-image-rule-editor";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -27,14 +34,33 @@ export type ProductImage = {
   altText: string | null;
   sortOrder: number;
   isPrimary: boolean;
+  optionValues: ProductImageOptionValue[];
 };
 
 type Props = {
   productId: string;
   initialImages: ProductImage[];
+  optionTypes: ProductImageOptionType[];
 };
 
-export function ProductImagesManager({ productId, initialImages }: Props) {
+function preserveOptionValues(
+  next: ProductImage[],
+  current: ProductImage[],
+): ProductImage[] {
+  return next.map((image) => ({
+    ...image,
+    optionValues:
+      image.optionValues ??
+      current.find((candidate) => candidate.id === image.id)?.optionValues ??
+      [],
+  }));
+}
+
+export function ProductImagesManager({
+  productId,
+  initialImages,
+  optionTypes,
+}: Props) {
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [images, setImages] = useState<ProductImage[]>(initialImages);
@@ -86,7 +112,10 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
       if (!response.ok || !payload.image) {
         throw new Error(payload.message ?? "Upload-ul a eșuat.");
       }
-      setImages((prev) => [...prev, payload.image!]);
+      setImages((prev) => [
+        ...prev,
+        { ...payload.image!, optionValues: payload.image!.optionValues ?? [] },
+      ]);
       setMessage("Imagine adăugată.");
       router.refresh();
     } catch (uploadError) {
@@ -115,7 +144,7 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
         message?: string;
       };
       if (!response.ok) throw new Error(payload.message ?? "Eroare la ștergere.");
-      setImages(payload.images ?? []);
+      setImages((current) => preserveOptionValues(payload.images ?? [], current));
       setMessage("Imagine ștearsă.");
       router.refresh();
     } catch (e) {
@@ -146,7 +175,9 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
         message?: string;
       };
       if (!response.ok) throw new Error(payload.message ?? "Eroare la salvare.");
-      setImages(payload.images ?? next);
+      setImages((current) =>
+        preserveOptionValues(payload.images ?? next, current),
+      );
       router.refresh();
     } catch (e) {
       setError(e instanceof Error ? e.message : "Eroare la salvare.");
@@ -211,6 +242,18 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
 
   const canUpload = images.length < MAX_IMAGES && !uploading;
 
+  function updateImageRule(
+    imageId: string,
+    optionValues: ProductImageOptionValue[],
+  ) {
+    setImages((current) =>
+      current.map((image) =>
+        image.id === imageId ? { ...image, optionValues } : image,
+      ),
+    );
+    router.refresh();
+  }
+
   return (
     <section className="rounded-2xl border border-black/10 bg-white p-5">
       <FieldLabel>Imagini ({images.length}/{MAX_IMAGES})</FieldLabel>
@@ -223,10 +266,11 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
             onDragStart={() => onItemDragStart(img.id)}
             onDragOver={(e) => onItemDragOver(e, img.id)}
             onDrop={() => onItemDrop(img.id)}
-            className={`flex items-center gap-3 rounded-xl border bg-white p-2 ${
+            className={`overflow-hidden rounded-xl border bg-white ${
               dragId === img.id ? "opacity-50" : ""
             } ${img.isPrimary ? "border-[var(--color-primary)] ring-1 ring-[var(--color-primary)]/30" : "border-black/10"}`}
           >
+            <div className="flex items-center gap-3 p-2">
             <button
               type="button"
               aria-label="Trage pentru reordonare"
@@ -292,6 +336,17 @@ export function ProductImagesManager({ productId, initialImages }: Props) {
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
+            </div>
+            <ProductImageRuleEditor
+              productId={productId}
+              imageId={img.id}
+              optionValues={img.optionValues}
+              optionTypes={optionTypes}
+              disabled={busy}
+              onSaved={(optionValues) =>
+                updateImageRule(img.id, optionValues)
+              }
+            />
           </div>
         ))}
       </div>

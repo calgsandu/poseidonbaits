@@ -17,6 +17,7 @@ import { Select } from "@/components/ui/select";
 import {
   ProductImagesManager,
   type ProductImage,
+  type ProductImageOptionType,
 } from "@/components/admin/product-images-manager";
 import {
   createProduct,
@@ -33,6 +34,7 @@ type Props = {
   initialValues: Partial<ProductFormInput>;
   categories: Option[];
   images?: ProductImage[];
+  imageOptionTypes?: ProductImageOptionType[];
 };
 
 function makeSlug(value: string) {
@@ -45,6 +47,7 @@ export function ProductForm({
   initialValues,
   categories,
   images = [],
+  imageOptionTypes = [],
 }: Props) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
@@ -283,7 +286,11 @@ export function ProductForm({
 
         <aside className="space-y-6">
           {mode === "edit" && id ? (
-            <ProductImagesManager productId={id} initialImages={images} />
+            <ProductImagesManager
+              productId={id}
+              initialImages={images}
+              optionTypes={imageOptionTypes}
+            />
           ) : null}
 
           <FormSection title="Organizare">

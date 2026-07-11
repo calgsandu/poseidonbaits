@@ -46,3 +46,20 @@ export function getAdjacentImageIndex(
   if (count <= 0) return 0;
   return (current + direction + count) % count;
 }
+
+export function isImageRuleSupportedByVariants(
+  rule: ImageOptionValue[],
+  variants: ImageOptionValue[][],
+): boolean {
+  if (rule.length === 0) return false;
+
+  return variants.some((variant) =>
+    rule.every((required) =>
+      variant.some(
+        (value) =>
+          value.optionTypeId === required.optionTypeId &&
+          value.optionValueId === required.optionValueId,
+      ),
+    ),
+  );
+}
