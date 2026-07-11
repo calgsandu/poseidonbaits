@@ -56,13 +56,13 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
           </span>
 
           {/* Mobile image */}
-          <div className="relative mt-6 aspect-[5/4] w-full overflow-hidden rounded-2xl bg-[var(--color-primary)]/5 ring-1 ring-[var(--color-primary)]/10 lg:hidden">
+          <div className="relative mt-6 aspect-[5/4] w-full lg:hidden">
             <Image
               src={image}
               alt={product.name}
               fill
               sizes="100vw"
-              className="motion-image object-contain p-4 group-hover:scale-[1.015]"
+              className="motion-image object-contain group-hover:scale-[1.015]"
             />
           </div>
 
