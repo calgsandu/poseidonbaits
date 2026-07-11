@@ -29,8 +29,9 @@ const contentSecurityPolicy = [
   `connect-src 'self'${connectSrcExtra ? ` ${connectSrcExtra}` : ""}`,
   "font-src 'self' https://fonts.gstatic.com data:",
   "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
-  // 'unsafe-eval' is only needed for dev tooling (React Refresh); drop it in prod.
-  `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  // 'unsafe-eval' is required at runtime (Neon Auth UI / Next chunks use eval);
+  // removing it breaks the app in production.
+  "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
   "object-src 'none'",
   isDev ? "" : "upgrade-insecure-requests",
 ]
@@ -83,7 +84,7 @@ const nextConfig: NextConfig = {
     ],
   },
   poweredByHeader: false,
-  reactCompiler: true,
+  reactCompiler: false,
 };
 
 export default nextConfig;

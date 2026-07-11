@@ -110,13 +110,28 @@ export default async function EditProductPage({
           asc(variantOptionValues.sortOrder),
           asc(variantOptionValues.value),
         );
-      optionTypes = typeRows.map((t) => ({
-        id: t.id,
-        name: t.name,
-        values: valueRows
-          .filter((v) => v.optionTypeId === t.id)
-          .map((v) => ({ id: v.id, value: v.value })),
-      }));
+      // Restrânge la valorile care apar în variantele acestui produs,
+      // nu toată categoria.
+      const usedValueRows = await db
+        .select({ optionValueId: productVariantOptions.optionValueId })
+        .from(productVariantOptions)
+        .innerJoin(
+          productVariants,
+          eq(productVariantOptions.variantId, productVariants.id),
+        )
+        .where(eq(productVariants.productId, product.id));
+      const usedValueIds = new Set(
+        usedValueRows.map((row) => row.optionValueId),
+      );
+      optionTypes = typeRows
+        .map((t) => ({
+          id: t.id,
+          name: t.name,
+          values: valueRows
+            .filter((v) => v.optionTypeId === t.id && usedValueIds.has(v.id))
+            .map((v) => ({ id: v.id, value: v.value })),
+        }))
+        .filter((t) => t.values.length > 0);
     }
   }
 

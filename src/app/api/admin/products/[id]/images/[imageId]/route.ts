@@ -189,20 +189,25 @@ export async function PATCH(
     }
   }
 
-  await db.transaction(async (tx) => {
-    await tx
-      .delete(productImageOptionValues)
-      .where(eq(productImageOptionValues.imageId, image.id));
-    if (optionValues.length > 0) {
-      await tx.insert(productImageOptionValues).values(
+  // neon-http driver has no interactive transactions; batch runs these
+  // statements atomically in a single round-trip.
+  const deleteExisting = db
+    .delete(productImageOptionValues)
+    .where(eq(productImageOptionValues.imageId, image.id));
+  if (optionValues.length > 0) {
+    await db.batch([
+      deleteExisting,
+      db.insert(productImageOptionValues).values(
         optionValues.map((row) => ({
           imageId: image.id,
           optionTypeId: row.optionTypeId,
           optionValueId: row.optionValueId,
         })),
-      );
-    }
-  });
+      ),
+    ]);
+  } else {
+    await deleteExisting;
+  }
 
   revalidateProduct(product.id, product.slug);
   return NextResponse.json({ optionValues });

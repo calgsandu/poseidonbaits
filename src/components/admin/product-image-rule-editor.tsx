@@ -94,12 +94,12 @@ export function ProductImageRuleEditor({
           body: JSON.stringify({ optionValues: nextValues }),
         },
       );
-      const payload = (await response.json()) as {
+      const payload = (await response.json().catch(() => null)) as {
         optionValues?: ProductImageOptionValue[];
         message?: string;
-      };
-      if (!response.ok || !payload.optionValues) {
-        throw new Error(payload.message ?? "Asocierea nu a putut fi salvată.");
+      } | null;
+      if (!response.ok || !payload?.optionValues) {
+        throw new Error(payload?.message ?? "Asocierea nu a putut fi salvată.");
       }
       onSaved(payload.optionValues);
       setSaved(true);
