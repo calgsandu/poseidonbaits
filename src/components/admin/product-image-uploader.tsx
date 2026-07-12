@@ -31,6 +31,7 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
   const [localPreviewUrl, setLocalPreviewUrl] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [removeBackground, setRemoveBackground] = useState(true);
 
   useEffect(() => {
     setPreviewUrl(primaryImage?.url ?? "");
@@ -70,6 +71,7 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
 
     const formData = new FormData();
     formData.append("image", file);
+    formData.append("removeBackground", String(removeBackground));
 
     try {
       const response = await fetch(`/api/admin/products/${productId}/image`, {
@@ -151,7 +153,11 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
           ) : (
             <UploadCloud className="h-4 w-4" />
           )}
-          {uploading ? "Se încarcă..." : "Trage imaginea aici sau apasă"}
+          {uploading
+            ? removeBackground
+              ? "Se elimină fundalul..."
+              : "Se încarcă..."
+            : "Trage imaginea aici sau apasă"}
         </span>
         <span className="text-xs text-[var(--color-text-muted)]">
           JPG, PNG sau WEBP, maxim 5MB
@@ -167,6 +173,16 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
           event.currentTarget.value = "";
         }}
       />
+      <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
+        <input
+          type="checkbox"
+          checked={removeBackground}
+          disabled={uploading}
+          onChange={(event) => setRemoveBackground(event.target.checked)}
+          className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+        />
+        Elimină fundalul automat (AI)
+      </label>
       {message && <p className="mt-2 text-xs text-emerald-700">{message}</p>}
       {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
     </div>

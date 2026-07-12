@@ -70,6 +70,7 @@ export function ProductImagesManager({
   const [error, setError] = useState<string | null>(null);
   const [message, setMessage] = useState<string | null>(null);
   const [dragId, setDragId] = useState<string | null>(null);
+  const [removeBackground, setRemoveBackground] = useState(true);
 
   useEffect(() => {
     setImages(initialImages);
@@ -99,6 +100,7 @@ export function ProductImagesManager({
 
     const formData = new FormData();
     formData.append("image", file);
+    formData.append("removeBackground", String(removeBackground));
 
     try {
       const response = await fetch(`/api/admin/products/${productId}/images`, {
@@ -380,7 +382,8 @@ export function ProductImagesManager({
         >
           {uploading ? (
             <>
-              <Loader2 className="h-3.5 w-3.5 animate-spin" /> Se încarcă...
+              <Loader2 className="h-3.5 w-3.5 animate-spin" />{" "}
+              {removeBackground ? "Se elimină fundalul..." : "Se încarcă..."}
             </>
           ) : (
             <>
@@ -388,6 +391,16 @@ export function ProductImagesManager({
             </>
           )}
         </button>
+        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
+          <input
+            type="checkbox"
+            checked={removeBackground}
+            disabled={uploading}
+            onChange={(e) => setRemoveBackground(e.target.checked)}
+            className="h-3.5 w-3.5 accent-[var(--color-primary)]"
+          />
+          Elimină fundalul automat (AI)
+        </label>
         <p className="text-[10px] text-[var(--color-text-muted)]">
           JPG, PNG sau WEBP. Max 5MB.
         </p>

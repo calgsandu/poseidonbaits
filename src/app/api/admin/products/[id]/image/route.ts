@@ -3,9 +3,17 @@ import { and, desc, eq, ne } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/helpers";
+import {
+  BG_REMOVAL_ERROR_MESSAGE,
+  waitForBackgroundRemoval,
+  type CloudinaryAsset,
+} from "@/lib/bg-removal";
 import { db } from "@/lib/db";
 import { productImages, products } from "@/lib/db/schema";
 import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
+
+// AI background removal poate dura 10-30s (upload + polling).
+export const maxDuration = 60;
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -21,7 +29,7 @@ cloudinary.config({
   secure: true,
 });
 
-function uploadImage(buffer: Buffer, publicId: string) {
+function uploadImage(buffer: Buffer, publicId: string, removeBackground: boolean) {
   return new Promise<UploadApiResponse>((resolve, reject) => {
     const stream = cloudinary.uploader.upload_stream(
       {
@@ -30,6 +38,7 @@ function uploadImage(buffer: Buffer, publicId: string) {
         overwrite: true,
         resource_type: "image",
         transformation: [{ quality: "auto", fetch_format: "auto" }],
+        ...(removeBackground ? { background_removal: "cloudinary_ai" } : {}),
       },
       (error, result) => {
         if (error) {
@@ -114,9 +123,23 @@ export async function POST(
     );
   }
 
+  const removeBackground = formData.get("removeBackground") === "true";
   const buffer = Buffer.from(await file.arrayBuffer());
   const publicId = `${product.slug}-${Date.now().toString(36)}`;
-  const uploaded = await uploadImage(buffer, publicId);
+
+  let uploaded: CloudinaryAsset;
+  try {
+    uploaded = await uploadImage(buffer, publicId, removeBackground);
+    if (removeBackground) {
+      uploaded = await waitForBackgroundRemoval(uploaded.public_id);
+    }
+  } catch (error) {
+    console.error("product image upload error", error);
+    return NextResponse.json(
+      { message: removeBackground ? BG_REMOVAL_ERROR_MESSAGE : "Upload-ul a eșuat." },
+      { status: 500 },
+    );
+  }
 
   const [primaryImage] = await db
     .select({ id: productImages.id })
