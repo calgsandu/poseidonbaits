@@ -30,12 +30,9 @@ export default function GlobalError({
           padding: "2rem",
         }}
       >
-        <h1 style={{ fontSize: "1.5rem", textTransform: "uppercase" }}>
-          A apărut o eroare
-        </h1>
-        <p style={{ maxWidth: "28rem", opacity: 0.7 }}>
-          Ceva nu a funcționat. Reîncarcă pagina, iar dacă problema persistă
-          contactează-ne.
+        <h1 style={{ fontSize: "1.5rem" }}>A apărut o eroare</h1>
+        <p style={{ maxWidth: "34rem", opacity: 0.7 }}>
+          Reîncarcă pagina, iar dacă problema persistă contactează-ne.
         </p>
         <button
           type="button"

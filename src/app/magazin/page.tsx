@@ -101,7 +101,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-4 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+        <nav className="mb-4 text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
@@ -115,7 +115,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
               Magazin
             </h1>
             {search ? (
-              <p className="mt-3 max-w-2xl text-sm text-[var(--color-text-muted)]">
+              <p className="mt-3 text-sm text-[var(--color-text-muted)]">
                 Rezultate pentru{" "}
                 <span className="font-semibold text-[var(--color-primary)]">
                   “{search}”
@@ -128,12 +128,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                   Anulează căutarea
                 </Link>
               </p>
-            ) : (
-              <p className="mt-3 max-w-2xl text-sm text-[var(--color-text-muted)]">
-                Catalogul complet cu toate produsele Poseidon Baits. Filtrează
-                după categorie sau preț pentru a găsi rapid ce îți trebuie.
-              </p>
-            )}
+            ) : null}
           </div>
           <p className="text-sm text-[var(--color-text-muted)]">
             {total} {total === 1 ? "produs" : "produse"}
@@ -164,7 +159,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                   Nu am găsit produse
                 </p>
                 <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-                  Încearcă să modifici filtrele sau revino mai târziu.
+                  Încearcă alte filtre.
                 </p>
               </div>
             ) : (

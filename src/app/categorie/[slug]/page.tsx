@@ -160,7 +160,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
       <JsonLd data={buildCategoryBreadcrumbJsonLd(category)} />
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
         {/* Breadcrumb */}
-        <nav className="mb-4 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+        <nav className="mb-4 text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
@@ -240,7 +240,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                   Nu am găsit produse
                 </p>
                 <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-                  Încearcă să modifici filtrele sau revino mai târziu.
+                  Încearcă alte filtre.
                 </p>
               </div>
             ) : (

@@ -78,10 +78,8 @@ export function CookieConsentBanner() {
             <h2 className="font-display text-xl uppercase tracking-wide">
               Preferinte cookie
             </h2>
-            <p className="mt-2 max-w-3xl text-sm leading-6 text-white/75">
-              Folosim cookies si stocare locala strict necesare pentru sesiune,
-              cos, securitate si functionarea magazinului. Cookies optionale
-              pentru analytics sau marketing nu sunt pornite fara acordul tau.
+            <p className="mt-2 text-sm leading-6 text-white/75">
+              Cele necesare tin cosul si sesiunea. Restul, doar cu acordul tau.
             </p>
           </div>
           <button
@@ -149,21 +147,21 @@ export function CookieConsentBanner() {
         <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
           <button
             type="button"
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold uppercase tracking-wider text-white hover:bg-white/10"
+            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold text-white hover:bg-white/10"
             onClick={rejectOptional}
           >
             Respinge optionale
           </button>
           <button
             type="button"
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold uppercase tracking-wider text-white hover:bg-white/10"
+            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold text-white hover:bg-white/10"
             onClick={() => setCustomizing((value) => !value)}
           >
             Setari
           </button>
           <button
             type="button"
-            className="rounded-full bg-[var(--color-neon)] px-5 py-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] hover:brightness-95"
+            className="rounded-full bg-[var(--color-neon)] px-5 py-2 text-sm font-bold text-[var(--color-primary)] hover:brightness-95"
             onClick={customizing ? saveCustom : acceptAll}
           >
             {customizing ? "Salveaza" : "Accepta toate"}

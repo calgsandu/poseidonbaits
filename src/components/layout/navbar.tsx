@@ -96,7 +96,7 @@ function MobileCatItem({
         <Link
           href={`/categorie/${cat.slug}`}
           onClick={onClose}
-          className="motion-press block rounded-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide hover:bg-[var(--color-surface)]"
+          className="motion-press block rounded-md px-2 py-2.5 text-[1.05rem] font-medium hover:bg-[var(--color-surface)]"
         >
           {cat.name}
         </Link>
@@ -110,7 +110,7 @@ function MobileCatItem({
         <Link
           href={`/categorie/${cat.slug}`}
           onClick={onClose}
-          className="motion-press flex-1 rounded-l-md px-2 py-2.5 text-[1.05rem] font-medium tracking-wide hover:bg-[var(--color-surface)]"
+          className="motion-press flex-1 rounded-l-md px-2 py-2.5 text-[1.05rem] font-medium hover:bg-[var(--color-surface)]"
         >
           {cat.name}
         </Link>
@@ -217,7 +217,7 @@ export function Navbar({
             placeholder="Caută un produs..."
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
-            className={`w-full min-w-0 bg-transparent text-sm focus:outline-none ${
+            className={`navbar-search-input w-full min-w-0 bg-transparent text-sm focus:outline-none ${
               searchFocused
                 ? "placeholder:text-[var(--color-text-muted)]"
                 : "placeholder:text-white/60"
@@ -230,7 +230,7 @@ export function Navbar({
           {/* Desktop: Blog */}
           <Link
             href="/blog"
-            className="motion-press hidden items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-4 py-1.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-white lg:flex"
+            className="motion-press hidden items-center gap-1.5 rounded-full bg-[var(--color-secondary)] px-4 py-1.5 text-xs font-bold text-[var(--color-primary)] hover:bg-white lg:flex"
           >
             <Newspaper className="h-4 w-4" />
             <span>Blog</span>
@@ -331,7 +331,7 @@ export function Navbar({
               <Link
                 href="/blog"
                 onClick={closeMobile}
-                className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
+                className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-secondary)] px-4 py-2 text-sm font-bold text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
               >
                 <Newspaper className="h-4 w-4" />
                 Blog
@@ -365,7 +365,7 @@ export function Navbar({
                     onClick={closeMobile}
                     className="motion-press block rounded-[1.1rem] px-3 py-3 hover:bg-[var(--color-surface)]"
                   >
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary-light)]">
+                    <p className="text-[11px] font-semibold text-[var(--color-primary-light)]">
                       Cont activ
                     </p>
                     <div className="mt-2.5 flex items-center gap-3">
@@ -409,7 +409,7 @@ export function Navbar({
                 <Link
                   href="/autentificare"
                   onClick={closeMobile}
-                  className="motion-press mb-3 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)]"
+                  className="motion-press mb-3 flex items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 py-2.5 text-sm font-bold text-white! hover:bg-[var(--color-primary-hover)]"
                 >
                   <User className="h-4 w-4" />
                   Intră în cont

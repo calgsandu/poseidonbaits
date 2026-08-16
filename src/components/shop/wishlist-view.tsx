@@ -35,7 +35,7 @@ export function WishlistView() {
         </p>
         <Link
           href="/magazin"
-          className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+          className="mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
         >
           Vezi produsele
         </Link>
@@ -52,7 +52,7 @@ export function WishlistView() {
         <button
           type="button"
           onClick={clear}
-          className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] transition hover:text-rose-500"
+          className="text-xs font-semibold text-[var(--color-text-muted)] transition hover:text-rose-500"
         >
           Golește lista
         </button>

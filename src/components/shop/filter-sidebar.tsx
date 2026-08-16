@@ -130,27 +130,22 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
   const content = (
     <div className="space-y-4">
       {hasActiveFilters && (
-        <div className="flex items-center justify-between rounded-2xl border border-[var(--color-secondary)]/20 bg-[var(--color-secondary)]/8 px-4 py-3">
-          <div>
-            <p className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
-              Filtre active
-            </p>
-            <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
-              {activeFilterCount} selectate
-            </p>
-          </div>
+        <div className="flex items-center justify-between gap-3 px-1">
+          <p className="text-sm font-semibold text-[var(--color-primary)]">
+            {activeFilterCount} filtre active
+          </p>
           <button
             type="button"
             onClick={resetAll}
-            className="motion-press rounded-full border border-black/10 bg-white px-3 py-1.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-[var(--color-primary)] hover:border-[var(--color-secondary)] hover:text-[var(--color-secondary)]"
+            className="motion-press text-sm text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-primary)] hover:underline"
           >
-            Reset
+            Șterge tot
           </button>
         </div>
       )}
 
       <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
-        <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+        <h3 className="mb-3 text-sm font-semibold text-[var(--color-primary)]">
           Sortare
         </h3>
         <select
@@ -169,10 +164,10 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
 
       {priceBounds.max > 0 && (
         <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
-          <h3 className="mb-3 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+          <h3 className="mb-3 text-sm font-semibold text-[var(--color-primary)]">
             Preț (lei)
           </h3>
-          <div className="rounded-xl bg-[var(--color-surface)] px-3 py-4">
+          <div>
             <div className="relative mx-1 h-6">
               <div className="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-black/8" />
               <div
@@ -232,24 +227,9 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
               />
             </div>
 
-            <div className="mt-4 grid grid-cols-2 gap-2">
-              <div className="rounded-xl border border-black/10 bg-white px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-                  Minim
-                </p>
-                <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
-                  {draftMin} lei
-                </p>
-              </div>
-              <div className="rounded-xl border border-black/10 bg-white px-3 py-2">
-                <p className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[var(--color-text-muted)]">
-                  Maxim
-                </p>
-                <p className="mt-1 text-sm font-semibold text-[var(--color-primary)]">
-                  {draftMax} lei
-                </p>
-              </div>
-            </div>
+            <p className="mt-3 text-sm text-[var(--color-primary)]">
+              {draftMin} – {draftMax} lei
+            </p>
           </div>
         </section>
       )}
@@ -257,11 +237,11 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
       {categories && categories.length > 0 && (
         <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+            <h3 className="text-sm font-semibold text-[var(--color-primary)]">
               Categorii
             </h3>
             {selectedCategoryIds.size > 0 && (
-              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold text-white">
                 {selectedCategoryIds.size}
               </span>
             )}
@@ -320,11 +300,11 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
           className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm"
         >
           <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-text-muted)]">
+            <h3 className="text-sm font-semibold text-[var(--color-primary)]">
               {f.typeName}
             </h3>
             {(selectedByType[f.typeId]?.size ?? 0) > 0 && (
-              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold uppercase tracking-[0.12em] text-white">
+              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold text-white">
                 {selectedByType[f.typeId]?.size}
               </span>
             )}
@@ -391,7 +371,7 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
       <button
         type="button"
         onClick={() => setMobileOpen(true)}
-        className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold uppercase tracking-wider text-white shadow-sm lg:hidden"
+        className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm lg:hidden"
       >
         <SlidersHorizontal className="h-4 w-4" />
         Filtrează

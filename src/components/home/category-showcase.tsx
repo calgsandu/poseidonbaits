@@ -23,16 +23,9 @@ export function CategoryShowcase({
       </div>
 
       <div className="relative mx-auto max-w-7xl px-4 lg:px-6">
-        <div className="mb-8 flex items-end justify-between gap-4">
-          <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.2em] text-white">
-              Gama noastră
-            </p>
-            <h2 className="font-display mt-1 text-3xl uppercase leading-none tracking-wide text-white sm:text-4xl">
-              Descoperă categoriile
-            </h2>
-          </div>
-        </div>
+        <h2 className="font-display mb-8 text-3xl uppercase leading-none tracking-wide text-white sm:text-4xl">
+          Descoperă categoriile
+        </h2>
 
         <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
           {categories.map((cat, i) => (
@@ -58,9 +51,6 @@ export function CategoryShowcase({
                 <h3 className="font-display text-xl uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
                   {cat.name}
                 </h3>
-                <span className="mt-1 inline-block text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)] opacity-0 transition-opacity duration-[var(--duration-180)] ease-[var(--ease-out)] group-hover:opacity-100">
-                  Vezi produse →
-                </span>
               </div>
             </Link>
           ))}

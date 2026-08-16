@@ -33,7 +33,7 @@ export default async function AccountPage() {
               {initials}
             </div>
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
+              <p className="text-xs font-semibold text-[var(--color-primary-light)]">
                 Cont activ
               </p>
               <h1 className="mt-1 font-display text-3xl uppercase tracking-[0.05em] sm:text-4xl">
@@ -46,7 +46,7 @@ export default async function AccountPage() {
             {isAdmin ? (
               <Link
                 href="/admin"
-                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-semibold uppercase tracking-wider text-[var(--color-primary)] transition hover:bg-sky-100"
+                className="inline-flex h-9 items-center gap-1.5 rounded-full border border-sky-200 bg-sky-50 px-3 text-xs font-semibold text-[var(--color-primary)] transition hover:bg-sky-100"
               >
                 <Shield className="h-3.5 w-3.5" />
                 Admin
@@ -54,7 +54,7 @@ export default async function AccountPage() {
             ) : null}
             <Link
               href="/cont/comenzi"
-              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
+              className="inline-flex h-12 items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-5 text-sm font-bold text-white! transition hover:bg-[var(--color-primary-hover)]"
             >
               Comenzile mele
               <ArrowRight className="h-4 w-4" />
@@ -68,7 +68,7 @@ export default async function AccountPage() {
 
         <section className="rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-7">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
+            <p className="text-xs font-semibold text-[var(--color-primary-light)]">
               Date cont
             </p>
             <h2 className="mt-2 font-display text-2xl uppercase tracking-[0.05em] sm:text-3xl">
@@ -92,7 +92,7 @@ export default async function AccountPage() {
         <section className="rounded-[2rem] border border-black/5 bg-white p-6 shadow-sm sm:p-7">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
+              <p className="text-xs font-semibold text-[var(--color-primary-light)]">
                 Date de livrare
               </p>
               <h2 className="mt-2 font-display text-2xl uppercase tracking-[0.05em] sm:text-3xl">

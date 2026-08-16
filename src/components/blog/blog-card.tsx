@@ -41,7 +41,12 @@ export function BlogCard({
           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[var(--color-primary-dark)] lg:via-transparent lg:to-transparent" />
         </Link>
         <div className="flex flex-col justify-center gap-4 p-6 sm:p-10 lg:col-span-2">
-          <div className="flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-[var(--color-secondary)]">
+          <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
+            <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
+              {post.title}
+            </Link>
+          </h2>
+          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-secondary)]">
             <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
             {post.tags.slice(0, 2).map((t) => (
               <span
@@ -52,11 +57,6 @@ export function BlogCard({
               </span>
             ))}
           </div>
-          <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
-            <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
-              {post.title}
-            </Link>
-          </h2>
           {post.excerpt && (
             <p className="text-sm leading-relaxed text-white/80 break-words sm:text-base [overflow-wrap:anywhere]">
               {post.excerpt}
@@ -64,9 +64,9 @@ export function BlogCard({
           )}
           <Link
             href={href}
-            className="motion-press inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:bg-white"
+            className="motion-press inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-2.5 text-xs font-bold text-[var(--color-primary)] hover:bg-white"
           >
-            Citește articolul →
+            Citește articolul
           </Link>
         </div>
       </article>
@@ -85,7 +85,12 @@ export function BlogCard({
         />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-5">
-        <div className="flex flex-wrap items-center gap-2 text-[11px] uppercase tracking-widest text-[var(--color-text-muted)]">
+        <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2 break-words [overflow-wrap:anywhere]">
+          <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
+            {post.title}
+          </Link>
+        </h3>
+        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
           <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
           {post.tags.slice(0, 2).map((t) => (
             <span
@@ -96,11 +101,6 @@ export function BlogCard({
             </span>
           ))}
         </div>
-        <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2 break-words [overflow-wrap:anywhere]">
-          <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
-            {post.title}
-          </Link>
-        </h3>
         {post.excerpt && (
           <p className="text-sm leading-relaxed text-[var(--color-text-muted)] line-clamp-3 break-words [overflow-wrap:anywhere]">
             {post.excerpt}
@@ -108,9 +108,9 @@ export function BlogCard({
         )}
         <Link
           href={href}
-          className="motion-press mt-auto text-xs font-bold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
+          className="motion-press mt-auto text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
         >
-          Citește mai mult →
+          Citește mai mult
         </Link>
       </div>
     </article>

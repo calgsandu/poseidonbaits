@@ -1,6 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
-import { ArrowRight, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import type { PromotionProduct } from "@/lib/db/queries";
 
 function formatPrice(value: number): string {
@@ -39,7 +39,7 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
       >
         {hasDiscount && (
           <div className="absolute right-0 top-6 z-20 rounded-l-md bg-rose-600 px-4 py-2 text-white shadow-[0_12px_28px_rgba(159,18,57,0.35)] sm:px-5">
-            <span className="block text-[10px] font-black uppercase leading-none tracking-[0.16em]">
+            <span className="block text-[11px] font-bold leading-none">
               Reducere
             </span>
             <span className="font-display block text-3xl leading-none tracking-wide">
@@ -50,13 +50,8 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
 
         {/* Content */}
         <div className="relative z-10 flex flex-1 flex-col justify-center p-6 sm:p-10 lg:max-w-[55%] lg:py-12">
-          <span className="inline-flex w-fit items-center gap-1.5 rounded-full bg-[var(--color-neon)] px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.14em] text-[var(--color-primary)] shadow-[0_4px_18px_-4px_rgba(218,255,99,0.6)] sm:text-xs">
-            <Sparkles className="h-3.5 w-3.5" strokeWidth={2.5} />
-            {label}
-          </span>
-
           {/* Mobile image */}
-          <div className="relative mt-6 aspect-[5/4] w-full lg:hidden">
+          <div className="relative aspect-[5/4] w-full lg:hidden">
             <Image
               src={image}
               alt={product.name}
@@ -70,8 +65,10 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
             {product.name}
           </h2>
 
+          <p className="mt-2 text-sm text-[var(--color-primary)]/60">{label}</p>
+
           {description && (
-            <p className="mt-3 max-w-md text-sm leading-relaxed text-[var(--color-primary)]/70 sm:text-base">
+            <p className="mt-3 max-w-lg text-sm leading-relaxed text-[var(--color-primary)]/70 sm:text-base">
               {description}
             </p>
           )}
@@ -107,7 +104,7 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
             )}
           </div>
 
-          <div className="motion-press mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-bold uppercase tracking-wider text-white shadow-lg shadow-[var(--color-primary)]/25 group-hover:bg-[var(--color-neon)] group-hover:text-[var(--color-primary)] group-hover:shadow-[var(--color-neon)]/40">
+          <div className="motion-press mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[var(--color-primary)]/25 group-hover:bg-[var(--color-neon)] group-hover:text-[var(--color-primary)] group-hover:shadow-[var(--color-neon)]/40">
             Comandă acum
             <ArrowRight className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
           </div>

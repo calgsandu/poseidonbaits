@@ -87,7 +87,7 @@ export function ForgotPasswordForm() {
         <button
           type="submit"
           disabled={disabled}
-          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {disabled ? "Se trimite..." : "Trimite link de resetare"}
         </button>

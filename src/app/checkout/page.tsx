@@ -36,9 +36,6 @@ export default async function CheckoutPage() {
         <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
           Finalizare comandă
         </h1>
-        <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-          Completează datele de livrare și plasează comanda.
-        </p>
 
         <div className="mt-8">
           <CheckoutView

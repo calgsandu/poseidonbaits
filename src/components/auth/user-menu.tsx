@@ -93,7 +93,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             onClick={() => setOpen(false)}
             className="motion-press block rounded-[1.6rem] px-4 py-4 hover:bg-[var(--color-surface)]"
           >
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
+            <p className="text-xs font-semibold text-[var(--color-primary-light)]">
               Cont activ
             </p>
             <div className="mt-3 flex items-center gap-3">

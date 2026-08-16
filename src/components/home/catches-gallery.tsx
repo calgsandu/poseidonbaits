@@ -9,17 +9,12 @@ export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
   return (
     <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
       <div className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
-            Momente memorabile
-          </p>
-          <h2 className="font-display mt-1 text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
-            Galerie de capturi
-          </h2>
-        </div>
+        <h2 className="font-display text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
+          Galerie de capturi
+        </h2>
         <Link
           href="/capturi"
-          className="motion-press hidden text-sm font-semibold uppercase tracking-wider text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] hover:text-[var(--color-primary)] sm:flex sm:items-center sm:gap-1"
+          className="motion-press hidden text-sm text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] hover:text-[var(--color-primary)] sm:flex sm:items-center sm:gap-1"
         >
           Vezi galeria <ArrowRight className="h-4 w-4" />
         </Link>
@@ -43,15 +38,13 @@ export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
               />
               <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
               <div className="absolute bottom-0 left-0 p-5">
-                {caption && (
-                  <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)]">
-                    {caption}
-                  </p>
-                )}
                 {title && (
                   <h3 className="font-display text-2xl uppercase leading-none text-white sm:text-3xl">
                     {title}
                   </h3>
+                )}
+                {caption && (
+                  <p className="mt-1 text-sm text-white/70">{caption}</p>
                 )}
               </div>
             </div>

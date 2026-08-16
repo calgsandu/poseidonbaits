@@ -97,14 +97,14 @@ export default async function OrderConfirmationPage({
             <p className="mt-2 text-sm text-[var(--color-text-muted)]">
               Îți mulțumim! Te contactăm în scurt timp pentru confirmare.
             </p>
-            <div className="mt-4 rounded-full bg-[var(--color-surface)] px-5 py-2 text-sm font-semibold tracking-wider text-[var(--color-primary)]">
+            <div className="mt-4 rounded-full bg-[var(--color-surface)] px-5 py-2 text-sm font-semibold text-[var(--color-primary)]">
               Număr comandă: <span className="font-display text-base">{order.orderNumber}</span>
             </div>
           </div>
 
           <div className="mt-8 grid gap-6 sm:grid-cols-2">
             <div className="rounded-xl bg-[var(--color-surface)] p-5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
+              <h2 className="text-xs font-bold text-[var(--color-text-muted)]">
                 Livrare către
               </h2>
               <p className="mt-3 font-semibold">{order.shippingName}</p>
@@ -131,10 +131,10 @@ export default async function OrderConfirmationPage({
             </div>
 
             <div className="rounded-xl bg-[var(--color-surface)] p-5">
-              <h2 className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
+              <h2 className="text-xs font-bold text-[var(--color-text-muted)]">
                 Status comandă
               </h2>
-              <p className="mt-3 inline-flex rounded-full bg-[var(--color-primary)] px-3 py-1 text-xs font-bold uppercase tracking-wider text-white">
+              <p className="mt-3 inline-flex rounded-full bg-[var(--color-primary)] px-3 py-1 text-xs font-bold text-white">
                 În așteptare
               </p>
               <p className="mt-3 text-sm text-[var(--color-text-muted)]">
@@ -199,13 +199,13 @@ export default async function OrderConfirmationPage({
           <div className="mt-8 flex flex-col justify-center gap-3 sm:flex-row">
             <Link
               href="/magazin"
-              className="flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
+              className="flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold text-white! transition hover:bg-[var(--color-primary-hover)]"
             >
               Continuă cumpărăturile
             </Link>
             <Link
               href="/"
-              className="flex h-11 items-center justify-center rounded-full border border-black/10 bg-white px-6 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:border-[var(--color-primary)]"
+              className="flex h-11 items-center justify-center rounded-full border border-black/10 bg-white px-6 text-sm font-bold text-[var(--color-primary)] transition hover:border-[var(--color-primary)]"
             >
               Acasă
             </Link>

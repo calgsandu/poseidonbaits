@@ -29,12 +29,12 @@ export function CartView() {
         <p className="font-display text-xl uppercase tracking-wide">
           Coșul tău este gol
         </p>
-        <p className="max-w-sm text-sm text-[var(--color-text-muted)]">
-          Descoperă produsele noastre și adaugă-le în coș pentru a finaliza comanda.
+        <p className="text-sm text-[var(--color-text-muted)]">
+          Adaugă produse ca să continui.
         </p>
         <Link
           href="/magazin"
-          className="motion-press mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+          className="motion-press mt-2 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
         >
           Vezi produsele
         </Link>
@@ -70,7 +70,7 @@ export function CartView() {
               <div className="flex items-start justify-between gap-3">
                 <div className="min-w-0">
                   {item.categoryName && (
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+                    <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
                       {item.categoryName}
                     </p>
                   )}
@@ -167,16 +167,16 @@ export function CartView() {
 
           <Link
             href="/checkout"
-            className="motion-press mt-6 flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+            className="motion-press mt-6 flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold text-white! hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
           >
             Finalizează comanda
           </Link>
 
           <Link
             href="/magazin"
-            className="motion-press mt-3 block text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
+            className="motion-press mt-3 block text-center text-xs font-semibold text-[var(--color-text-muted)] hover:text-[var(--color-primary)]"
           >
-            ← Continuă cumpărăturile
+            Continuă cumpărăturile
           </Link>
         </div>
       </aside>

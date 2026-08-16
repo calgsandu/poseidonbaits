@@ -129,7 +129,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </button>
         {isDiscounted && (
           <div className="absolute left-0 top-5 z-10 flex items-center gap-2 rounded-r-md bg-rose-600 px-3 py-2 text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)] sm:px-4">
-            <span className="text-[10px] font-black uppercase leading-none tracking-[0.16em]">
+            <span className="text-[11px] font-bold leading-none">
               Reducere
             </span>
             <span className="font-display text-2xl leading-none tracking-wide">
@@ -139,12 +139,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         )}
         <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
           {promoLabel && (
-            <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-white shadow-sm">
+            <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold text-white shadow-sm">
               {promoLabel}
             </span>
           )}
           {product.isNew && !isDiscounted && (
-            <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
+            <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold text-[var(--color-primary)] shadow-sm">
               Nou
             </span>
           )}
@@ -152,15 +152,12 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </div>
 
       <div className="flex flex-1 flex-col gap-2 p-4">
-        <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
-          {product.category}
-        </p>
         <h3 className="font-display text-lg uppercase leading-tight tracking-wide line-clamp-2">
           <Link href={`/magazin/${product.slug}`}>{product.name}</Link>
         </h3>
-        {product.variantInfo && (
-          <p className="text-xs text-[var(--color-text-muted)]">{product.variantInfo}</p>
-        )}
+        <p className="text-xs text-[var(--color-text-muted)]">
+          {[product.category, product.variantInfo].filter(Boolean).join(", ")}
+        </p>
 
         <div className="mt-auto flex items-end justify-between gap-3 pt-2">
           <div className="min-w-0">

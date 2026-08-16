@@ -69,7 +69,7 @@ export function RegisterForm({
 
       <GoogleSignInButton callbackURL={callbackURL} />
 
-      <div className="my-5 flex items-center gap-3 text-xs uppercase tracking-[0.2em] text-[var(--color-text-soft)]">
+      <div className="my-5 flex items-center gap-3 text-xs text-[var(--color-text-soft)]">
         <span className="h-px flex-1 bg-black/10" />
         sau
         <span className="h-px flex-1 bg-black/10" />
@@ -154,7 +154,7 @@ export function RegisterForm({
         <button
           type="submit"
           disabled={disabled}
-          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold uppercase tracking-wide text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
         >
           {disabled ? "Se creează contul..." : "Creează cont"}
         </button>

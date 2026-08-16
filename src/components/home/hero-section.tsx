@@ -21,17 +21,13 @@ export function HeroSection() {
           />
           <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_92%,transparent)] via-[color:color-mix(in_srgb,var(--color-primary)_58%,transparent)] to-[color:color-mix(in_srgb,var(--color-primary)_18%,transparent)] sm:bg-gradient-to-tr sm:from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] sm:via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] sm:to-transparent" />
           <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-10">
-            <span className="mb-3 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-neon)] px-3 py-1 text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)] sm:text-xs">
-             Testat
-            </span>
             <h1 className="font-display max-w-none text-[2.7rem] uppercase leading-[0.9] tracking-[0.02em] text-white sm:max-w-none sm:text-5xl sm:leading-[0.95] sm:tracking-wide lg:text-6xl">
               Produse de cea mai înaltă calitate
             </h1>
-            <p className="mt-3 max-w-[19rem] text-base leading-snug text-white/82 sm:max-w-lg sm:text-base">
-              Nadă profesională pentru crap, testată în competiții și folosită de
-              pescari amatori.
+            <p className="mt-3 text-base leading-snug text-white/82 sm:max-w-lg">
+              Nadă pentru crap, testată în competiție.
             </p>
-            <div className="motion-press mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-3 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] group-hover:bg-white sm:px-5 sm:py-2.5">
+            <div className="motion-press mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-3 text-sm font-bold text-[var(--color-primary)] group-hover:bg-white sm:px-5 sm:py-2.5">
               Cumpără acum
               <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
             </div>

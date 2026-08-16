@@ -75,7 +75,7 @@ function renderItemsTable(
         <td align="right" style="padding:4px 12px;font-size:14px;color:${COLORS.TEXT};">${shippingLine}</td>
       </tr>
       <tr>
-        <td style="padding:14px 12px;border-top:2px solid ${COLORS.PRIMARY};font-size:16px;font-weight:700;color:${COLORS.PRIMARY};text-transform:uppercase;letter-spacing:0.08em;">Total</td>
+        <td style="padding:14px 12px;border-top:2px solid ${COLORS.PRIMARY};font-size:16px;font-weight:700;color:${COLORS.PRIMARY};">Total</td>
         <td align="right" style="padding:14px 12px;border-top:2px solid ${COLORS.PRIMARY};font-size:18px;font-weight:700;color:${COLORS.PRIMARY};">${formatPrice(total, currency)}</td>
       </tr>
     </table>`;
@@ -95,7 +95,7 @@ function renderShippingBlock(shipping: OrderEmailShipping) {
 
   return `
     <div style="margin-top:20px;padding:16px;background-color:${COLORS.SURFACE};border-radius:12px;">
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${COLORS.PRIMARY};margin-bottom:8px;">Adresă de livrare</div>
+      <div style="font-size:12px;font-weight:700;color:${COLORS.PRIMARY};margin-bottom:8px;">Adresă de livrare</div>
       <div style="font-size:14px;color:${COLORS.TEXT};line-height:1.6;">
         <div style="font-weight:600;">${escapeHtml(shipping.fullName)}</div>
         <div>${escapeHtml(shipping.phone)}</div>
@@ -120,7 +120,7 @@ export function renderOrderConfirmationEmail(props: OrderEmailProps) {
   const body = `
     <p style="margin:0 0 12px;">${greeting}</p>
     <p style="margin:0 0 12px;">Îți mulțumim pentru comandă! Am primit-o cu succes și o vom procesa în cel mai scurt timp.</p>
-    <div style="display:inline-block;margin:12px 0;padding:8px 14px;background-color:${COLORS.SURFACE};border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:${COLORS.PRIMARY};">
+    <div style="display:inline-block;margin:12px 0;padding:8px 14px;background-color:${COLORS.SURFACE};border-radius:999px;font-size:13px;font-weight:700;color:${COLORS.PRIMARY};">
       Comandă #${escapeHtml(orderNumber)}
     </div>
     ${renderItemsTable(items, subtotal, shippingCost, total, currency)}
@@ -152,11 +152,11 @@ export function renderAdminOrderEmail(props: OrderEmailProps) {
 
   const body = `
     <p style="margin:0 0 12px;">A fost plasată o comandă nouă.</p>
-    <div style="display:inline-block;margin:4px 0 16px;padding:8px 14px;background-color:${COLORS.PRIMARY};border-radius:999px;font-size:13px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#FFFFFF;">
+    <div style="display:inline-block;margin:4px 0 16px;padding:8px 14px;background-color:${COLORS.PRIMARY};border-radius:999px;font-size:13px;font-weight:700;color:#FFFFFF;">
       #${escapeHtml(orderNumber)}
     </div>
     <div style="padding:14px 16px;background-color:${COLORS.SURFACE};border-radius:12px;margin-bottom:8px;">
-      <div style="font-size:12px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${COLORS.PRIMARY};margin-bottom:6px;">Client</div>
+      <div style="font-size:12px;font-weight:700;color:${COLORS.PRIMARY};margin-bottom:6px;">Client</div>
       <div style="font-size:14px;line-height:1.6;">
         <div style="font-weight:600;">${escapeHtml(customerName || shipping.fullName)}</div>
         <div>${escapeHtml(customerEmail)}</div>
@@ -169,7 +169,7 @@ export function renderAdminOrderEmail(props: OrderEmailProps) {
   `;
 
   return {
-    subject: `[Comandă nouă] ${orderNumber} · ${formatPrice(total, currency)}`,
+    subject: `[Comandă nouă] ${orderNumber} — ${formatPrice(total, currency)}`,
     html: renderLayout({
       title: "Comandă nouă în magazin",
       preheader: `${customerName || shipping.fullName} a plasat o comandă de ${formatPrice(total, currency)}.`,

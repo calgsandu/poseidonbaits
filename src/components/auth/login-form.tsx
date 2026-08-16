@@ -160,7 +160,7 @@ export function LoginForm({
         <button
           type="submit"
           disabled={disabled}
-          className={`h-11 w-full rounded-xl text-sm font-semibold uppercase tracking-wide transition disabled:cursor-not-allowed disabled:opacity-60 ${
+          className={`h-11 w-full rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
             isInverted
               ? "bg-white text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
               : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
@@ -171,7 +171,7 @@ export function LoginForm({
       </form>
 
       <div
-        className={`my-5 flex items-center gap-3 text-xs uppercase tracking-[0.2em] ${
+        className={`my-5 flex items-center gap-3 text-xs ${
           isInverted ? "text-white/50" : "text-[var(--color-text-soft)]"
         }`}
       >

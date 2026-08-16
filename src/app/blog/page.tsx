@@ -72,7 +72,7 @@ async function BlogPostsSection() {
           În curând
         </p>
         <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-          Pregătim primele articole. Revino mai târziu.
+          Pregătim primele articole.
         </p>
       </div>
     );
@@ -103,7 +103,7 @@ export default function BlogIndexPage() {
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-4 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+        <nav className="mb-4 text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
@@ -114,11 +114,10 @@ export default function BlogIndexPage() {
         <header className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
             <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-              Blog Poseidon Baits
+              Blog
             </h1>
-            <p className="mt-3 max-w-2xl text-sm text-[var(--color-text-muted)]">
-              Capturi ale clienților, relatări de la competiții, ghiduri practice
-              despre nadă și echipament, lansări de produse. Scriem pentru pescari, de pescari.
+            <p className="mt-3 text-sm text-[var(--color-text-muted)]">
+              Capturi, competiții și ghiduri despre nadă.
             </p>
           </div>
         </header>

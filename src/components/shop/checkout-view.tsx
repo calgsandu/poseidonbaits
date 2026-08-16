@@ -86,7 +86,7 @@ export function CheckoutView({
         </p>
         <Link
           href="/magazin"
-          className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
+          className="mt-5 inline-flex h-11 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold text-white! transition hover:bg-[var(--color-primary-hover)] hover:text-white visited:text-white focus-visible:text-white"
         >
           Vezi produsele
         </Link>
@@ -226,7 +226,7 @@ export function CheckoutView({
               autoComplete="postal-code"
             />
             <div className="flex flex-col gap-1.5">
-              <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+              <label className="text-xs font-semibold text-[var(--color-text-muted)]">
                 Țară
               </label>
               <input
@@ -238,7 +238,7 @@ export function CheckoutView({
           </div>
 
           <div className="mt-4">
-            <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+            <label className="text-xs font-semibold text-[var(--color-text-muted)]">
               Note pentru comandă (opțional)
             </label>
             <textarea
@@ -375,15 +375,15 @@ export function CheckoutView({
           <button
             type="submit"
             disabled={pending || isSubmitting || !acceptedLegal}
-            className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] hover:text-white focus-visible:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:text-white"
+            className="mt-6 flex h-12 w-full items-center justify-center rounded-full bg-[var(--color-primary)] text-sm font-bold text-white transition hover:bg-[var(--color-primary-hover)] hover:text-white focus-visible:text-white disabled:cursor-not-allowed disabled:opacity-60 disabled:text-white"
           >
             {pending || isSubmitting ? "Se procesează..." : "Plasează comanda"}
           </button>
           <Link
             href="/cos"
-            className="mt-3 block text-center text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)] transition hover:text-[var(--color-primary)]"
+            className="mt-3 block text-center text-xs font-semibold text-[var(--color-text-muted)] transition hover:text-[var(--color-primary)]"
           >
-            ← Înapoi la coș
+            Înapoi la coș
           </Link>
         </div>
       </aside>
@@ -403,7 +403,7 @@ type FieldProps = {
 function Field({ label, required, type = "text", autoComplete, value, onChange }: FieldProps) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-semibold uppercase tracking-wider text-[var(--color-text-muted)]">
+      <label className="text-xs font-semibold text-[var(--color-text-muted)]">
         {label} {required && <span className="text-rose-500">*</span>}
       </label>
       <input

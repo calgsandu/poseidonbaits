@@ -142,7 +142,7 @@ export function ProductDetail({ product }: Props) {
   const optionsLabel = selectedVariant
     ? selectedVariant.options
         .map((o) => `${o.typeName}: ${o.value}`)
-        .join(" · ") || null
+        .join(", ") || null
     : null;
 
   const onAddToCart = () => {
@@ -237,17 +237,17 @@ export function ProductDetail({ product }: Props) {
           </button>
           <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
             {isDiscounted && (
-              <span className="rounded-r-md bg-rose-600 px-4 py-2 text-sm font-black uppercase tracking-[0.16em] text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)]">
+              <span className="rounded-r-md bg-rose-600 px-4 py-2 text-sm font-black text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)]">
                 Reducere -{discountPercent}%
               </span>
             )}
             {promoBadge && (
-              <span className="rounded-full bg-rose-500 px-4 py-1.5 text-[13px] font-bold uppercase tracking-wider text-white shadow-sm">
+              <span className="rounded-full bg-rose-500 px-4 py-1.5 text-[13px] font-bold text-white shadow-sm">
                 {promoBadge}
               </span>
             )}
             {product.isNew && !isDiscounted && (
-              <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)] shadow-sm">
+              <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--color-primary)] shadow-sm">
                 Nou
               </span>
             )}
@@ -302,12 +302,7 @@ export function ProductDetail({ product }: Props) {
 
       <div className="flex flex-col gap-6">
         <div>
-          {product.category && (
-            <p className="text-xs font-semibold uppercase tracking-widest text-[var(--color-text-muted)]">
-              {product.category.name}
-            </p>
-          )}
-          <h1 className="font-display mt-2 text-3xl uppercase leading-tight tracking-wide text-[var(--color-primary)] sm:text-4xl">
+          <h1 className="font-display text-3xl uppercase leading-tight tracking-wide text-[var(--color-primary)] sm:text-4xl">
             {product.name}
           </h1>
           {product.weight && (
@@ -344,7 +339,7 @@ export function ProductDetail({ product }: Props) {
           return (
             <div key={t.typeId}>
               <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-xs font-bold uppercase tracking-widest text-[var(--color-text-muted)]">
+                <h3 className="text-sm font-semibold text-[var(--color-primary)]">
                   {t.typeName}
                 </h3>
                 {currentValueId !== null && currentValueId !== undefined && (
@@ -415,7 +410,7 @@ export function ProductDetail({ product }: Props) {
               product.variants.length > 0 && (!selectedVariant || !inStock)
             }
             onClick={onAddToCart}
-            className={`motion-press flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold uppercase tracking-[0.12em] disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm sm:tracking-wider ${
+            className={`motion-press flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm ${
               added
                 ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_22px_rgba(210,255,67,0.55)]"
                 : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"

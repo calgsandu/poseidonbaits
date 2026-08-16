@@ -148,7 +148,7 @@ export async function getOrdersForUser(
         if (v === null || v === undefined) continue;
         parts.push(`${k}: ${String(v)}`);
       }
-      if (parts.length > 0) variantLabel = parts.join(" · ");
+      if (parts.length > 0) variantLabel = parts.join(", ");
     } else if (typeof info === "string") {
       variantLabel = info;
     }

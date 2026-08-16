@@ -40,7 +40,7 @@ export function renderLayout({
   const ctaBlock = cta
     ? `<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:24px 0;">
         <tr><td align="center" bgcolor="${PRIMARY}" style="border-radius:12px;">
-          <a href="${escapeHtml(cta.href)}" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;letter-spacing:0.08em;text-transform:uppercase;color:#FFFFFF;text-decoration:none;border-radius:12px;">${escapeHtml(cta.label)}</a>
+          <a href="${escapeHtml(cta.href)}" style="display:inline-block;padding:14px 28px;font-family:Arial,Helvetica,sans-serif;font-size:14px;font-weight:700;color:#FFFFFF;text-decoration:none;border-radius:12px;">${escapeHtml(cta.label)}</a>
         </td></tr>
       </table>`
     : "";
@@ -61,7 +61,7 @@ export function renderLayout({
           <tr>
             <td style="background:linear-gradient(135deg, ${PRIMARY} 0%, ${PRIMARY_LIGHT} 100%);padding:28px 32px;text-align:left;">
               <div style="font-family:'Oswald',Arial,sans-serif;font-size:24px;font-weight:700;letter-spacing:0.15em;color:#FFFFFF;text-transform:uppercase;">POSEIDON BAITS</div>
-              <div style="margin-top:4px;font-size:12px;letter-spacing:0.2em;text-transform:uppercase;color:${SECONDARY};">Nadă profesională · Moldova</div>
+              <div style="margin-top:4px;font-size:13px;color:${SECONDARY};">Nadă profesională, Moldova</div>
             </td>
           </tr>
           <tr>
@@ -75,8 +75,8 @@ export function renderLayout({
           </tr>
           <tr>
             <td style="background-color:${PRIMARY};padding:24px 32px;color:#FFFFFF;font-size:12px;line-height:1.6;">
-              <div style="font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:${SECONDARY};margin-bottom:8px;">Contact</div>
-              <div>SRL POSEIDON BAITS · Cantemir, Moldova</div>
+              <div style="font-weight:700;color:${SECONDARY};margin-bottom:8px;">Contact</div>
+              <div>SRL POSEIDON BAITS, Cantemir, Moldova</div>
               <div>Tel: <a href="tel:+37379041210" style="color:#FFFFFF;text-decoration:none;">0790 41 210</a></div>
               <div style="margin-top:12px;">
                 <a href="${SITE_URL}" style="color:${SECONDARY};text-decoration:none;">${SITE_URL.replace(/^https?:\/\//, "")}</a>

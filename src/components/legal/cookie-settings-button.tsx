@@ -54,7 +54,7 @@ export function CookieSettingsButton({
       type="button"
       className={
         className ??
-        "rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)]"
+        "rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-primary-hover)]"
       }
       onClick={() => {
         window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));

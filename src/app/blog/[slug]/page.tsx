@@ -191,7 +191,7 @@ export default async function BlogPostPage({ params }: PageProps) {
       <JsonLd data={buildArticleJsonLd(post)} />
       <JsonLd data={buildBlogBreadcrumbJsonLd(post)} />
       <article className="mx-auto max-w-4xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-6 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+        <nav className="mb-6 text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
@@ -204,7 +204,7 @@ export default async function BlogPostPage({ params }: PageProps) {
         </nav>
 
         <header className="mb-8">
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs uppercase tracking-widest text-[var(--color-text-muted)]">
+          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
             <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
             {post.tags.map((t) => (
               <span
@@ -243,9 +243,9 @@ export default async function BlogPostPage({ params }: PageProps) {
         <div className="mt-12 border-t border-black/10 pt-6">
           <Link
             href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-bold uppercase tracking-wider text-[var(--color-primary)] transition hover:text-[var(--color-secondary)]"
+            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] transition hover:text-[var(--color-secondary)]"
           >
-            ← Înapoi la blog
+            Înapoi la blog
           </Link>
         </div>
       </article>

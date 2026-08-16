@@ -83,15 +83,12 @@ export default async function AccountOrdersPage() {
 
         <div className="mt-5 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.24em] text-[var(--color-primary-light)]">
+            <p className="text-xs font-semibold text-[var(--color-primary-light)]">
               Istoric personal
             </p>
             <h1 className="mt-2 font-display text-4xl uppercase tracking-[0.05em] sm:text-5xl">
               Comenzile mele
             </h1>
-            <p className="mt-3 max-w-2xl text-sm leading-relaxed text-[var(--color-text-muted)]">
-              Vezi rapid comenzile plasate din contul tău și stadiul lor actual.
-            </p>
           </div>
           <p className="text-sm font-medium text-[var(--color-text-muted)]">
             {orders.length} {orders.length === 1 ? "comandă" : "comenzi"}
@@ -111,7 +108,7 @@ export default async function AccountOrdersPage() {
             </p>
             <Link
               href="/magazin"
-              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold uppercase tracking-wider text-white! transition hover:bg-[var(--color-primary-hover)]"
+              className="mt-6 inline-flex h-12 items-center justify-center rounded-full bg-[var(--color-primary)] px-6 text-sm font-bold text-white! transition hover:bg-[var(--color-primary-hover)]"
             >
               Vezi produsele
             </Link>
@@ -133,7 +130,7 @@ export default async function AccountOrdersPage() {
                   <div className="flex flex-col gap-4 border-b border-black/5 p-4 sm:flex-row sm:items-center sm:justify-between sm:p-6">
                     <div className="grid gap-4 min-[480px]:grid-cols-2 sm:flex sm:flex-wrap sm:items-center sm:gap-5">
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
+                        <p className="text-[11px] font-semibold text-[var(--color-primary-light)]">
                           Număr comandă
                         </p>
                         <h2 className="mt-1 break-words font-display text-xl uppercase tracking-[0.05em] sm:text-3xl">
@@ -142,7 +139,7 @@ export default async function AccountOrdersPage() {
                       </div>
                       <div className="hidden h-10 w-px bg-black/10 sm:block" />
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                        <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
                           Dată
                         </p>
                         <p className="mt-1 text-sm font-semibold break-words">
@@ -150,7 +147,7 @@ export default async function AccountOrdersPage() {
                         </p>
                       </div>
                       <div className="min-w-0">
-                        <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                        <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
                           Total
                         </p>
                         <p className="mt-1 text-sm font-semibold break-words">
@@ -160,14 +157,14 @@ export default async function AccountOrdersPage() {
                     </div>
 
                     <span
-                      className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold uppercase tracking-wider ${status.className}`}
+                      className={`inline-flex w-fit items-center rounded-full px-3 py-1 text-xs font-bold ${status.className}`}
                     >
                       {status.label}
                     </span>
                   </div>
 
                   <div className="p-4 sm:p-6">
-                    <p className="text-[11px] font-semibold uppercase tracking-[0.2em] text-[var(--color-text-muted)]">
+                    <p className="text-[11px] font-semibold text-[var(--color-text-muted)]">
                       Produse ({itemCount})
                     </p>
                     {order.items.length === 0 ? (

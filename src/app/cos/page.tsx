@@ -13,9 +13,6 @@ export default function CartPage() {
         <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
           Coș de cumpărături
         </h1>
-        <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-          Verifică produsele alese și continuă la finalizarea comenzii.
-        </p>
 
         <div className="mt-8">
           <CartView />

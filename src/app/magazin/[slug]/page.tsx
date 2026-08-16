@@ -112,7 +112,7 @@ export default async function ProductPage({ params }: PageProps) {
       <JsonLd data={buildProductJsonLd(product)} />
       <JsonLd data={buildBreadcrumbJsonLd(product)} />
       <div className="relative mx-auto max-w-7xl px-4 py-8 lg:px-6 lg:py-12">
-        <nav className="mb-6 text-xs uppercase tracking-wider text-[var(--color-text-muted)]">
+        <nav className="mb-6 text-xs text-[var(--color-text-muted)]">
           <Link href="/" className="hover:text-[var(--color-primary)]">
             Acasă
           </Link>
@@ -144,9 +144,9 @@ export default async function ProductPage({ params }: PageProps) {
               {product.category && (
                 <Link
                   href={`/categorie/${product.category.slug}`}
-                  className="text-sm font-semibold uppercase tracking-wider text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
+                  className="text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
                 >
-                  Vezi toate →
+                  Vezi toate
                 </Link>
               )}
             </div>

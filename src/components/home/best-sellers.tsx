@@ -34,19 +34,14 @@ export function BestSellers({
   return (
     <section className="mx-auto max-w-7xl px-4 pb-4 pt-14 lg:px-6 lg:pb-5">
       <div className="mb-8 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[var(--color-primary-light)]">
-            Cele mai vândute
-          </p>
-          <h2 className="font-display mt-1 text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
-            Produse populare
-          </h2>
-        </div>
+        <h2 className="font-display text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
+          Cele mai vândute
+        </h2>
         <Link
           href="/magazin"
-          className="hidden text-sm font-semibold uppercase tracking-wider text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] transition hover:text-[var(--color-primary)] sm:block"
+          className="hidden text-sm text-[color:color-mix(in_srgb,var(--color-primary)_70%,transparent)] underline-offset-4 transition hover:text-[var(--color-primary)] hover:underline sm:block"
         >
-          Vezi toate →
+          Vezi toate
         </Link>
       </div>
 

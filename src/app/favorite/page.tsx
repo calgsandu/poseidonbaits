@@ -13,9 +13,6 @@ export default function WishlistPage() {
         <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
           Produsele mele favorite
         </h1>
-        <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-          Produsele salvate rămân aici până le adaugi în coș sau le elimini.
-        </p>
 
         <div className="mt-8">
           <WishlistView />

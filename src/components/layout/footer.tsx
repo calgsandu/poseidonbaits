@@ -20,7 +20,7 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-white">
             Navigare
           </h3>
           <ul className="space-y-2 text-sm">
@@ -34,7 +34,7 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-white">
             Categorii
           </h3>
           <ul className="space-y-2 text-sm">
@@ -52,7 +52,7 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
         </div>
 
         <div>
-          <h3 className="mb-4 text-sm font-bold uppercase tracking-wider text-white">
+          <h3 className="font-display mb-4 text-xl uppercase tracking-wide text-white">
             Contact
           </h3>
           <ul className="space-y-3 text-sm">
