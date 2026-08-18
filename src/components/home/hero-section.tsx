@@ -49,9 +49,6 @@ export function HeroSection() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-secondary)] sm:text-xs">
-                Noutate
-              </p>
               <h2 className="font-display text-[1.75rem] uppercase leading-[0.88] text-white sm:text-3xl">
                 Pop-up Dumbells
               </h2>
@@ -71,9 +68,6 @@ export function HeroSection() {
             />
             <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
             <div className="absolute bottom-0 left-0 p-3 sm:p-5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[var(--color-neon)] sm:text-xs">
-                Competiție
-              </p>
               <h2 className="font-display text-[1.75rem] uppercase leading-[0.88] text-white sm:text-3xl">
                 Locul 1 la competiție
               </h2>
