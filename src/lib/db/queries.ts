@@ -1,4 +1,5 @@
 import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
+import { unstable_cache } from "next/cache";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -15,6 +16,8 @@ import {
   variantOptionValues,
 } from "./schema";
 
+export const CATEGORIES_CACHE_TAG = "categories";
+
 export type VisibleCategory = {
   id: number;
   name: string;
@@ -25,7 +28,9 @@ export type VisibleCategory = {
   parentId: number | null;
 };
 
-export async function getVisibleCategories(): Promise<VisibleCategory[]> {
+// The nav tree renders on every request of every route, so this query is the
+// hottest one in the app. Cache it and bust it from the category actions.
+async function fetchVisibleCategories(): Promise<VisibleCategory[]> {
   const rows = await db
     .select({
       id: categories.id,
@@ -42,21 +47,17 @@ export async function getVisibleCategories(): Promise<VisibleCategory[]> {
   return rows;
 }
 
+export const getVisibleCategories = unstable_cache(
+  fetchVisibleCategories,
+  ["visible-categories"],
+  { tags: [CATEGORIES_CACHE_TAG], revalidate: 3600 },
+);
+
+// Same rows, same order as the cached full list — filter it instead of paying
+// for another round-trip.
 export async function getSubcategories(parentId: number): Promise<VisibleCategory[]> {
-  const rows = await db
-    .select({
-      id: categories.id,
-      name: categories.name,
-      slug: categories.slug,
-      imageUrl: categories.imageUrl,
-      description: categories.description,
-      sortOrder: categories.sortOrder,
-      parentId: categories.parentId,
-    })
-    .from(categories)
-    .where(and(eq(categories.parentId, parentId), eq(categories.isVisible, true)))
-    .orderBy(asc(categories.sortOrder), asc(categories.name));
-  return rows;
+  const all = await getVisibleCategories();
+  return all.filter((c) => c.parentId === parentId);
 }
 
 export async function getCategoryBySlug(slug: string) {
@@ -232,11 +233,11 @@ export async function getProductsByCategory(
 
   const where = and(...conds);
 
-  const totalRows = await db
+  // Kept lazy so the count runs alongside the page query, not before it.
+  const totalQuery = db
     .select({ count: sql<number>`count(*)::int` })
     .from(products)
     .where(where);
-  const total = totalRows[0]?.count ?? 0;
 
   const primaryImage = db
     .select({
@@ -257,7 +258,7 @@ export async function getProductsByCategory(
     .groupBy(productImages.productId)
     .as("any_img");
 
-  const rows = await db
+  const rowsQuery = db
     .select({
       id: products.id,
       slug: products.slug,
@@ -281,6 +282,9 @@ export async function getProductsByCategory(
     .orderBy(...orderBy)
     .limit(pageSize)
     .offset((page - 1) * pageSize);
+
+  const [totalRows, rows] = await Promise.all([totalQuery, rowsQuery]);
+  const total = totalRows[0]?.count ?? 0;
 
   const items: CategoryProductCard[] = rows.map((r) => ({
     id: r.id,
@@ -418,11 +422,11 @@ export async function getShopProducts(
 
   const where = and(...conds);
 
-  const totalRows = await db
+  // Kept lazy so the count runs alongside the page query, not before it.
+  const totalQuery = db
     .select({ count: sql<number>`count(*)::int` })
     .from(products)
     .where(where);
-  const total = totalRows[0]?.count ?? 0;
 
   const primaryImage = db
     .select({
@@ -443,7 +447,7 @@ export async function getShopProducts(
     .groupBy(productImages.productId)
     .as("any_img");
 
-  const rows = await db
+  const rowsQuery = db
     .select({
       id: products.id,
       slug: products.slug,
@@ -467,6 +471,9 @@ export async function getShopProducts(
     .orderBy(...orderBy)
     .limit(pageSize)
     .offset((page - 1) * pageSize);
+
+  const [totalRows, rows] = await Promise.all([totalQuery, rowsQuery]);
+  const total = totalRows[0]?.count ?? 0;
 
   const items: CategoryProductCard[] = rows.map((r) => ({
     id: r.id,
@@ -607,68 +614,59 @@ export async function getProductBySlug(
   const p = productRows[0];
   if (!p) return null;
 
-  const imageRows = await db
-    .select({
-      id: productImages.id,
-      url: productImages.url,
-      altText: productImages.altText,
-      isPrimary: productImages.isPrimary,
-      sortOrder: productImages.sortOrder,
-    })
-    .from(productImages)
-    .where(eq(productImages.productId, p.id))
-    .orderBy(
-      desc(productImages.isPrimary),
-      asc(productImages.sortOrder),
-      asc(productImages.id),
-    );
+  // Images and variants only depend on the product row, so fetch both at once
+  // instead of stacking four sequential round-trips after it.
+  const [imageRows, variantRows] = await Promise.all([
+    db
+      .select({
+        id: productImages.id,
+        url: productImages.url,
+        altText: productImages.altText,
+        isPrimary: productImages.isPrimary,
+        sortOrder: productImages.sortOrder,
+      })
+      .from(productImages)
+      .where(eq(productImages.productId, p.id))
+      .orderBy(
+        desc(productImages.isPrimary),
+        asc(productImages.sortOrder),
+        asc(productImages.id),
+      ),
+    db
+      .select({
+        id: productVariants.id,
+        sku: productVariants.sku,
+        price: productVariants.price,
+        compareAtPrice: productVariants.compareAtPrice,
+        stock: productVariants.stock,
+        sortOrder: productVariants.sortOrder,
+      })
+      .from(productVariants)
+      .where(
+        and(
+          eq(productVariants.productId, p.id),
+          eq(productVariants.isActive, true),
+        ),
+      )
+      .orderBy(asc(productVariants.sortOrder), asc(productVariants.id)),
+  ]);
 
   const imageIds = imageRows.map((image) => image.id);
-  const imageOptionRows =
+  const variantIds = variantRows.map((v) => v.id);
+  const [imageOptionRows, optionRows] = await Promise.all([
     imageIds.length === 0
       ? []
-      : await db
+      : db
           .select({
             imageId: productImageOptionValues.imageId,
             optionTypeId: productImageOptionValues.optionTypeId,
             optionValueId: productImageOptionValues.optionValueId,
           })
           .from(productImageOptionValues)
-          .where(inArray(productImageOptionValues.imageId, imageIds));
-
-  const productDetailImages: ProductDetailImage[] = imageRows.map((image) => ({
-    ...image,
-    optionValues: imageOptionRows
-      .filter((row) => row.imageId === image.id)
-      .map(({ optionTypeId, optionValueId }) => ({
-        optionTypeId,
-        optionValueId,
-      })),
-  }));
-
-  const variantRows = await db
-    .select({
-      id: productVariants.id,
-      sku: productVariants.sku,
-      price: productVariants.price,
-      compareAtPrice: productVariants.compareAtPrice,
-      stock: productVariants.stock,
-      sortOrder: productVariants.sortOrder,
-    })
-    .from(productVariants)
-    .where(
-      and(
-        eq(productVariants.productId, p.id),
-        eq(productVariants.isActive, true),
-      ),
-    )
-    .orderBy(asc(productVariants.sortOrder), asc(productVariants.id));
-
-  const variantIds = variantRows.map((v) => v.id);
-  const optionRows =
+          .where(inArray(productImageOptionValues.imageId, imageIds)),
     variantIds.length === 0
       ? []
-      : await db
+      : db
           .select({
             variantId: productVariantOptions.variantId,
             typeId: variantOptionTypes.id,
@@ -687,7 +685,18 @@ export async function getProductBySlug(
             variantOptionValues,
             eq(variantOptionValues.id, productVariantOptions.optionValueId),
           )
-          .where(inArray(productVariantOptions.variantId, variantIds));
+          .where(inArray(productVariantOptions.variantId, variantIds)),
+  ]);
+
+  const productDetailImages: ProductDetailImage[] = imageRows.map((image) => ({
+    ...image,
+    optionValues: imageOptionRows
+      .filter((row) => row.imageId === image.id)
+      .map(({ optionTypeId, optionValueId }) => ({
+        optionTypeId,
+        optionValueId,
+      })),
+  }));
 
   const variants: ProductDetailVariant[] = variantRows.map((v) => ({
     id: v.id,
@@ -782,49 +791,35 @@ export async function getFeaturedProducts(
     .groupBy(productImages.productId)
     .as("any_img");
 
-  const fetchBatch = async (onlyFeatured: boolean, take: number, excludeIds: string[]) => {
-    if (take <= 0) return [];
-    const conditions = [
-      eq(products.isActive, true),
-      gte(products.basePrice, "0.01"),
-    ];
-    if (onlyFeatured) conditions.push(eq(products.isFeatured, true));
-    if (excludeIds.length > 0) {
-      conditions.push(sql`${products.id} not in (${sql.join(excludeIds.map((id) => sql`${id}`), sql`, `)})`);
-    }
-
-    return db
-      .select({
-        id: products.id,
-        slug: products.slug,
-        name: products.name,
-        basePrice: products.basePrice,
-        compareAtPrice: products.compareAtPrice,
-        isNew: products.isNew,
-        isFeatured: products.isFeatured,
-        promotionLabel: products.promotionLabel,
-        weight: products.weight,
-        createdAt: products.createdAt,
-        categoryName: categories.name,
-        primaryImageUrl: primaryImage.url,
-        anyImageUrl: anyImage.url,
-      })
-      .from(products)
-      .leftJoin(categories, eq(categories.id, products.categoryId))
-      .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
-      .leftJoin(anyImage, eq(anyImage.productId, products.id))
-      .where(and(...conditions))
-      .orderBy(asc(products.sortOrder), desc(products.createdAt))
-      .limit(take);
-  };
-
-  const featured = await fetchBatch(true, limit, []);
-  const filler = await fetchBatch(
-    false,
-    limit - featured.length,
-    featured.map((r) => r.id),
-  );
-  const rows = [...featured, ...filler];
+  // Featured first, then anything else fills the row — one query, not two
+  // round-trips, since `isFeatured DESC` already gives the old batch order.
+  const rows = await db
+    .select({
+      id: products.id,
+      slug: products.slug,
+      name: products.name,
+      basePrice: products.basePrice,
+      compareAtPrice: products.compareAtPrice,
+      isNew: products.isNew,
+      isFeatured: products.isFeatured,
+      promotionLabel: products.promotionLabel,
+      weight: products.weight,
+      createdAt: products.createdAt,
+      categoryName: categories.name,
+      primaryImageUrl: primaryImage.url,
+      anyImageUrl: anyImage.url,
+    })
+    .from(products)
+    .leftJoin(categories, eq(categories.id, products.categoryId))
+    .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
+    .leftJoin(anyImage, eq(anyImage.productId, products.id))
+    .where(and(eq(products.isActive, true), gte(products.basePrice, "0.01")))
+    .orderBy(
+      desc(products.isFeatured),
+      asc(products.sortOrder),
+      desc(products.createdAt),
+    )
+    .limit(limit);
 
   const mapped: CategoryProductCard[] = rows.map((r) => ({
     id: r.id,

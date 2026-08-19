@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import type { BlogPostCard } from "@/lib/db/queries";
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 
 function formatDate(d: Date | null) {
   const when = d ?? new Date();

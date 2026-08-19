@@ -8,7 +8,7 @@ import { useHydrated } from "@/lib/stores/use-hydrated";
 import { SHIPPING } from "@/lib/constants";
 import { CartViewSkeleton } from "@/components/shop/skeletons";
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 
 export function CartView() {
   const hydrated = useHydrated();

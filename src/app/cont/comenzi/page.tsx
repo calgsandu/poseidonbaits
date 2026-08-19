@@ -12,7 +12,7 @@ export const metadata = {
   ...noIndexMetadata,
 };
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 
 const ORDER_STATUS: Record<
   | "pending"

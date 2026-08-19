@@ -107,7 +107,7 @@ export const categories = pgTable("categories", {
   seoDescription: text("seo_description"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("categories_parent_id_idx").on(t.parentId)]);
 
 // ===== PRODUCTS =====
 export const products = pgTable("products", {
@@ -132,7 +132,11 @@ export const products = pgTable("products", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("products_category_id_idx").on(t.categoryId),
+  index("products_active_category_idx").on(t.isActive, t.categoryId),
+  index("products_active_listing_idx").on(t.isActive, t.isFeatured, t.sortOrder),
+]);
 
 export const productImages = pgTable("product_images", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -146,7 +150,10 @@ export const productImages = pgTable("product_images", {
   isPrimary: boolean("is_primary").notNull().default(false),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [
+  index("product_images_product_id_idx").on(t.productId),
+  index("product_images_primary_idx").on(t.isPrimary, t.productId),
+]);
 
 // ===== VARIANT OPTIONS =====
 export const variantOptionTypes = pgTable("variant_option_types", {
@@ -196,7 +203,7 @@ export const productVariants = pgTable("product_variants", {
   sortOrder: integer("sort_order").notNull().default(0),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("product_variants_product_id_idx").on(t.productId)]);
 
 export const productVariantOptions = pgTable(
   "product_variant_options",
@@ -257,7 +264,10 @@ export const orders = pgTable("orders", {
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   completedAt: timestamp("completed_at", { withTimezone: true }),
-});
+}, (t) => [
+  index("orders_user_id_idx").on(t.userId),
+  index("orders_created_at_idx").on(t.createdAt),
+]);
 
 export const orderItems = pgTable("order_items", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -277,7 +287,7 @@ export const orderItems = pgTable("order_items", {
   totalPrice: decimal("total_price", { precision: 10, scale: 2 }).notNull(),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("order_items_order_id_idx").on(t.orderId)]);
 
 export const orderStatusHistory = pgTable("order_status_history", {
   id: uuid("id").primaryKey().default(sql`gen_random_uuid()`),
@@ -291,7 +301,7 @@ export const orderStatusHistory = pgTable("order_status_history", {
   }),
   note: text("note"),
   createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
+}, (t) => [index("order_status_history_order_id_idx").on(t.orderId)]);
 
 // ===== WISHLIST =====
 export const wishlistItems = pgTable(

@@ -186,10 +186,10 @@ export function Navbar({
         {/* Logo */}
         <Link href="/" className="flex shrink-0 items-center">
           <Image
-            src="/logo.png"
+            src="/logo.webp"
             alt="Poseidon Baits"
-            width={220}
-            height={60}
+            width={240}
+            height={293}
             priority
             className="h-10 w-auto sm:h-12 lg:h-14"
           />

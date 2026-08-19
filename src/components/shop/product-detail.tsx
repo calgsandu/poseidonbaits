@@ -20,7 +20,7 @@ import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 
 type Props = { product: ProductDetail };
 

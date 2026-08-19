@@ -20,7 +20,7 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 const getCachedBlogPostBySlug = cache(getBlogPostBySlug);
 
 function formatDate(d: Date | null) {

@@ -12,7 +12,7 @@ function formatPrice(value: number): string {
 export function PromoCard({ product }: { product: PromotionProduct | null }) {
   if (!product) return null;
 
-  const image = product.imageUrl ?? "/hero1.png";
+  const image = product.imageUrl ?? "/hero1.webp";
   const label = product.promotionLabel ?? "Cel mai bine vândut";
   const description =
     product.promotionDescription ?? product.description ?? null;

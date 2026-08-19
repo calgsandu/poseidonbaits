@@ -27,8 +27,8 @@ const contentSecurityPolicy = [
   "form-action 'self'",
   "img-src 'self' data: blob: https://res.cloudinary.com https://lh3.googleusercontent.com",
   `connect-src 'self'${connectSrcExtra ? ` ${connectSrcExtra}` : ""}`,
-  "font-src 'self' https://fonts.gstatic.com data:",
-  "style-src 'self' 'unsafe-inline' https://fonts.googleapis.com",
+  "font-src 'self' data:",
+  "style-src 'self' 'unsafe-inline'",
   // 'unsafe-eval' is required at runtime (Neon Auth UI / Next chunks use eval);
   // removing it breaks the app in production.
   "script-src 'self' 'unsafe-inline' 'unsafe-eval'",
@@ -37,6 +37,16 @@ const contentSecurityPolicy = [
 ]
   .filter(Boolean)
   .join("; ");
+
+// @font-face lives inside the stylesheet, so the browser would only discover
+// these after the CSS parses. A Link header starts them with the document.
+const fontPreloadHeader = [
+  "/fonts/gothic-a1-400-latin.woff2",
+  "/fonts/gothic-a1-400-latin-ext.woff2",
+  "/fonts/bebas-neue-400-latin.woff2",
+]
+  .map((href) => `<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`)
+  .join(", ");
 
 const nextConfig: NextConfig = {
   allowedDevOrigins: [
@@ -56,6 +66,7 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy.replace(/\s{2,}/g, " ").trim(),
           },
+          { key: "Link", value: fontPreloadHeader },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },

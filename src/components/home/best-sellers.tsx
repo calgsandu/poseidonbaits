@@ -17,7 +17,7 @@ function toCardData(p: CategoryProductCard): ProductCardData {
     variantInfo: p.weight ?? undefined,
     price: p.basePrice,
     compareAtPrice: p.compareAtPrice ?? undefined,
-    image: p.imageUrl ?? "/hero1.png",
+    image: p.imageUrl ?? "/hero1.webp",
     isNew: p.isNew,
     discountLabel: discount,
     weight: p.weight ?? undefined,

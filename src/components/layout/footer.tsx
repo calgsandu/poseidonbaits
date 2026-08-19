@@ -9,10 +9,10 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
       <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 text-center sm:grid-cols-2 sm:text-left lg:grid-cols-4 lg:px-6">
         <div className="flex flex-col items-center sm:items-start">
           <Image
-            src="/logosecundar.png"
+            src="/logosecundar.webp"
             alt="Poseidon Baits"
-            width={200}
-            height={60}
+            width={400}
+            height={152}
             className="h-12 w-auto"
           />
           <p className="mt-4 text-sm leading-relaxed">{SITE.tagline}</p>

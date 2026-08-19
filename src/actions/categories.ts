@@ -1,8 +1,9 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { CATEGORIES_CACHE_TAG } from "@/lib/db/queries";
 import { categories } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
@@ -57,6 +58,7 @@ export async function createCategory(
       .returning({ id: categories.id });
     revalidatePath("/admin/categorii");
     revalidatePath("/");
+    updateTag(CATEGORIES_CACHE_TAG);
     return { ok: true, id: row.id, message: "Categorie creată." };
   } catch (error) {
     console.error(error);
@@ -95,6 +97,7 @@ export async function updateCategory(
       .where(eq(categories.id, id));
     revalidatePath("/admin/categorii");
     revalidatePath("/");
+    updateTag(CATEGORIES_CACHE_TAG);
     return { ok: true, message: "Categorie actualizată." };
   } catch (error) {
     console.error(error);
@@ -112,6 +115,7 @@ export async function deleteCategory(id: number): Promise<ActionResult> {
     await db.delete(categories).where(eq(categories.id, id));
     revalidatePath("/admin/categorii");
     revalidatePath("/");
+    updateTag(CATEGORIES_CACHE_TAG);
     return { ok: true, message: "Categorie ștearsă." };
   } catch (error) {
     console.error(error);

@@ -415,7 +415,7 @@ const boiliesCarligProducts: ProductSeed[] = [
     isPromotion: true,
     promotionLabel: "Bestseller",
     weight: "250 gr",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: boiliesCarligVariants(50),
   },
   {
@@ -426,7 +426,7 @@ const boiliesCarligProducts: ProductSeed[] = [
     basePrice: 50,
     isFeatured: true,
     weight: "250 gr",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: boiliesCarligVariants(52),
   },
   {
@@ -436,7 +436,7 @@ const boiliesCarligProducts: ProductSeed[] = [
     description: "Boilies de cârlig Monster Crab Competition — atractant puternic pentru crap mare.",
     basePrice: 50,
     weight: "250 gr",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     variants: boiliesCarligVariants(52),
   },
   {
@@ -447,7 +447,7 @@ const boiliesCarligProducts: ProductSeed[] = [
     basePrice: 50,
     isNew: true,
     weight: "250 gr",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: boiliesCarligVariants(52),
   },
 ];
@@ -461,7 +461,7 @@ const canepaProducts: ProductSeed[] = [
     description: "Semințe de cânepă crude, 1 kg.",
     basePrice: 75,
     weight: "1 kg",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [{ price: 75, stock: 30, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -471,7 +471,7 @@ const canepaProducts: ProductSeed[] = [
     description: "Semințe de cânepă preparate (fierte și fermentate), 1 kg.",
     basePrice: 78,
     weight: "1 kg",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     variants: [{ price: 78, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -481,7 +481,7 @@ const canepaProducts: ProductSeed[] = [
     description: "Semințe de cânepă preparate cu extract de chilli, 1 kg.",
     basePrice: 78,
     weight: "1 kg",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: [{ price: 78, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -491,7 +491,7 @@ const canepaProducts: ProductSeed[] = [
     description: "Făină de cânepă prăjită — atractant nutritiv puternic, 1 kg.",
     basePrice: 80,
     weight: "1 kg",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [{ price: 80, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
 ];
@@ -533,7 +533,7 @@ const tigernutsUscateProducts: ProductSeed[] = [
     description: "Alune tigrate standard, selectate, uscate.",
     basePrice: 57,
     weight: "1 kg / 20 kg/box",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     variants: [
       { price: 57, stock: 50, options: [{ typeSlug: "tip", value: "Standard" }, { typeSlug: "gramaj", value: "1 kg" }] },
       { price: 54, stock: 5, options: [{ typeSlug: "tip", value: "Standard" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
@@ -546,7 +546,7 @@ const tigernutsUscateProducts: ProductSeed[] = [
     description: "Alune tigrate mixed (amestec dimensiuni), uscate.",
     basePrice: 62,
     weight: "1 kg / 20 kg/box",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: [
       { price: 62, stock: 40, options: [{ typeSlug: "tip", value: "Mixed" }, { typeSlug: "gramaj", value: "1 kg" }] },
       { price: 59, stock: 5, options: [{ typeSlug: "tip", value: "Mixed" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
@@ -559,7 +559,7 @@ const tigernutsUscateProducts: ProductSeed[] = [
     description: "Alune tigrate Large (selectate mari), uscate.",
     basePrice: 0,
     weight: "20 kg/box",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [
       { price: 0, stock: 0, options: [{ typeSlug: "tip", value: "Large" }, { typeSlug: "gramaj", value: "20 kg/box" }] },
     ],
@@ -592,7 +592,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Extract de alune tigrate 1 l — 8 unități per cutie.",
     basePrice: 210,
     weight: "1 l",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: [{ price: 210, stock: 20, options: [{ typeSlug: "gramaj", value: "1 l" }] }],
   },
   {
@@ -602,7 +602,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Făină de alune tigrate, 1 kg.",
     basePrice: 60,
     weight: "1 kg",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [{ price: 60, stock: 30, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -612,7 +612,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Spărtură de alune tigrate Standard, uscate, 1 kg.",
     basePrice: 60,
     weight: "1 kg",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     variants: [{ price: 60, stock: 25, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -622,7 +622,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Mix de alune tigrate preparate (fierte și fermentate), 1 kg.",
     basePrice: 87,
     weight: "1 kg",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: [{ price: 87, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -632,7 +632,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Spărtură de alune tigrate preparate, 1 kg.",
     basePrice: 87,
     weight: "1 kg",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [{ price: 87, stock: 20, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
   {
@@ -642,7 +642,7 @@ const derivateAluneProducts: ProductSeed[] = [
     description: "Mix de semințe preparate (alune tigrate, porumb, cânepă), 1 kg.",
     basePrice: 30,
     weight: "1 kg",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     variants: [{ price: 30, stock: 40, options: [{ typeSlug: "gramaj", value: "1 kg" }] }],
   },
 ];
@@ -745,13 +745,13 @@ const peleteCrapAmurProducts: ProductSeed[] = PELETE_AROMAS.map((aroma, i) => ({
 
 // Pastă Solubilă
 const pastaSolubilaProduse: ProductSeed[] = [
-  { name: "Pastă Solubilă Squid & Cranberry", slug: "pasta-solubila-squid-cranberry", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Cranberry 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
-  { name: "Pastă Solubilă Squid & Prună & Piper Negru", slug: "pasta-solubila-squid-pruna-piper", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Prună & Piper Negru 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero2.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
-  { name: "Pastă Solubilă Monster Crab", slug: "pasta-solubila-monster-crab", categorySlug: "pasta-solubila", description: "Pastă solubilă Monster Crab 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero3.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
-  { name: "Pastă Solubilă Prună", slug: "pasta-solubila-pruna", categorySlug: "pasta-solubila", description: "Pastă solubilă Prună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
-  { name: "Pastă Solubilă Căpșună", slug: "pasta-solubila-capsuna", categorySlug: "pasta-solubila", description: "Pastă solubilă Căpșună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero2.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
-  { name: "Pastă Solubilă Krill", slug: "pasta-solubila-krill", categorySlug: "pasta-solubila", description: "Pastă solubilă Krill 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero3.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
-  { name: "Pastă Solubilă Miere & Usturoi", slug: "pasta-solubila-miere-usturoi", categorySlug: "pasta-solubila", description: "Pastă solubilă Miere & Usturoi 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.png", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Squid & Cranberry", slug: "pasta-solubila-squid-cranberry", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Cranberry 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero1.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Squid & Prună & Piper Negru", slug: "pasta-solubila-squid-pruna-piper", categorySlug: "pasta-solubila", description: "Pastă solubilă Squid & Prună & Piper Negru 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero2.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Monster Crab", slug: "pasta-solubila-monster-crab", categorySlug: "pasta-solubila", description: "Pastă solubilă Monster Crab 250 gr.", basePrice: 0, weight: "250 gr", imageUrl: "/hero3.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "250 gr" }] }] },
+  { name: "Pastă Solubilă Prună", slug: "pasta-solubila-pruna", categorySlug: "pasta-solubila", description: "Pastă solubilă Prună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Căpșună", slug: "pasta-solubila-capsuna", categorySlug: "pasta-solubila", description: "Pastă solubilă Căpșună 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero2.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Krill", slug: "pasta-solubila-krill", categorySlug: "pasta-solubila", description: "Pastă solubilă Krill 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero3.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
+  { name: "Pastă Solubilă Miere & Usturoi", slug: "pasta-solubila-miere-usturoi", categorySlug: "pasta-solubila", description: "Pastă solubilă Miere & Usturoi 1.3 kg.", basePrice: 0, weight: "1.3 kg", imageUrl: "/hero1.webp", variants: [{ price: 0, stock: 10, options: [{ typeSlug: "gramaj", value: "1.3 kg" }] }] },
 ];
 
 // Melasă — subcategorie a Aditivi Lichizi
@@ -777,7 +777,7 @@ const cslProduse: ProductSeed[] = [
     categorySlug: "csl",
     description: "Corn Steep Liquor — atractant proteic puternic.",
     basePrice: 0,
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     variants: [
       { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "250 ml" }] },
       { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "500 ml" }] },
@@ -793,7 +793,7 @@ const siropPorumbProduse: ProductSeed[] = [
     categorySlug: "sirop-porumb",
     description: "Sirop de porumb dulce-atrăgător.",
     basePrice: 0,
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     variants: [
       { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "250 ml" }] },
       { price: 0, stock: 20, options: [{ typeSlug: "volum", value: "500 ml" }] },
@@ -1165,7 +1165,7 @@ Strategia noastră a pornit de la nada. Am folosit boilies de 20 mm pe aroma Squ
 Primele 12 ore au fost slabe. Peștii erau activi dar evitau zona noastră. Am schimbat complet abordarea: am mutat momirea la 80 de metri spre marginea gropii, am redus cantitatea de boilies și am adăugat câteva kilograme de pelete 6 mm.
 
 Schimbarea a funcționat. În următoarele 18 ore am prins 11 crapi, cel mai mare de 14.8 kg. Echipa clasată pe locul 2 a încheiat cu 7 pești și diferență de aproape 20 kg la greutate totală.`,
-    coverImageUrl: "/backgroundcategorii.png",
+    coverImageUrl: "/backgroundcategorii.webp",
     publishedDaysAgo: 2,
     tagSlugs: ["competitii", "capturi"],
   },
@@ -1183,7 +1183,7 @@ Schimbarea a funcționat. În următoarele 18 ore am prins 11 crapi, cel mai mar
 **Toamna** — trecerea. Aici experimentează: 10 mm dimineața, 12 mm după-amiaza.
 
 **Iarna** — pop-up-uri mici, de 8 mm, pe arome discrete (Natural, Porumb). Flotabilitate redusă, fir subțire, răbdare multă.`,
-    coverImageUrl: "/backgroundcategorii.png",
+    coverImageUrl: "/backgroundcategorii.webp",
     publishedDaysAgo: 8,
     tagSlugs: ["ghiduri", "nada"],
   },
@@ -1202,7 +1202,7 @@ Combo-ul folosit de Andrei:
 - Pop-up 12 mm Squid & Cranberry ca "wafter" deasupra cârligului
 
 Andrei, felicitări pentru captură și mulțumim pentru încredere!`,
-    coverImageUrl: "/backgroundcategorii.png",
+    coverImageUrl: "/backgroundcategorii.webp",
     publishedDaysAgo: 15,
     tagSlugs: ["capturi"],
   },
@@ -1224,7 +1224,7 @@ Andrei, felicitări pentru captură și mulțumim pentru încredere!`,
 - Locul 3: 4.000 lei + produse
 
 **Înscrieri:** trimite un email la cup@poseidonbaits.md.`,
-    coverImageUrl: "/backgroundcategorii.png",
+    coverImageUrl: "/backgroundcategorii.webp",
     publishedDaysAgo: 45,
     tagSlugs: ["competitii", "noutati"],
   },
@@ -1300,7 +1300,7 @@ type CatchSeed = {
 const CATCHES: CatchSeed[] = [
   {
     slug: "ion-v-crap-comun-12-4",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     fishType: "Crap comun",
     weight: "12.4 kg",
     caughtBy: "Ion V.",
@@ -1312,7 +1312,7 @@ const CATCHES: CatchSeed[] = [
   },
   {
     slug: "andrei-m-amur-9-8",
-    imageUrl: "/hero3.png",
+    imageUrl: "/hero3.webp",
     fishType: "Amur",
     weight: "9.8 kg",
     caughtBy: "Andrei M.",
@@ -1324,7 +1324,7 @@ const CATCHES: CatchSeed[] = [
   },
   {
     slug: "dumitru-p-novac-7-1",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     fishType: "Novac",
     weight: "7.1 kg",
     caughtBy: "Dumitru P.",
@@ -1336,7 +1336,7 @@ const CATCHES: CatchSeed[] = [
   },
   {
     slug: "andrei-c-crap-18-2",
-    imageUrl: "/hero1.png",
+    imageUrl: "/hero1.webp",
     fishType: "Crap comun",
     weight: "18.2 kg",
     caughtBy: "Andrei C.",
@@ -1349,7 +1349,7 @@ const CATCHES: CatchSeed[] = [
   },
   {
     slug: "vasile-r-crap-oglinda-15-5",
-    imageUrl: "/hero2.png",
+    imageUrl: "/hero2.webp",
     fishType: "Crap oglindă",
     weight: "15.5 kg",
     caughtBy: "Vasile R.",

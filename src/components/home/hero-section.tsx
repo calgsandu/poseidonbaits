@@ -12,7 +12,7 @@ export function HeroSection() {
           className="motion-card group relative col-span-1 aspect-[5/6] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[460px]"
         >
           <Image
-            src="/hero1.png"
+            src="/hero1.webp"
             alt="Produse de cea mai înaltă calitate"
             fill
             priority
@@ -41,7 +41,7 @@ export function HeroSection() {
             className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
           >
             <Image
-              src="/hero2.png"
+              src="/hero2.webp"
               alt="Pop-up Dumbells"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"
@@ -60,7 +60,7 @@ export function HeroSection() {
             className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
           >
             <Image
-              src="/hero3.png"
+              src="/hero3.webp"
               alt="Locul 1 la competiție"
               fill
               sizes="(min-width: 1024px) 40vw, 50vw"

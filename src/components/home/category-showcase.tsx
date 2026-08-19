@@ -13,7 +13,7 @@ export function CategoryShowcase({
     <section className="relative overflow-hidden py-14">
       <div className="absolute inset-0">
         <Image
-          src="/backgroundcategorii.png"
+          src="/backgroundcategorii.webp"
           alt=""
           fill
           sizes="100vw"
@@ -35,7 +35,7 @@ export function CategoryShowcase({
               className="motion-card group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl sm:aspect-square"
             >
               <Image
-                src={cat.imageUrl ?? "/backgroundcategorii.png"}
+                src={cat.imageUrl ?? "/backgroundcategorii.webp"}
                 alt={cat.name}
                 fill
                 sizes="(min-width: 1024px) 33vw, 50vw"

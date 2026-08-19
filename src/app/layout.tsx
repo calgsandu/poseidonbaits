@@ -90,25 +90,24 @@ function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  let navCategories: NavCategory[] = [];
-  let currentUser: Awaited<ReturnType<typeof getCurrentUserWithProfile>> = null;
-  try {
-    currentUser = await getCurrentUserWithProfile();
-  } catch {
-    // Session/DB hiccup (e.g. mid-logout re-render) — render as anonymous
-    // instead of crashing the whole app shell into the global error page.
-    currentUser = null;
-  }
+  // Both round-trips block the whole shell, so never run them back to back.
+  const [userResult, categoriesResult] = await Promise.allSettled([
+    getCurrentUserWithProfile(),
+    getVisibleCategories(),
+  ]);
+
+  // Session/DB hiccup (e.g. mid-logout re-render) — render as anonymous
+  // instead of crashing the whole app shell into the global error page.
+  const currentUser = userResult.status === "fulfilled" ? userResult.value : null;
   const isAdmin =
     currentUser?.profile?.role === "admin" ||
     currentUser?.profile?.role === "super_admin";
 
-  try {
-    const dbCategories = await getVisibleCategories();
-    navCategories = buildNavTree(dbCategories);
-  } catch {
-    // DB unreachable — render with empty nav rather than stale hardcoded data.
-  }
+  // DB unreachable — render with empty nav rather than stale hardcoded data.
+  const navCategories: NavCategory[] =
+    categoriesResult.status === "fulfilled"
+      ? buildNavTree(categoriesResult.value)
+      : [];
 
   return (
     <html

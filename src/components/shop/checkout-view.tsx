@@ -9,7 +9,7 @@ import { useCartStore } from "@/lib/stores/cart-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 import { SHIPPING } from "@/lib/constants";
 
-const PLACEHOLDER = "/backgroundcategorii.png";
+const PLACEHOLDER = "/backgroundcategorii.webp";
 
 type FormState = {
   email: string;
