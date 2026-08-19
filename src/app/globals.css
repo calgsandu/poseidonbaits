@@ -115,9 +115,9 @@
   --duration-180: 300ms;
   --duration-240: 360ms;
   --duration-320: 420ms;
-  --duration-content: 1000ms;
-  --duration-media: 1800ms;
-  --duration-reveal: 900ms;
+  --duration-content: 320ms;
+  --duration-media: 360ms;
+  --duration-reveal: 260ms;
 }
 
 @theme inline {
@@ -380,20 +380,8 @@ textarea.admin-input {
   }
 }
 
-@keyframes motion-fade-in {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
 .motion-reveal {
   animation: motion-reveal var(--duration-reveal) var(--ease-out) both;
-}
-.motion-fade-in {
-  animation: motion-fade-in var(--duration-content) var(--ease-out) both;
 }
 .motion-reveal-list > * {
   animation: motion-reveal var(--duration-reveal) var(--ease-out) both;

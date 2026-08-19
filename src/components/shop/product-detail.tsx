@@ -211,7 +211,7 @@ export function ProductDetail({ product }: Props) {
             alt={images[activeImage]?.alt ?? product.name}
             fill
             sizes="(min-width: 1024px) 50vw, (min-width: 768px) 90vw, 100vw"
-            className="motion-fade-in object-cover"
+            className="object-cover"
             priority
           />
           <button
