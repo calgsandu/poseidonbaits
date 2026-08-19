@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Check,
   ChevronLeft,
@@ -11,6 +11,7 @@ import {
   Plus,
   ShoppingCart,
 } from "lucide-react";
+import cloudinaryLoader from "@/lib/cloudinary-loader";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
 import {
   findMatchingImageIndex,
@@ -88,6 +89,7 @@ export function ProductDetail({ product }: Props) {
     s.items.some((i) => i.slug === product.slug),
   );
   const hydrated = useHydrated();
+  const galleryRef = useRef<HTMLDivElement>(null);
 
   const selectedVariant = useMemo<ProductDetailVariant | null>(() => {
     const fullySelected = product.optionTypes.every(
@@ -186,10 +188,32 @@ export function ProductDetail({ product }: Props) {
     );
   };
 
+  // Switching images swaps the src of a live <img>, and the browser keeps
+  // painting the previous frame until the new file lands. Warming the siblings
+  // at the width the browser already picked makes every switch a cache hit.
+  useEffect(() => {
+    if (images.length < 2) return;
+
+    const warm = () => {
+      const rendered = galleryRef.current?.querySelector("img")?.currentSrc;
+      const width = Number(rendered?.match(/(?:[,/]w_|[?&]w=)(\d+)/)?.[1]);
+      if (!width) return;
+
+      for (const image of images) {
+        const preloader = new window.Image();
+        preloader.src = cloudinaryLoader({ src: image.url, width });
+      }
+    };
+
+    const timeoutId = window.setTimeout(warm, 400);
+    return () => window.clearTimeout(timeoutId);
+  }, [images]);
+
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
       <div className="flex flex-col gap-4">
         <div
+          ref={galleryRef}
           className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none"
           role="group"
           aria-label="Galerie produs"
