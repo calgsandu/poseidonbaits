@@ -63,3 +63,29 @@ export function isImageRuleSupportedByVariants(
     ),
   );
 }
+
+// A variant's photos often look near-identical to the other variant's, so
+// jumping the index alone reads as "nothing happened". Showing only the
+// selected variant's images (plus the untagged ones, which belong to every
+// variant) makes the switch visible in the thumbnails too.
+export function filterImagesBySelection<T extends RuleImage>(
+  images: T[],
+  selected: Record<number, number | null>,
+): T[] {
+  const hasMatch = images.some(
+    (image) =>
+      image.optionValues.length > 0 &&
+      image.optionValues.every(
+        (value) => selected[value.optionTypeId] === value.optionValueId,
+      ),
+  );
+  if (!hasMatch) return images;
+
+  return images.filter(
+    (image) =>
+      image.optionValues.length === 0 ||
+      image.optionValues.every(
+        (value) => selected[value.optionTypeId] === value.optionValueId,
+      ),
+  );
+}

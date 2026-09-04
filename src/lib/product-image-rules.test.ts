@@ -1,6 +1,7 @@
 import assert from "node:assert/strict";
 import test from "node:test";
 import {
+  filterImagesBySelection,
   findMatchingImageIndex,
   getAdjacentImageIndex,
   isImageRuleSupportedByVariants,
@@ -109,5 +110,19 @@ test("rejects values that exist only across different variants", () => {
       variants,
     ),
     false,
+  );
+});
+
+test("keeps only the selected variant's images plus the untagged ones", () => {
+  assert.deepEqual(
+    filterImagesBySelection(images, { 1: 10, 2: null }).map((i) => i.sortOrder),
+    [0, 1],
+  );
+});
+
+test("falls back to the whole gallery when nothing matches", () => {
+  assert.deepEqual(
+    filterImagesBySelection(images, { 1: 99, 2: null }).map((i) => i.sortOrder),
+    [0, 1, 2],
   );
 });

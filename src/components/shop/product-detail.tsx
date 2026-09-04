@@ -14,6 +14,7 @@ import {
 import cloudinaryLoader from "@/lib/cloudinary-loader";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
 import {
+  filterImagesBySelection,
   findMatchingImageIndex,
   getAdjacentImageIndex,
 } from "@/lib/product-image-rules";
@@ -77,9 +78,15 @@ export function ProductDetail({ product }: Props) {
   );
 
   const [selected, setSelected] = useState(initialSelected);
-  const [activeImage, setActiveImage] = useState(
-    () => findMatchingImageIndex(images, initialSelected) ?? 0,
+  // The gallery only ever shows the selected variant's images, so the active
+  // index is an index into `gallery`, not into the full image list.
+  const gallery = useMemo(
+    () => filterImagesBySelection(images, selected),
+    [images, selected],
   );
+  const [activeImage, setActiveImage] = useState(0);
+  const activeIndex = Math.min(activeImage, Math.max(gallery.length - 1, 0));
+  const currentImage = gallery[activeIndex];
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
 
@@ -130,8 +137,7 @@ export function ProductDetail({ product }: Props) {
       [typeId]: selected[typeId] === valueId ? null : valueId,
     };
     setSelected(nextSelection);
-    const matchingImage = findMatchingImageIndex(images, nextSelection);
-    if (matchingImage !== null) setActiveImage(matchingImage);
+    setActiveImage(0);
     setAdded(false);
   };
 
@@ -184,7 +190,7 @@ export function ProductDetail({ product }: Props) {
 
   const navigateImage = (direction: -1 | 1) => {
     setActiveImage((current) =>
-      getAdjacentImageIndex(current, images.length, direction),
+      getAdjacentImageIndex(current, gallery.length, direction),
     );
   };
 
@@ -192,14 +198,14 @@ export function ProductDetail({ product }: Props) {
   // painting the previous frame until the new file lands. Warming the siblings
   // at the width the browser already picked makes every switch a cache hit.
   useEffect(() => {
-    if (images.length < 2) return;
+    if (gallery.length < 2) return;
 
     const warm = () => {
       const rendered = galleryRef.current?.querySelector("img")?.currentSrc;
       const width = Number(rendered?.match(/(?:[,/]w_|[?&]w=)(\d+)/)?.[1]);
       if (!width) return;
 
-      for (const image of images) {
+      for (const image of gallery) {
         const preloader = new window.Image();
         preloader.src = cloudinaryLoader({ src: image.url, width });
       }
@@ -207,7 +213,7 @@ export function ProductDetail({ product }: Props) {
 
     const timeoutId = window.setTimeout(warm, 400);
     return () => window.clearTimeout(timeoutId);
-  }, [images]);
+  }, [gallery]);
 
   return (
     <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
@@ -217,7 +223,7 @@ export function ProductDetail({ product }: Props) {
           className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none"
           role="group"
           aria-label="Galerie produs"
-          tabIndex={images.length > 1 ? 0 : undefined}
+          tabIndex={gallery.length > 1 ? 0 : undefined}
           onKeyDown={(event) => {
             if (event.key === "ArrowLeft") {
               event.preventDefault();
@@ -230,9 +236,9 @@ export function ProductDetail({ product }: Props) {
           }}
         >
           <Image
-            key={images[activeImage]?.url ?? PLACEHOLDER}
-            src={images[activeImage]?.url ?? PLACEHOLDER}
-            alt={images[activeImage]?.alt ?? product.name}
+            key={currentImage?.url ?? PLACEHOLDER}
+            src={currentImage?.url ?? PLACEHOLDER}
+            alt={currentImage?.alt ?? product.name}
             fill
             sizes="(min-width: 1024px) 50vw, (min-width: 768px) 90vw, 100vw"
             className="object-cover"
@@ -276,7 +282,7 @@ export function ProductDetail({ product }: Props) {
               </span>
             )}
           </div>
-          {images.length > 1 && (
+          {gallery.length > 1 && (
             <>
               <button
                 type="button"
@@ -297,16 +303,16 @@ export function ProductDetail({ product }: Props) {
             </>
           )}
         </div>
-        {images.length > 1 && (
+        {gallery.length > 1 && (
           <div className="flex flex-wrap justify-center gap-3">
-            {images.map((img, i) => (
+            {gallery.map((img, i) => (
               <button
                 key={img.url + i}
                 type="button"
                 onClick={() => setActiveImage(i)}
                 aria-label={`Imaginea ${i + 1}`}
                 className={`motion-press relative h-20 w-20 overflow-hidden rounded-xl ring-2 ${
-                  i === activeImage
+                  i === activeIndex
                     ? "ring-[var(--color-secondary)]"
                     : "ring-black/10 hover:ring-black/30"
                 }`}
