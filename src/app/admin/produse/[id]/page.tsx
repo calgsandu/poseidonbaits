@@ -80,11 +80,15 @@ export default async function EditProductPage({
       })),
   }));
 
-  let optionTypes: {
+  type AdminOptionType = {
     id: number;
     name: string;
     values: { id: number; value: string }[];
-  }[] = [];
+  };
+  // Toate tipurile categoriei — necesare ca să poți crea prima variantă.
+  let optionTypes: AdminOptionType[] = [];
+  // Doar valorile folosite deja de variantele produsului — pentru regulile de imagini.
+  let imageOptionTypes: AdminOptionType[] = [];
 
   if (product.categoryId) {
     const typeRows = await db
@@ -110,8 +114,7 @@ export default async function EditProductPage({
           asc(variantOptionValues.sortOrder),
           asc(variantOptionValues.value),
         );
-      // Restrânge la valorile care apar în variantele acestui produs,
-      // nu toată categoria.
+      // Valorile care apar în variantele acestui produs (doar pt. imagini).
       const usedValueRows = await db
         .select({ optionValueId: productVariantOptions.optionValueId })
         .from(productVariantOptions)
@@ -123,13 +126,17 @@ export default async function EditProductPage({
       const usedValueIds = new Set(
         usedValueRows.map((row) => row.optionValueId),
       );
-      optionTypes = typeRows
+      optionTypes = typeRows.map((t) => ({
+        id: t.id,
+        name: t.name,
+        values: valueRows
+          .filter((v) => v.optionTypeId === t.id)
+          .map((v) => ({ id: v.id, value: v.value })),
+      }));
+      imageOptionTypes = optionTypes
         .map((t) => ({
-          id: t.id,
-          name: t.name,
-          values: valueRows
-            .filter((v) => v.optionTypeId === t.id && usedValueIds.has(v.id))
-            .map((v) => ({ id: v.id, value: v.value })),
+          ...t,
+          values: t.values.filter((v) => usedValueIds.has(v.id)),
         }))
         .filter((t) => t.values.length > 0);
     }
@@ -189,7 +196,7 @@ export default async function EditProductPage({
           id={product.id}
           categories={cats}
           images={images}
-          imageOptionTypes={optionTypes}
+          imageOptionTypes={imageOptionTypes}
           initialValues={{
             name: product.name,
             slug: product.slug,
