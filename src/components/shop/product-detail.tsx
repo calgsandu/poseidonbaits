@@ -18,6 +18,7 @@ import {
   findMatchingImageIndex,
   getAdjacentImageIndex,
 } from "@/lib/product-image-rules";
+import { dropIncompleteVariants, pickVariant } from "@/lib/variant-selection";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -32,30 +33,26 @@ function formatPrice(value: number): string {
   }).format(value);
 }
 
-function matchesSelection(
-  variant: ProductDetailVariant,
-  selected: Record<number, number | null>,
-): boolean {
-  for (const [typeIdStr, valueId] of Object.entries(selected)) {
-    if (valueId === null) continue;
-    const typeId = Number(typeIdStr);
-    const opt = variant.options.find((o) => o.typeId === typeId);
-    if (!opt || opt.valueId !== valueId) return false;
-  }
-  return true;
-}
-
 export function ProductDetail({ product }: Props) {
-  const firstVariant = product.variants[0];
-  const initialSelected = useMemo<Record<number, number | null>>(() => {
+  // The selection is always a real variant, so there is no dead-end combination
+  // the customer would have to deselect their way out of.
+  const variants = useMemo(
+    () => dropIncompleteVariants(product.variants),
+    [product.variants],
+  );
+  const [variantId, setVariantId] = useState(variants[0]?.id ?? null);
+  const [recentTypeIds, setRecentTypeIds] = useState<number[]>([]);
+  const selectedVariant: ProductDetailVariant | null =
+    variants.find((v) => v.id === variantId) ?? variants[0] ?? null;
+  const selected = useMemo<Record<number, number | null>>(() => {
     const obj: Record<number, number | null> = {};
     for (const t of product.optionTypes) {
-      obj[t.typeId] = firstVariant?.options.find(
-        (o) => o.typeId === t.typeId,
-      )?.valueId ?? null;
+      obj[t.typeId] =
+        selectedVariant?.options.find((o) => o.typeId === t.typeId)?.valueId ??
+        null;
     }
     return obj;
-  }, [product.optionTypes, firstVariant]);
+  }, [product.optionTypes, selectedVariant]);
 
   const images = useMemo(
     () =>
@@ -77,7 +74,6 @@ export function ProductDetail({ product }: Props) {
     [product.images, product.name],
   );
 
-  const [selected, setSelected] = useState(initialSelected);
   // The gallery only ever shows the selected variant's images, so the active
   // index is an index into `gallery`, not into the full image list.
   const gallery = useMemo(
@@ -98,16 +94,6 @@ export function ProductDetail({ product }: Props) {
   const hydrated = useHydrated();
   const galleryRef = useRef<HTMLDivElement>(null);
 
-  const selectedVariant = useMemo<ProductDetailVariant | null>(() => {
-    const fullySelected = product.optionTypes.every(
-      (t) => selected[t.typeId] !== null && selected[t.typeId] !== undefined,
-    );
-    if (!fullySelected || product.variants.length === 0) return null;
-    return (
-      product.variants.find((v) => matchesSelection(v, selected)) ?? null
-    );
-  }, [product.optionTypes, product.variants, selected]);
-
   const price =
     selectedVariant && selectedVariant.price > 0
       ? selectedVariant.price
@@ -124,19 +110,20 @@ export function ProductDetail({ product }: Props) {
     !isDiscounted && product.promotionLabel ? product.promotionLabel : null;
 
   const maxStock = selectedVariant?.stock ?? 99;
-  const inStock = selectedVariant ? selectedVariant.stock > 0 : false;
+  const soldOut = selectedVariant !== null && selectedVariant.stock <= 0;
 
-  const isValueDisabled = (typeId: number, valueId: number): boolean => {
-    const probe: Record<number, number | null> = { ...selected, [typeId]: valueId };
-    return !product.variants.some((v) => matchesSelection(v, probe));
-  };
-
-  const toggleValue = (typeId: number, valueId: number) => {
-    const nextSelection = {
-      ...selected,
-      [typeId]: selected[typeId] === valueId ? null : valueId,
-    };
-    setSelected(nextSelection);
+  const selectValue = (typeId: number, valueId: number) => {
+    if (!selectedVariant || selected[typeId] === valueId) return;
+    const next = pickVariant(
+      variants,
+      selectedVariant,
+      typeId,
+      valueId,
+      recentTypeIds,
+    );
+    setVariantId(next.id);
+    setRecentTypeIds((ids) => [typeId, ...ids.filter((id) => id !== typeId)]);
+    setQuantity((q) => Math.max(1, Math.min(q, next.stock)));
     setActiveImage(0);
     setAdded(false);
   };
@@ -154,7 +141,7 @@ export function ProductDetail({ product }: Props) {
     : null;
 
   const onAddToCart = () => {
-    if (product.variants.length > 0 && (!selectedVariant || !inStock)) return;
+    if (soldOut) return;
     addToCart({
       productId: product.id,
       variantId: selectedVariant?.id ?? null,
@@ -381,19 +368,16 @@ export function ProductDetail({ product }: Props) {
               <div className="flex flex-wrap gap-2">
                 {t.values.map((v) => {
                   const isSelected = currentValueId === v.id;
-                  const disabled = !isSelected && isValueDisabled(t.typeId, v.id);
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      disabled={disabled}
-                      onClick={() => toggleValue(t.typeId, v.id)}
+                      aria-pressed={isSelected}
+                      onClick={() => selectValue(t.typeId, v.id)}
                       className={`motion-press rounded-full border px-4 py-2 text-sm font-semibold ${
                         isSelected
                           ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                          : disabled
-                            ? "cursor-not-allowed border-black/10 bg-white text-[var(--color-text-muted)] line-through opacity-50"
-                            : "border-black/10 bg-white text-[var(--color-primary)] hover:border-[var(--color-primary)]"
+                          : "border-black/10 bg-white text-[var(--color-primary)] hover:border-[var(--color-primary)]"
                       }`}
                     >
                       {v.value}
@@ -404,12 +388,6 @@ export function ProductDetail({ product }: Props) {
             </div>
           );
         })}
-
-        {product.variants.length > 0 && !selectedVariant && (
-          <p className="text-sm text-rose-600">
-            Această combinație nu este disponibilă. Alege alte opțiuni.
-          </p>
-        )}
 
         <div className="flex flex-wrap items-center gap-3">
           <div className="flex items-center rounded-full border border-black/10 bg-white">
@@ -436,9 +414,7 @@ export function ProductDetail({ product }: Props) {
 
           <button
             type="button"
-            disabled={
-              product.variants.length > 0 && (!selectedVariant || !inStock)
-            }
+            disabled={soldOut}
             onClick={onAddToCart}
             className={`motion-press flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm ${
               added
@@ -451,6 +427,8 @@ export function ProductDetail({ product }: Props) {
                 <Check className="h-4 w-4" />
                 Adăugat în coș
               </>
+            ) : soldOut ? (
+              "Stoc epuizat"
             ) : (
               <>
                 <ShoppingCart className="h-4 w-4" />
