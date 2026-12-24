@@ -1,7 +1,8 @@
 import { z } from "zod";
+import { SITE_PAGES } from "@/lib/site-pages";
 
 // Editor HTML: the tags count too, so allow more than the visible text needs.
-export const richTextSchema = z
+const richTextSchema = z
   .string()
   .trim()
   .max(20000, "Textul este prea lung.");
@@ -113,6 +114,14 @@ export const catchFormSchema = z.object({
 });
 
 export type CatchFormInput = z.infer<typeof catchFormSchema>;
+
+export const sitePageFormSchema = z.object({
+  slug: z.enum(SITE_PAGES.map((page) => page.slug)),
+  content: richTextSchema.min(1, "Scrie un text."),
+  announce: z.boolean(),
+});
+
+export type SitePageFormInput = z.infer<typeof sitePageFormSchema>;
 
 export const settingUpdateSchema = z.object({
   key: z.string().trim().min(1).max(100),

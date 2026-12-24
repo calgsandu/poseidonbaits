@@ -3,6 +3,7 @@ import { asc, desc, eq } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { blogPosts, categories, products } from "@/lib/db/schema";
 import { absoluteUrl } from "@/lib/seo";
+import { SITE_PAGES } from "@/lib/site-pages";
 
 const STATIC_ROUTES: Array<{
   path: string;
@@ -12,16 +13,11 @@ const STATIC_ROUTES: Array<{
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/magazin", priority: 0.9, changeFrequency: "daily" },
   { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
-  { path: "/despre-noi", priority: 0.5, changeFrequency: "monthly" },
-  { path: "/livrare", priority: 0.4, changeFrequency: "monthly" },
-  { path: "/retururi", priority: 0.4, changeFrequency: "monthly" },
-  { path: "/termeni-si-conditii", priority: 0.3, changeFrequency: "monthly" },
-  {
-    path: "/politica-de-confidentialitate",
-    priority: 0.3,
-    changeFrequency: "monthly",
-  },
-  { path: "/politica-cookies", priority: 0.3, changeFrequency: "monthly" },
+  ...SITE_PAGES.map(({ slug }) => ({
+    path: `/${slug}`,
+    priority: 0.4,
+    changeFrequency: "monthly" as const,
+  })),
 ];
 
 export const revalidate = 3600;

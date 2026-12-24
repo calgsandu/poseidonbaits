@@ -5,6 +5,7 @@ import { StoreSync } from "@/components/auth/store-sync";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
+import { getPageNotices } from "@/lib/db/site-pages";
 import type { NavCategory } from "@/lib/constants";
 import {
   absoluteUrl,
@@ -90,10 +91,11 @@ function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
 export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
-  // Both round-trips block the whole shell, so never run them back to back.
-  const [userResult, categoriesResult] = await Promise.allSettled([
+  // These round-trips block the whole shell, so never run them back to back.
+  const [userResult, categoriesResult, noticesResult] = await Promise.allSettled([
     getCurrentUserWithProfile(),
     getVisibleCategories(),
+    getPageNotices(),
   ]);
 
   // Session/DB hiccup (e.g. mid-logout re-render) — render as anonymous
@@ -108,6 +110,8 @@ export default async function RootLayout({
     categoriesResult.status === "fulfilled"
       ? buildNavTree(categoriesResult.value)
       : [];
+  const pageNotices =
+    noticesResult.status === "fulfilled" ? noticesResult.value : [];
 
   return (
     <html
@@ -119,7 +123,11 @@ export default async function RootLayout({
       <body className="flex min-h-full flex-col bg-[var(--color-primary)] text-white">
         <AuthProvider>
           <StoreSync />
-          <SiteChrome categories={navCategories} isAdmin={isAdmin}>
+          <SiteChrome
+            categories={navCategories}
+            isAdmin={isAdmin}
+            pageNotices={pageNotices}
+          >
             {children}
           </SiteChrome>
         </AuthProvider>

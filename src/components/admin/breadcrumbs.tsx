@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { ChevronRight } from "lucide-react";
+import { findSitePage } from "@/lib/site-pages";
 
 const SEGMENT_LABELS: Record<string, string> = {
   admin: "Admin",
@@ -13,7 +14,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   utilizatori: "Utilizatori",
   blog: "Blog",
   galerie: "Galerie",
-  "despre-noi": "Despre noi",
+  pagini: "Pagini",
   setari: "Setări",
   nou: "Adaugă",
 };
@@ -28,7 +29,7 @@ function labelFor(segment: string, index: number, all: string[]): string {
     if (parent === "utilizatori") return "Profil";
     return "Detalii";
   }
-  return decodeURIComponent(segment);
+  return findSitePage(segment)?.title ?? decodeURIComponent(segment);
 }
 
 export function AdminBreadcrumbs() {

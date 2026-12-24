@@ -1,7 +1,7 @@
-import { asc, ne } from "drizzle-orm";
-import { ABOUT_SETTING_KEY } from "@/lib/about-page";
+import { asc, notLike } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
+import { PAGE_KEYS_PATTERN } from "@/lib/db/site-pages";
 import { PageHeader } from "@/components/admin/ui";
 import { SettingsEditor } from "@/components/admin/settings-editor";
 
@@ -27,8 +27,8 @@ export default async function AdminSettingsPage() {
   const rows = await db
     .select()
     .from(siteSettings)
-    // Edited on its own page, not as a raw value.
-    .where(ne(siteSettings.key, ABOUT_SETTING_KEY))
+    // Page texts are edited under Pagini, not as raw values.
+    .where(notLike(siteSettings.key, PAGE_KEYS_PATTERN))
     .orderBy(asc(siteSettings.key));
 
   return (

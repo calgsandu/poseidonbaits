@@ -1,16 +1,25 @@
 "use client";
 
 import { useState, useTransition } from "react";
-import { saveAboutPage } from "@/actions/settings";
+import { saveSitePage } from "@/actions/site-pages";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   FormSection,
   PrimaryButton,
   StickyActionBar,
 } from "@/components/admin/ui";
+import { Checkbox } from "@/components/ui/checkbox";
+import type { SitePage } from "@/lib/site-pages";
 
-export function AboutForm({ initialContent }: { initialContent: string }) {
+export function SitePageForm({
+  page,
+  initialContent,
+}: {
+  page: SitePage;
+  initialContent: string;
+}) {
   const [content, setContent] = useState(initialContent);
+  const [announce, setAnnounce] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(
     null,
   );
@@ -19,17 +28,29 @@ export function AboutForm({ initialContent }: { initialContent: string }) {
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setResult(null);
-    startTransition(async () => setResult(await saveAboutPage(content)));
+    startTransition(async () => {
+      const next = await saveSitePage({ slug: page.slug, content, announce });
+      setResult(next);
+      // The next small fix should not notify everyone again by accident.
+      if (next.ok) setAnnounce(false);
+    });
   }
 
   return (
     <form onSubmit={onSubmit} className="space-y-6">
       <FormSection title="Conținut">
         <RichTextEditor
-          label="Textul paginii Despre noi"
+          label={`Textul paginii ${page.title}`}
           value={initialContent}
           onChange={setContent}
           minHeight="20rem"
+        />
+        <Checkbox
+          id="announce"
+          label="Anunță clienții"
+          description={`Fiecare vizitator vede o dată popup-ul „Am modificat: ${page.title}”. Lasă nebifat pentru corecturi mici.`}
+          checked={announce}
+          onChange={(e) => setAnnounce(e.target.checked)}
         />
         {result && (
           <p
@@ -47,7 +68,7 @@ export function AboutForm({ initialContent }: { initialContent: string }) {
 
       <StickyActionBar>
         <a
-          href="/despre-noi"
+          href={`/${page.slug}`}
           target="_blank"
           className="px-3 text-sm font-semibold text-[var(--color-primary)] hover:underline"
         >
