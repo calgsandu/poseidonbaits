@@ -1,4 +1,5 @@
-import { asc } from "drizzle-orm";
+import { asc, ne } from "drizzle-orm";
+import { ABOUT_SETTING_KEY } from "@/lib/about-page";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import { PageHeader } from "@/components/admin/ui";
@@ -26,6 +27,8 @@ export default async function AdminSettingsPage() {
   const rows = await db
     .select()
     .from(siteSettings)
+    // Edited on its own page, not as a raw value.
+    .where(ne(siteSettings.key, ABOUT_SETTING_KEY))
     .orderBy(asc(siteSettings.key));
 
   return (

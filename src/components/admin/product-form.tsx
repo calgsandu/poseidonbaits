@@ -19,6 +19,7 @@ import {
   type ProductImage,
   type ProductImageOptionType,
 } from "@/components/admin/product-images-manager";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   createProduct,
   deleteProduct,
@@ -161,13 +162,11 @@ export function ProductForm({
               />
             </Field>
 
-            <Field label="Descriere" htmlFor="description">
-              <textarea
-                id="description"
-                rows={5}
-                className={inputClass}
+            <Field label="Descriere" error={fieldErrors.description?.[0]}>
+              <RichTextEditor
+                label="Descriere"
                 value={values.description ?? ""}
-                onChange={(e) => setField("description", e.target.value)}
+                onChange={(html) => setField("description", html)}
               />
             </Field>
           </FormSection>

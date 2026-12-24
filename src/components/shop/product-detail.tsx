@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import {
   Check,
   ChevronLeft,
@@ -25,7 +25,11 @@ import { useHydrated } from "@/lib/stores/use-hydrated";
 
 const PLACEHOLDER = "/backgroundcategorii.webp";
 
-type Props = { product: ProductDetail };
+type Props = {
+  product: ProductDetail;
+  /** Rendered on the server, where the HTML is sanitized. */
+  description?: ReactNode;
+};
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat("ro-MD", {
@@ -33,7 +37,7 @@ function formatPrice(value: number): string {
   }).format(value);
 }
 
-export function ProductDetail({ product }: Props) {
+export function ProductDetail({ product, description }: Props) {
   // The selection is always a real variant, so there is no dead-end combination
   // the customer would have to deselect their way out of.
   const variants = useMemo(
@@ -441,14 +445,12 @@ export function ProductDetail({ product }: Props) {
 
       </div>
 
-      {product.description && (
+      {description && (
         <div className="border-t border-black/10 pt-6 lg:col-span-2">
           <h2 className="font-display mb-3 text-lg uppercase tracking-wide text-[var(--color-primary)]">
             Descriere
           </h2>
-          <p className="whitespace-pre-line text-sm leading-relaxed text-[var(--color-primary)]/90 lg:max-w-5xl lg:text-lg lg:leading-8">
-            {product.description}
-          </p>
+          {description}
         </div>
       )}
     </div>

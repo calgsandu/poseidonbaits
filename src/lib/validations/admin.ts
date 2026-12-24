@@ -1,5 +1,11 @@
 import { z } from "zod";
 
+// Editor HTML: the tags count too, so allow more than the visible text needs.
+export const richTextSchema = z
+  .string()
+  .trim()
+  .max(20000, "Textul este prea lung.");
+
 const slugRegex = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 export const slugSchema = z
@@ -43,7 +49,7 @@ export type OptionValueFormInput = z.infer<typeof optionValueFormSchema>;
 export const productFormSchema = z.object({
   name: z.string().trim().min(2, "Numele este obligatoriu.").max(255),
   slug: slugSchema,
-  description: z.string().trim().max(5000).optional().or(z.literal("")),
+  description: richTextSchema.optional(),
   categoryId: z
     .union([z.coerce.number().int().positive(), z.literal("")])
     .optional(),

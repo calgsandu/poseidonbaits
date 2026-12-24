@@ -6,7 +6,9 @@ import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
+import { ABOUT_SETTING_KEY } from "@/lib/about-page";
 import {
+  richTextSchema,
   settingUpdateSchema,
   type SettingUpdateInput,
 } from "@/lib/validations/admin";
@@ -53,6 +55,33 @@ export async function upsertSetting(
     revalidatePath("/admin/setari");
     revalidatePath("/");
     return { ok: true, message: "Setare salvată." };
+  } catch (error) {
+    console.error(error);
+    return { ok: false, message: "Eroare la salvare." };
+  }
+}
+
+export async function saveAboutPage(content: string): Promise<Result> {
+  const currentUser = await requireAdmin();
+  const limit = await requireRateLimit("adminWrite", {
+    identifier: `user:${currentUser.session.user.id}`,
+  });
+  if (!limit.success) return { ok: false, message: limit.message };
+  const parsed = richTextSchema.min(1, "Scrie un text.").safeParse(content);
+  if (!parsed.success) {
+    return { ok: false, message: parsed.error.issues[0].message };
+  }
+
+  try {
+    await db
+      .insert(siteSettings)
+      .values({ key: ABOUT_SETTING_KEY, value: parsed.data })
+      .onConflictDoUpdate({
+        target: siteSettings.key,
+        set: { value: parsed.data, updatedAt: new Date() },
+      });
+    revalidatePath("/despre-noi");
+    return { ok: true, message: "Pagina a fost salvată." };
   } catch (error) {
     console.error(error);
     return { ok: false, message: "Eroare la salvare." };

@@ -13,6 +13,7 @@ const SEGMENT_LABELS: Record<string, string> = {
   utilizatori: "Utilizatori",
   blog: "Blog",
   galerie: "Galerie",
+  "despre-noi": "Despre noi",
   setari: "Setări",
   nou: "Adaugă",
 };

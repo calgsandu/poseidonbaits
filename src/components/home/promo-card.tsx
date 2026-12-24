@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { PromotionProduct } from "@/lib/db/queries";
+import { toPlainText } from "@/lib/rich-text";
 
 function formatPrice(value: number): string {
   return new Intl.NumberFormat("ro-MD", {
@@ -15,7 +16,7 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
   const image = product.imageUrl ?? "/hero1.webp";
   const label = product.promotionLabel ?? "Cel mai bine vândut";
   const description =
-    product.promotionDescription ?? product.description ?? null;
+    product.promotionDescription ?? toPlainText(product.description);
   const hasDiscount = Boolean(
     product.compareAtPrice && product.compareAtPrice > product.basePrice,
   );

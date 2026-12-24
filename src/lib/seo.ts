@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { SITE } from "@/lib/constants";
+import { toPlainText } from "@/lib/rich-text";
 
 export const DEFAULT_SEO_TITLE = "Poseidon Baits";
 export const SEO_TITLE_TEMPLATE = "%s — Poseidon Baits";
@@ -68,6 +69,6 @@ export const noIndexMetadata: Pick<Metadata, "robots"> = {
 };
 
 export function truncateDescription(value: string | null | undefined, fallback = DEFAULT_SEO_DESCRIPTION) {
-  const text = value?.replace(/\s+/g, " ").trim() || fallback;
+  const text = toPlainText(value).replace(/\s+/g, " ").trim() || fallback;
   return text.length > 160 ? `${text.slice(0, 157).trim()}...` : text;
 }

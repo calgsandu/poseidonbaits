@@ -13,6 +13,7 @@ import {
   Users,
   FileText,
   Images,
+  Info,
   Settings,
   Menu,
   X,
@@ -53,6 +54,7 @@ const NAV_SECTIONS: { title: string | null; items: NavItem[] }[] = [
     items: [
       { href: "/admin/blog", label: "Blog", icon: FileText },
       { href: "/admin/galerie", label: "Galerie", icon: Images },
+      { href: "/admin/despre-noi", label: "Despre noi", icon: Info },
     ],
   },
   {

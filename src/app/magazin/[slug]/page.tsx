@@ -4,6 +4,7 @@ import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProductDetail } from "@/components/shop/product-detail";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { RichText } from "@/components/ui/rich-text";
 import { getProductBySlug, getRelatedProducts } from "@/lib/db/queries";
 import {
   absoluteUrl,
@@ -132,7 +133,17 @@ export default async function ProductPage({ params }: PageProps) {
         </nav>
 
         <div>
-          <ProductDetail product={product} />
+          <ProductDetail
+            product={product}
+            description={
+              product.description ? (
+                <RichText
+                  value={product.description}
+                  className="text-sm leading-relaxed text-[var(--color-primary)]/90 lg:max-w-5xl lg:text-lg lg:leading-8"
+                />
+              ) : null
+            }
+          />
         </div>
 
         {related.length > 0 && (

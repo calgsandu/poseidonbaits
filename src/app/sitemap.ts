@@ -12,6 +12,7 @@ const STATIC_ROUTES: Array<{
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/magazin", priority: 0.9, changeFrequency: "daily" },
   { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/despre-noi", priority: 0.5, changeFrequency: "monthly" },
   { path: "/livrare", priority: 0.4, changeFrequency: "monthly" },
   { path: "/retururi", priority: 0.4, changeFrequency: "monthly" },
   { path: "/termeni-si-conditii", priority: 0.3, changeFrequency: "monthly" },
