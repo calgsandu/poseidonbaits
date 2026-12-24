@@ -1,11 +1,13 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { SHIPPING_CACHE_TAG } from "@/lib/db/queries";
 import { siteSettings } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
+import { isShippingSetting, parseShippingAmount } from "@/lib/shipping";
 import { ABOUT_SETTING_KEY } from "@/lib/about-page";
 import {
   richTextSchema,
@@ -30,6 +32,10 @@ export async function upsertSetting(
 
   const { key, value, type } = parsed.data;
 
+  // An unusable price would be ignored silently, and customers charged another one.
+  if (isShippingSetting(key) && parseShippingAmount(value) === null) {
+    return { ok: false, message: "Scrie un preț în lei, de exemplu 50 sau 49.99." };
+  }
   if (type === "number" && value.trim() && Number.isNaN(Number(value))) {
     return { ok: false, message: "Valoarea trebuie să fie un număr." };
   }
@@ -52,6 +58,7 @@ export async function upsertSetting(
         target: siteSettings.key,
         set: { value, type, updatedAt: new Date() },
       });
+    if (isShippingSetting(key)) updateTag(SHIPPING_CACHE_TAG);
     revalidatePath("/admin/setari");
     revalidatePath("/");
     return { ok: true, message: "Setare salvată." };
@@ -96,6 +103,7 @@ export async function deleteSetting(key: string): Promise<Result> {
   if (!limit.success) return { ok: false, message: limit.message };
   try {
     await db.delete(siteSettings).where(eq(siteSettings.key, key));
+    if (isShippingSetting(key)) updateTag(SHIPPING_CACHE_TAG);
     revalidatePath("/admin/setari");
     revalidatePath("/");
     return { ok: true, message: "Setare ștearsă." };

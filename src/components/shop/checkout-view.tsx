@@ -7,7 +7,7 @@ import { useState, useTransition } from "react";
 import { placeOrder } from "@/actions/orders";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
-import { SHIPPING } from "@/lib/constants";
+import { getShippingCost, type ShippingRates } from "@/lib/shipping";
 
 const PLACEHOLDER = "/backgroundcategorii.webp";
 
@@ -34,16 +34,18 @@ const emptyForm: FormState = {
 };
 
 type CheckoutViewProps = {
+  shipping: ShippingRates;
   initialValues?: FormState | null;
   isAuthenticated?: boolean;
   hasDefaultAddress?: boolean;
 };
 
 export function CheckoutView({
+  shipping,
   initialValues,
   isAuthenticated = false,
   hasDefaultAddress = false,
-}: CheckoutViewProps = {}) {
+}: CheckoutViewProps) {
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
   const clear = useCartStore((s) => s.clear);
@@ -95,8 +97,8 @@ export function CheckoutView({
   }
 
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-  const freeShipping = subtotal >= SHIPPING.freeThreshold;
-  const shippingCost = freeShipping ? 0 : SHIPPING.defaultCost;
+  const shippingCost = getShippingCost(subtotal, shipping);
+  const freeShipping = shippingCost === 0;
   const total = subtotal + shippingCost;
 
   const onSubmit = (e: React.FormEvent) => {
@@ -128,6 +130,7 @@ export function CheckoutView({
         quantity: i.quantity,
         optionsLabel: i.optionsLabel,
       })),
+      shownShipping: shipping,
     };
 
     startTransition(async () => {
@@ -135,6 +138,8 @@ export function CheckoutView({
       if (!result.ok) {
         setError(result.error);
         setIsSubmitting(false);
+        // The shipping price may be what changed: load the current one.
+        router.refresh();
         return;
       }
       clear();

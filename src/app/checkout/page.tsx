@@ -1,6 +1,7 @@
 import { CheckoutView } from "@/components/shop/checkout-view";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getDefaultAddressForUser } from "@/lib/db/account-queries";
+import { getShippingRates } from "@/lib/db/queries";
 import { noIndexMetadata } from "@/lib/seo";
 
 export const dynamic = "force-dynamic";
@@ -11,7 +12,10 @@ export const metadata = {
 };
 
 export default async function CheckoutPage() {
-  const currentUser = await getCurrentUserWithProfile();
+  const [currentUser, shipping] = await Promise.all([
+    getCurrentUserWithProfile(),
+    getShippingRates(),
+  ]);
   const defaultAddress = currentUser
     ? await getDefaultAddressForUser(currentUser.session.user.id)
     : null;
@@ -39,6 +43,7 @@ export default async function CheckoutPage() {
 
         <div className="mt-8">
           <CheckoutView
+            shipping={shipping}
             initialValues={initialValues}
             isAuthenticated={!!currentUser}
             hasDefaultAddress={!!defaultAddress}

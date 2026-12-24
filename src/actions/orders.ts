@@ -3,7 +3,8 @@
 import { randomBytes, randomInt } from "crypto";
 import { and, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
-import { db } from "@/lib/db";
+import { db, withTransaction } from "@/lib/db";
+import { getShippingRates } from "@/lib/db/queries";
 import {
   addresses,
   orderItems,
@@ -12,9 +13,9 @@ import {
   productVariants,
   products,
 } from "@/lib/db/schema";
-import { SHIPPING } from "@/lib/constants";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
+import { getShippingCost } from "@/lib/shipping";
 import {
   sendAdminOrderNotification,
   sendOrderConfirmationEmail,
@@ -45,6 +46,11 @@ const placeOrderSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable(),
   saveAddress: z.boolean().optional().default(false),
   items: z.array(cartItemSchema).min(1, "Coșul este gol"),
+  // What the customer saw. Only compared with the real rates, never charged.
+  shownShipping: z.object({
+    defaultCost: z.number(),
+    freeThreshold: z.number(),
+  }),
 });
 
 export type PlaceOrderInput = z.infer<typeof placeOrderSchema>;
@@ -173,8 +179,18 @@ export async function placeOrder(
     });
   }
 
-  const freeShipping = subtotal >= SHIPPING.freeThreshold;
-  const shippingCost = freeShipping ? 0 : SHIPPING.defaultCost;
+  const shipping = await getShippingRates();
+  if (
+    shipping.defaultCost !== input.shownShipping.defaultCost ||
+    shipping.freeThreshold !== input.shownShipping.freeThreshold
+  ) {
+    return {
+      ok: false,
+      error:
+        "Costul livrării s-a schimbat între timp. Verifică totalul și trimite din nou comanda.",
+    };
+  }
+  const shippingCost = getShippingCost(subtotal, shipping);
   const total = subtotal + shippingCost;
 
   const orderNumber = generateOrderNumber();
@@ -187,7 +203,7 @@ export async function placeOrder(
   };
 
   try {
-    inserted = await db.transaction(async (tx) => {
+    inserted = await withTransaction(async (tx) => {
       const [order] = await tx
         .insert(orders)
         .values({

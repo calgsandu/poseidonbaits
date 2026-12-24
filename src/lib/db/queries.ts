@@ -1,5 +1,10 @@
 import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import {
+  SHIPPING_SETTING_KEYS,
+  toShippingRates,
+  type ShippingRates,
+} from "@/lib/shipping";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -12,6 +17,7 @@ import {
   productVariantOptions,
   productVariants,
   products,
+  siteSettings,
   variantOptionTypes,
   variantOptionValues,
 } from "./schema";
@@ -51,6 +57,20 @@ export const getVisibleCategories = unstable_cache(
   fetchVisibleCategories,
   ["visible-categories"],
   { tags: [CATEGORIES_CACHE_TAG], revalidate: 3600 },
+);
+
+export const SHIPPING_CACHE_TAG = "shipping";
+
+export const getShippingRates = unstable_cache(
+  async (): Promise<ShippingRates> => {
+    const rows = await db
+      .select({ key: siteSettings.key, value: siteSettings.value })
+      .from(siteSettings)
+      .where(inArray(siteSettings.key, Object.values(SHIPPING_SETTING_KEYS)));
+    return toShippingRates(rows);
+  },
+  ["shipping-rates"],
+  { tags: [SHIPPING_CACHE_TAG], revalidate: 3600 },
 );
 
 // Same rows, same order as the cached full list — filter it instead of paying

@@ -5,12 +5,12 @@ import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
-import { SHIPPING } from "@/lib/constants";
+import { getShippingCost, type ShippingRates } from "@/lib/shipping";
 import { CartViewSkeleton } from "@/components/shop/skeletons";
 
 const PLACEHOLDER = "/backgroundcategorii.webp";
 
-export function CartView() {
+export function CartView({ shipping }: { shipping: ShippingRates }) {
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
   const setQuantity = useCartStore((s) => s.setQuantity);
@@ -43,10 +43,10 @@ export function CartView() {
   }
 
   const subtotal = items.reduce((sum, i) => sum + i.unitPrice * i.quantity, 0);
-  const freeShipping = subtotal >= SHIPPING.freeThreshold;
-  const shippingCost = freeShipping ? 0 : SHIPPING.defaultCost;
+  const shippingCost = getShippingCost(subtotal, shipping);
+  const freeShipping = shippingCost === 0;
   const total = subtotal + shippingCost;
-  const remaining = Math.max(0, SHIPPING.freeThreshold - subtotal);
+  const remaining = Math.max(0, shipping.freeThreshold - subtotal);
 
   return (
     <div className="grid gap-8 lg:grid-cols-[1fr_380px]">

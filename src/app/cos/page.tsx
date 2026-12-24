@@ -1,4 +1,5 @@
 import { CartView } from "@/components/shop/cart-view";
+import { getShippingRates } from "@/lib/db/queries";
 import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
@@ -6,7 +7,9 @@ export const metadata = {
   ...noIndexMetadata,
 };
 
-export default function CartPage() {
+export default async function CartPage() {
+  const shipping = await getShippingRates();
+
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
@@ -15,7 +18,7 @@ export default function CartPage() {
         </h1>
 
         <div className="mt-8">
-          <CartView />
+          <CartView shipping={shipping} />
         </div>
       </div>
     </div>
