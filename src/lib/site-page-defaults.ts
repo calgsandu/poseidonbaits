@@ -17,6 +17,9 @@ export const getSitePageDefaults = (
     <p><strong>Telefon:</strong> ${SITE.phone}</p>
     <p><strong>Adresă:</strong> ${SITE.address}</p>
   `,
+  "magazine-partenere": `
+    <p>Găsești nada Poseidon Baits și în magazinele partenerilor noștri.</p>
+  `,
   livrare: `
     <p>Informatii despre procesarea, confirmarea si livrarea comenzilor plasate in magazin.</p>
     <h2>1. Zona de livrare</h2>

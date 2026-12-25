@@ -3,6 +3,7 @@
 export const SITE_PAGES = [
   { slug: "despre-noi", title: "Despre noi" },
   { slug: "contact", title: "Contact" },
+  { slug: "magazine-partenere", title: "Magazine partenere" },
   { slug: "livrare", title: "Livrare" },
   { slug: "retururi", title: "Retururi și reclamații" },
   { slug: "termeni-si-conditii", title: "Termeni și condiții" },

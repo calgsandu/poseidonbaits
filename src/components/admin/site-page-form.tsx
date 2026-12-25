@@ -3,6 +3,7 @@
 import { useState, useTransition } from "react";
 import { saveSitePage } from "@/actions/site-pages";
 import { AboutExtrasFields } from "@/components/admin/about-extras-fields";
+import { PartnerStoresFields } from "@/components/admin/partner-stores-fields";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   FormSection,
@@ -11,20 +12,25 @@ import {
 } from "@/components/admin/ui";
 import { Checkbox } from "@/components/ui/checkbox";
 import type { AboutExtras } from "@/lib/about-page";
+import type { PartnerStore } from "@/lib/partner-stores";
 import type { SitePage } from "@/lib/site-pages";
 
 export function SitePageForm({
   page,
   initialContent,
   initialAbout,
+  initialStores,
 }: {
   page: SitePage;
   initialContent: string;
   /** Photos and timeline, only for "Despre noi". */
   initialAbout?: AboutExtras;
+  /** Store blocks, only for "Magazine partenere". */
+  initialStores?: PartnerStore[];
 }) {
   const [content, setContent] = useState(initialContent);
   const [about, setAbout] = useState(initialAbout);
+  const [stores, setStores] = useState(initialStores);
   const [announce, setAnnounce] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(
     null,
@@ -40,6 +46,7 @@ export function SitePageForm({
         content,
         announce,
         about,
+        stores,
       });
       setResult(next);
       // The next small fix should not notify everyone again by accident.
@@ -62,6 +69,13 @@ export function SitePageForm({
         <AboutExtrasFields
           value={about}
           onChange={(update) => setAbout((previous) => previous && update(previous))}
+        />
+      )}
+
+      {stores && (
+        <PartnerStoresFields
+          value={stores}
+          onChange={(update) => setStores((previous) => previous && update(previous))}
         />
       )}
 

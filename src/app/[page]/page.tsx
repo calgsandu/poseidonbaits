@@ -4,9 +4,10 @@ import { cache } from "react";
 import { Phone } from "lucide-react";
 import { PhotoFrame, PhotoFrames, Timeline } from "@/components/about/about-extras";
 import { CookieSettingsButton } from "@/components/legal/cookie-settings-button";
+import { PartnerStores } from "@/components/partners/partner-stores";
 import { RichText } from "@/components/ui/rich-text";
 import { SITE } from "@/lib/constants";
-import { getAboutExtras, getSitePage } from "@/lib/db/site-pages";
+import { getAboutExtras, getPartnerStores, getSitePage } from "@/lib/db/site-pages";
 import { canonical, openGraph, truncateDescription, twitter } from "@/lib/seo";
 import { findSitePage, type SitePageSlug } from "@/lib/site-pages";
 
@@ -14,8 +15,8 @@ type PageProps = { params: Promise<{ page: string }> };
 
 const getCachedSitePage = cache(getSitePage);
 
-// The legal texts carry a date; these two do not need one.
-const UNDATED: SitePageSlug[] = ["despre-noi", "contact"];
+// The legal texts carry a date; these do not need one.
+const UNDATED: SitePageSlug[] = ["despre-noi", "contact", "magazine-partenere"];
 const LEGAL_DEFAULTS_DATE = new Date("2026-06-05T12:00:00Z");
 
 // Working buttons cannot live inside the editable text.
@@ -51,9 +52,10 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function EditableSitePage({ params }: PageProps) {
   const page = findSitePage((await params).page);
   if (!page) notFound();
-  const [{ content, updatedAt }, about] = await Promise.all([
+  const [{ content, updatedAt }, about, stores] = await Promise.all([
     getCachedSitePage(page.slug),
     page.slug === "despre-noi" ? getAboutExtras() : null,
+    page.slug === "magazine-partenere" ? getPartnerStores() : null,
   ]);
   const [mainPhoto, ...otherPhotos] = about?.photos ?? [];
   const action = PAGE_ACTIONS[page.slug];
@@ -93,6 +95,7 @@ export default async function EditableSitePage({ params }: PageProps) {
           {action && <div className="mt-6">{action}</div>}
         </div>
         <PhotoFrames photos={otherPhotos} />
+        {stores && <PartnerStores stores={stores} />}
         {about && (
           <Timeline title={about.timelineTitle} entries={about.timeline} />
         )}

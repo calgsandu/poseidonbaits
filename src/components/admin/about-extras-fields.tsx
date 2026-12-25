@@ -6,13 +6,13 @@ import { ImageUploader } from "@/components/admin/image-uploader";
 import { Field, FormSection, inputClass } from "@/components/admin/ui";
 import type { AboutExtras } from "@/lib/about-page";
 
-function move<T>(list: T[], from: number, to: number): T[] {
+export function move<T>(list: T[], from: number, to: number): T[] {
   const next = [...list];
   next.splice(to, 0, ...next.splice(from, 1));
   return next;
 }
 
-function RowButtons({
+export function RowButtons({
   name,
   index,
   count,

@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SitePageForm } from "@/components/admin/site-page-form";
 import { PageHeader } from "@/components/admin/ui";
-import { getAboutExtras, getSitePage } from "@/lib/db/site-pages";
+import { getAboutExtras, getPartnerStores, getSitePage } from "@/lib/db/site-pages";
 import { findSitePage } from "@/lib/site-pages";
 
 export const dynamic = "force-dynamic";
@@ -13,9 +13,10 @@ export default async function AdminSitePagePage({
 }) {
   const page = findSitePage((await params).page);
   if (!page) notFound();
-  const [{ content }, about] = await Promise.all([
+  const [{ content }, about, stores] = await Promise.all([
     getSitePage(page.slug),
     page.slug === "despre-noi" ? getAboutExtras() : undefined,
+    page.slug === "magazine-partenere" ? getPartnerStores() : undefined,
   ]);
 
   return (
@@ -29,6 +30,7 @@ export default async function AdminSitePagePage({
         page={page}
         initialContent={content}
         initialAbout={about}
+        initialStores={stores}
       />
     </div>
   );

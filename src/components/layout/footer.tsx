@@ -29,6 +29,7 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
             <li><Link href="/capturi" className="hover:text-[var(--color-secondary)]">Galerie capturi</Link></li>
             <li><Link href="/blog" className="hover:text-[var(--color-secondary)]">Blog</Link></li>
             <li><Link href="/despre-noi" className="hover:text-[var(--color-secondary)]">Despre noi</Link></li>
+            <li><Link href="/magazine-partenere" className="hover:text-[var(--color-secondary)]">Magazine partenere</Link></li>
             <li><Link href="/contact" className="hover:text-[var(--color-secondary)]">Contact</Link></li>
           </ul>
         </div>

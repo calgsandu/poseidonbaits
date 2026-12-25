@@ -9,6 +9,7 @@ import {
   noticeKey,
   PAGE_NOTICES_CACHE_TAG,
   pageKey,
+  PARTNER_STORES_KEY,
 } from "@/lib/db/site-pages";
 import { requireRateLimit } from "@/lib/rate-limit";
 import {
@@ -39,7 +40,7 @@ export async function saveSitePage(
     return { ok: false, message: parsed.error.issues[0].message };
   }
 
-  const { slug, content, announce, about } = parsed.data;
+  const { slug, content, announce, about, stores } = parsed.data;
   const now = new Date();
 
   try {
@@ -47,6 +48,9 @@ export async function saveSitePage(
       upsertRow(pageKey(slug), content, now),
       ...(about && slug === "despre-noi"
         ? [upsertRow(ABOUT_EXTRAS_KEY, JSON.stringify(about), now)]
+        : []),
+      ...(stores && slug === "magazine-partenere"
+        ? [upsertRow(PARTNER_STORES_KEY, JSON.stringify(stores), now)]
         : []),
       ...(announce
         ? [upsertRow(noticeKey(slug), now.toISOString(), now)]
