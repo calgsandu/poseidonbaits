@@ -19,6 +19,7 @@ import {
   getAdjacentImageIndex,
 } from "@/lib/product-image-rules";
 import { dropIncompleteVariants, pickVariant } from "@/lib/variant-selection";
+import { getUnitPrice } from "@/lib/cart";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -98,10 +99,7 @@ export function ProductDetail({ product, description }: Props) {
   const hydrated = useHydrated();
   const galleryRef = useRef<HTMLDivElement>(null);
 
-  const price =
-    selectedVariant && selectedVariant.price > 0
-      ? selectedVariant.price
-      : product.basePrice;
+  const price = getUnitPrice(product.basePrice, selectedVariant?.price ?? null);
   const comparePrice =
     selectedVariant?.compareAtPrice ?? product.compareAtPrice;
   const isDiscounted =

@@ -6,6 +6,7 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { placeOrder } from "@/actions/orders";
 import { useCartStore } from "@/lib/stores/cart-store";
+import { refreshCartStore, useFreshCart } from "@/lib/stores/use-fresh-cart";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 import { getShippingCost, type ShippingRates } from "@/lib/shipping";
 
@@ -46,6 +47,7 @@ export function CheckoutView({
   isAuthenticated = false,
   hasDefaultAddress = false,
 }: CheckoutViewProps) {
+  useFreshCart();
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
   const clear = useCartStore((s) => s.clear);
@@ -131,6 +133,7 @@ export function CheckoutView({
         optionsLabel: i.optionsLabel,
       })),
       shownShipping: shipping,
+      shownSubtotal: subtotal,
     };
 
     startTransition(async () => {
@@ -138,8 +141,9 @@ export function CheckoutView({
       if (!result.ok) {
         setError(result.error);
         setIsSubmitting(false);
-        // The shipping price may be what changed: load the current one.
+        // A product or shipping price may be what changed: load the current ones.
         router.refresh();
+        void refreshCartStore();
         return;
       }
       clear();

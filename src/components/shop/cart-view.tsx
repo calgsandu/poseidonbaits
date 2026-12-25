@@ -4,6 +4,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { Minus, Plus, ShoppingBag, Trash2 } from "lucide-react";
 import { useCartStore } from "@/lib/stores/cart-store";
+import { useFreshCart } from "@/lib/stores/use-fresh-cart";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 import { getShippingCost, type ShippingRates } from "@/lib/shipping";
 import { CartViewSkeleton } from "@/components/shop/skeletons";
@@ -11,6 +12,7 @@ import { CartViewSkeleton } from "@/components/shop/skeletons";
 const PLACEHOLDER = "/backgroundcategorii.webp";
 
 export function CartView({ shipping }: { shipping: ShippingRates }) {
+  useFreshCart();
   const hydrated = useHydrated();
   const items = useCartStore((s) => s.items);
   const setQuantity = useCartStore((s) => s.setQuantity);
@@ -79,11 +81,21 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
                       {item.name}
                     </Link>
                   </h3>
-                  {item.optionsLabel && (
+                  {item.needsVariant ? (
+                    <p className="mt-0.5 text-xs font-semibold text-rose-700">
+                      <Link
+                        href={`/magazin/${item.slug}`}
+                        className="underline"
+                      >
+                        Alege varianta
+                      </Link>
+                      , apoi elimină această linie.
+                    </p>
+                  ) : item.optionsLabel ? (
                     <p className="mt-0.5 text-xs text-[var(--color-text-muted)]">
                       {item.optionsLabel}
                     </p>
-                  )}
+                  ) : null}
                 </div>
                 <button
                   type="button"

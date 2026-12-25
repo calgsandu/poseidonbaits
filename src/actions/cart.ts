@@ -3,6 +3,8 @@
 import { eq } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
+import { mergeFreshItems } from "@/lib/cart";
+import { refreshCartItems } from "@/lib/db/cart";
 import { cartItems } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
@@ -21,6 +23,7 @@ const itemSchema = z.object({
   optionsLabel: z.string().max(255).nullable(),
   quantity: z.number().int().min(1).max(999),
   maxStock: z.number().int().min(0).max(99999),
+  needsVariant: z.boolean().optional(),
 });
 
 const itemsSchema = z.array(itemSchema).max(200);
@@ -36,10 +39,25 @@ export async function getServerCart(): Promise<ServerCartItem[]> {
     .from(cartItems)
     .where(eq(cartItems.userId, currentUser.session.user.id));
 
-  return rows
+  const saved = rows
     .map((r) => itemSchema.safeParse(r.snapshot))
     .filter((p): p is { success: true; data: ServerCartItem } => p.success)
     .map((p) => p.data);
+  return mergeFreshItems(saved, saved, await refreshCartItems(saved));
+}
+
+/**
+ * Current data for each line, null for lines no longer sold. Works for guests
+ * too. A null result means the cart could not be checked.
+ */
+export async function refreshCart(
+  items: ServerCartItem[],
+): Promise<(ServerCartItem | null)[] | null> {
+  const parsed = itemsSchema.safeParse(items);
+  if (!parsed.success) return null;
+  const limit = await requireRateLimit("cartSync");
+  if (!limit.success) return null;
+  return refreshCartItems(parsed.data);
 }
 
 export async function syncCart(

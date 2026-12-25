@@ -15,6 +15,7 @@ import {
 } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
+import { getUnitPrice } from "@/lib/cart";
 import { getShippingCost } from "@/lib/shipping";
 import {
   sendAdminOrderNotification,
@@ -46,7 +47,8 @@ const placeOrderSchema = z.object({
   notes: z.string().trim().max(1000).optional().nullable(),
   saveAddress: z.boolean().optional().default(false),
   items: z.array(cartItemSchema).min(1, "Coșul este gol"),
-  // What the customer saw. Only compared with the real rates, never charged.
+  // What the customer saw. Only compared with the real prices, never charged.
+  shownSubtotal: z.number(),
   shownShipping: z.object({
     defaultCost: z.number(),
     freeThreshold: z.number(),
@@ -125,6 +127,18 @@ export async function placeOrder(
     .from(products)
     .where(inArray(products.id, productIds));
 
+  // Products sold by variant can't be ordered without one: the stock is there.
+  const variantProductRows = await db
+    .selectDistinct({ productId: productVariants.productId })
+    .from(productVariants)
+    .where(
+      and(
+        inArray(productVariants.productId, productIds),
+        eq(productVariants.isActive, true),
+      ),
+    );
+  const soldByVariant = new Set(variantProductRows.map((v) => v.productId));
+
   const variantById = new Map(variantRows.map((v) => [v.id, v]));
   const productById = new Map(productRows.map((p) => [p.id, p]));
 
@@ -160,7 +174,15 @@ export async function placeOrder(
           error: `Stoc insuficient pentru ${product.name}.`,
         };
       }
-      unitPrice = Number(variant.price);
+      unitPrice = getUnitPrice(
+        Number(product.basePrice),
+        Number(variant.price),
+      );
+    } else if (soldByVariant.has(product.id)) {
+      return {
+        ok: false,
+        error: `Alege varianta pentru ${product.name}: deschide produsul din coș și adaugă-l din nou.`,
+      };
     } else {
       unitPrice = Number(product.basePrice);
     }
@@ -177,6 +199,14 @@ export async function placeOrder(
       unitPrice,
       totalPrice,
     });
+  }
+
+  if (subtotal.toFixed(2) !== input.shownSubtotal.toFixed(2)) {
+    return {
+      ok: false,
+      error:
+        "Prețurile s-au schimbat între timp. Verifică totalul și trimite din nou comanda.",
+    };
   }
 
   const shipping = await getShippingRates();

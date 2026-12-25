@@ -17,6 +17,8 @@ export type CartItem = {
   optionsLabel: string | null;
   quantity: number;
   maxStock: number;
+  /** The product is sold only by variant and none was chosen. */
+  needsVariant?: boolean;
 };
 
 type CartState = {
@@ -97,7 +99,8 @@ export const useCartStore = create<CartState>()(
                 i.key === key
                   ? {
                       ...i,
-                      quantity: Math.min(i.maxStock || 999, i.quantity + qty),
+                      ...input,
+                      quantity: Math.min(input.maxStock || 999, i.quantity + qty),
                     }
                   : i,
               ),

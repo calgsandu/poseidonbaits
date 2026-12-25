@@ -2,8 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { Check, Heart, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import { refreshCart } from "@/actions/cart";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -35,6 +37,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     s.items.some((i) => i.slug === product.slug),
   );
   const hydrated = useHydrated();
+  const router = useRouter();
 
   const onToggle = () => {
     toggleWishlist({
@@ -53,6 +56,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
   const active = hydrated && isWishlisted;
   const [added, setAdded] = useState(false);
+  const [adding, setAdding] = useState(false);
   const addedTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isDiscounted =
     typeof product.compareAtPrice === "number" &&
@@ -73,21 +77,36 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     };
   }, []);
 
-  const onAddToCart = () => {
-    addToCart({
-      productId: product.id,
-      variantId: null,
-      slug: product.slug,
-      name: product.name,
-      categoryName: product.category,
-      unitPrice: product.price,
-      compareAtPrice: product.compareAtPrice ?? null,
-      imageUrl: product.image,
-      weight: product.weight ?? null,
-      optionsLabel: product.variantInfo ?? null,
-      quantity: 1,
-      maxStock: 99,
-    });
+  // Asks the server, because the card doesn't know the product's variants: the
+  // only one is added directly, several are chosen on the product page.
+  const onAddToCart = async () => {
+    setAdding(true);
+    const line = await refreshCart([
+      {
+        key: `${product.id}:base`,
+        productId: product.id,
+        variantId: null,
+        slug: product.slug,
+        name: product.name,
+        categoryName: product.category,
+        unitPrice: product.price,
+        compareAtPrice: product.compareAtPrice ?? null,
+        imageUrl: product.image,
+        weight: product.weight ?? null,
+        optionsLabel: product.variantInfo ?? null,
+        quantity: 1,
+        maxStock: 99,
+      },
+    ])
+      .then((lines) => lines?.[0])
+      .catch(() => null);
+    setAdding(false);
+
+    if (!line || line.needsVariant || line.maxStock <= 0) {
+      router.push(`/magazin/${product.slug}`);
+      return;
+    }
+    addToCart(line);
     setAdded(true);
     if (addedTimer.current) clearTimeout(addedTimer.current);
     addedTimer.current = setTimeout(() => setAdded(false), 5000);
@@ -178,8 +197,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           <button
             type="button"
             onClick={onAddToCart}
+            disabled={adding}
             aria-label={`Adaugă ${product.name} în coș`}
-            className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm sm:h-11 sm:w-11 ${
+            className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm disabled:opacity-60 sm:h-11 sm:w-11 ${
               added
                 ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
                 : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
