@@ -59,6 +59,9 @@ const fontPreloadHeader = [
   .join(", ");
 
 const nextConfig: NextConfig = {
+  // AGENTS.md is ours: don't let `next dev` write into it.
+  agentRules: false,
+  experimental: { agentUpgrade: false },
   allowedDevOrigins: [
     "*.ngrok-free.app",
     "*.ngrok-free.dev",
