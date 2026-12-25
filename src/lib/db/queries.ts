@@ -979,40 +979,37 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
   };
 }
 
-export type GalleryCatch = {
-  id: string;
-  imageUrl: string;
-  fishType: string | null;
-  weight: string | null;
-  caughtBy: string | null;
-  location: string | null;
+const galleryCatchColumns = {
+  id: catchesGallery.id,
+  imageUrl: catchesGallery.imageUrl,
+  fishType: catchesGallery.fishType,
+  weight: catchesGallery.weight,
+  description: catchesGallery.description,
+  caughtBy: catchesGallery.caughtBy,
+  caughtAt: catchesGallery.caughtAt,
+  location: catchesGallery.location,
 };
 
+export type GalleryCatch = Pick<
+  typeof catchesGallery.$inferSelect,
+  keyof typeof galleryCatchColumns
+>;
+
 export async function getFeaturedCatches(limit = 3): Promise<GalleryCatch[]> {
-  const rows = await db
-    .select({
-      id: catchesGallery.id,
-      imageUrl: catchesGallery.imageUrl,
-      fishType: catchesGallery.fishType,
-      weight: catchesGallery.weight,
-      caughtBy: catchesGallery.caughtBy,
-      location: catchesGallery.location,
-      sortOrder: catchesGallery.sortOrder,
-      createdAt: catchesGallery.createdAt,
-    })
+  return db
+    .select(galleryCatchColumns)
     .from(catchesGallery)
     .where(eq(catchesGallery.isFeatured, true))
     .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt))
     .limit(limit);
+}
 
-  return rows.map((r) => ({
-    id: r.id,
-    imageUrl: r.imageUrl,
-    fishType: r.fishType,
-    weight: r.weight,
-    caughtBy: r.caughtBy,
-    location: r.location,
-  }));
+// ponytail: no pagination, add it once the gallery passes ~100 photos.
+export async function getAllCatches(): Promise<GalleryCatch[]> {
+  return db
+    .select(galleryCatchColumns)
+    .from(catchesGallery)
+    .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt));
 }
 
 export async function getRelatedProducts(

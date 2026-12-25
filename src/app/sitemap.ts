@@ -13,6 +13,7 @@ const STATIC_ROUTES: Array<{
   { path: "/", priority: 1, changeFrequency: "daily" },
   { path: "/magazin", priority: 0.9, changeFrequency: "daily" },
   { path: "/blog", priority: 0.7, changeFrequency: "weekly" },
+  { path: "/capturi", priority: 0.6, changeFrequency: "weekly" },
   ...SITE_PAGES.map(({ slug }) => ({
     path: `/${slug}`,
     priority: 0.4,

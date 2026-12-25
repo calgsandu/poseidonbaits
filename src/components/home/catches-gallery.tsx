@@ -3,6 +3,32 @@ import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 import type { GalleryCatch } from "@/lib/db/queries";
 
+export function CatchCard({ item }: { item: GalleryCatch }) {
+  const title = [item.fishType, item.weight].filter(Boolean).join(" — ");
+  const caption = item.caughtBy ?? item.location ?? "";
+
+  return (
+    <div className="motion-card group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]">
+      <Image
+        src={item.imageUrl}
+        alt={title || "Captură"}
+        fill
+        sizes="(min-width: 1024px) 33vw, 100vw"
+        className="motion-image object-cover group-hover:scale-[1.015]"
+      />
+      <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
+      <div className="absolute bottom-0 left-0 p-5">
+        {title && (
+          <h3 className="font-display text-2xl uppercase leading-none text-white sm:text-3xl">
+            {title}
+          </h3>
+        )}
+        {caption && <p className="mt-1 text-sm text-white/70">{caption}</p>}
+      </div>
+    </div>
+  );
+}
+
 export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
   if (catches.length === 0) return null;
 
@@ -21,35 +47,9 @@ export function CatchesGallery({ catches }: { catches: GalleryCatch[] }) {
       </div>
 
       <div className="motion-reveal-list grid gap-3 sm:gap-4 lg:grid-cols-3">
-        {catches.map((c) => {
-          const title = [c.fishType, c.weight].filter(Boolean).join(" — ");
-          const caption = c.caughtBy ?? c.location ?? "";
-          return (
-            <div
-              key={c.id}
-              className="motion-card group relative aspect-[4/5] overflow-hidden rounded-2xl lg:aspect-[3/4]"
-            >
-              <Image
-                src={c.imageUrl}
-                alt={title || "Captură"}
-                fill
-                sizes="(min-width: 1024px) 33vw, 100vw"
-                className="motion-image object-cover group-hover:scale-[1.015]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-transparent" />
-              <div className="absolute bottom-0 left-0 p-5">
-                {title && (
-                  <h3 className="font-display text-2xl uppercase leading-none text-white sm:text-3xl">
-                    {title}
-                  </h3>
-                )}
-                {caption && (
-                  <p className="mt-1 text-sm text-white/70">{caption}</p>
-                )}
-              </div>
-            </div>
-          );
-        })}
+        {catches.map((c) => (
+          <CatchCard key={c.id} item={c} />
+        ))}
       </div>
     </section>
   );
