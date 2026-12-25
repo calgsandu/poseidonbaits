@@ -2,6 +2,7 @@
 
 import { useState, useTransition } from "react";
 import { saveSitePage } from "@/actions/site-pages";
+import { AboutExtrasFields } from "@/components/admin/about-extras-fields";
 import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   FormSection,
@@ -9,16 +10,21 @@ import {
   StickyActionBar,
 } from "@/components/admin/ui";
 import { Checkbox } from "@/components/ui/checkbox";
+import type { AboutExtras } from "@/lib/about-page";
 import type { SitePage } from "@/lib/site-pages";
 
 export function SitePageForm({
   page,
   initialContent,
+  initialAbout,
 }: {
   page: SitePage;
   initialContent: string;
+  /** Photos and timeline, only for "Despre noi". */
+  initialAbout?: AboutExtras;
 }) {
   const [content, setContent] = useState(initialContent);
+  const [about, setAbout] = useState(initialAbout);
   const [announce, setAnnounce] = useState(false);
   const [result, setResult] = useState<{ ok: boolean; message: string } | null>(
     null,
@@ -29,7 +35,12 @@ export function SitePageForm({
     e.preventDefault();
     setResult(null);
     startTransition(async () => {
-      const next = await saveSitePage({ slug: page.slug, content, announce });
+      const next = await saveSitePage({
+        slug: page.slug,
+        content,
+        announce,
+        about,
+      });
       setResult(next);
       // The next small fix should not notify everyone again by accident.
       if (next.ok) setAnnounce(false);
@@ -45,6 +56,16 @@ export function SitePageForm({
           onChange={setContent}
           minHeight="20rem"
         />
+      </FormSection>
+
+      {about && (
+        <AboutExtrasFields
+          value={about}
+          onChange={(update) => setAbout((previous) => previous && update(previous))}
+        />
+      )}
+
+      <FormSection title="Publicare">
         <Checkbox
           id="announce"
           label="Anunță clienții"

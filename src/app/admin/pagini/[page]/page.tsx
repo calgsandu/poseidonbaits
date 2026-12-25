@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { SitePageForm } from "@/components/admin/site-page-form";
 import { PageHeader } from "@/components/admin/ui";
-import { getSitePage } from "@/lib/db/site-pages";
+import { getAboutExtras, getSitePage } from "@/lib/db/site-pages";
 import { findSitePage } from "@/lib/site-pages";
 
 export const dynamic = "force-dynamic";
@@ -13,7 +13,10 @@ export default async function AdminSitePagePage({
 }) {
   const page = findSitePage((await params).page);
   if (!page) notFound();
-  const { content } = await getSitePage(page.slug);
+  const [{ content }, about] = await Promise.all([
+    getSitePage(page.slug),
+    page.slug === "despre-noi" ? getAboutExtras() : undefined,
+  ]);
 
   return (
     <div>
@@ -21,7 +24,12 @@ export default async function AdminSitePagePage({
         title={page.title}
         description={`Textul paginii /${page.slug} de pe site.`}
       />
-      <SitePageForm key={page.slug} page={page} initialContent={content} />
+      <SitePageForm
+        key={page.slug}
+        page={page}
+        initialContent={content}
+        initialAbout={about}
+      />
     </div>
   );
 }

@@ -5,6 +5,7 @@ import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
 import {
+  ABOUT_EXTRAS_KEY,
   noticeKey,
   PAGE_NOTICES_CACHE_TAG,
   pageKey,
@@ -38,20 +39,20 @@ export async function saveSitePage(
     return { ok: false, message: parsed.error.issues[0].message };
   }
 
-  const { slug, content, announce } = parsed.data;
+  const { slug, content, announce, about } = parsed.data;
   const now = new Date();
-  const savePage = upsertRow(pageKey(slug), content, now);
 
   try {
-    if (announce) {
-      await db.batch([
-        savePage,
-        upsertRow(noticeKey(slug), now.toISOString(), now),
-      ]);
-      updateTag(PAGE_NOTICES_CACHE_TAG);
-    } else {
-      await savePage;
-    }
+    await db.batch([
+      upsertRow(pageKey(slug), content, now),
+      ...(about && slug === "despre-noi"
+        ? [upsertRow(ABOUT_EXTRAS_KEY, JSON.stringify(about), now)]
+        : []),
+      ...(announce
+        ? [upsertRow(noticeKey(slug), now.toISOString(), now)]
+        : []),
+    ]);
+    if (announce) updateTag(PAGE_NOTICES_CACHE_TAG);
     revalidatePath(`/${slug}`);
     revalidatePath("/admin/pagini");
     return {

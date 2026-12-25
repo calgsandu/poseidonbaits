@@ -1,5 +1,6 @@
 import { eq, like } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
+import { parseAboutExtras, type AboutExtras } from "@/lib/about-page";
 import { getSitePageDefaults } from "@/lib/site-page-defaults";
 import {
   dropExpiredNotices,
@@ -35,6 +36,17 @@ export async function getSitePage(slug: SitePageSlug) {
     content: row?.value || getSitePageDefaults(await getShippingRates())[slug],
     updatedAt: row?.updatedAt ?? null,
   };
+}
+
+export const ABOUT_EXTRAS_KEY = `${PAGE_PREFIX}despre_noi_extras`;
+
+export async function getAboutExtras(): Promise<AboutExtras> {
+  const [row] = await db
+    .select({ value: siteSettings.value })
+    .from(siteSettings)
+    .where(eq(siteSettings.key, ABOUT_EXTRAS_KEY))
+    .limit(1);
+  return parseAboutExtras(row?.value);
 }
 
 export async function getSitePagesUpdatedAt(): Promise<Map<string, Date>> {

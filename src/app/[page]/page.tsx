@@ -2,10 +2,11 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { Phone } from "lucide-react";
+import { PhotoFrame, PhotoFrames, Timeline } from "@/components/about/about-extras";
 import { CookieSettingsButton } from "@/components/legal/cookie-settings-button";
 import { RichText } from "@/components/ui/rich-text";
 import { SITE } from "@/lib/constants";
-import { getSitePage } from "@/lib/db/site-pages";
+import { getAboutExtras, getSitePage } from "@/lib/db/site-pages";
 import { canonical, openGraph, truncateDescription, twitter } from "@/lib/seo";
 import { findSitePage, type SitePageSlug } from "@/lib/site-pages";
 
@@ -50,7 +51,11 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 export default async function EditableSitePage({ params }: PageProps) {
   const page = findSitePage((await params).page);
   if (!page) notFound();
-  const { content, updatedAt } = await getCachedSitePage(page.slug);
+  const [{ content, updatedAt }, about] = await Promise.all([
+    getCachedSitePage(page.slug),
+    page.slug === "despre-noi" ? getAboutExtras() : null,
+  ]);
+  const [mainPhoto, ...otherPhotos] = about?.photos ?? [];
   const action = PAGE_ACTIONS[page.slug];
   const date = UNDATED.includes(page.slug)
     ? null
@@ -73,13 +78,24 @@ export default async function EditableSitePage({ params }: PageProps) {
             })}
           </p>
         )}
-        <div className="mt-8 rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+        <div className="mt-8 flow-root rounded-2xl bg-white p-6 shadow-sm ring-1 ring-black/5 sm:p-8">
+          {mainPhoto && (
+            <PhotoFrame
+              photo={mainPhoto}
+              sizes="(min-width: 768px) 380px, 100vw"
+              className="mb-6 md:float-right md:mb-4 md:ml-8 md:w-[46%]"
+            />
+          )}
           <RichText
             value={content}
             className="text-base leading-7 text-[var(--color-primary)]/90"
           />
           {action && <div className="mt-6">{action}</div>}
         </div>
+        <PhotoFrames photos={otherPhotos} />
+        {about && (
+          <Timeline title={about.timelineTitle} entries={about.timeline} />
+        )}
       </div>
     </div>
   );
