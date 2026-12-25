@@ -98,11 +98,6 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
                 {formatPrice(product.compareAtPrice!)} lei
               </span>
             )}
-            {!hasDiscount && product.compareAtPrice && (
-              <span className="text-lg text-[var(--color-primary)]/35 line-through">
-                {formatPrice(product.compareAtPrice)} lei
-              </span>
-            )}
           </div>
 
           <div className="motion-press mt-7 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-primary)] px-6 py-3 text-sm font-bold text-white shadow-lg shadow-[var(--color-primary)]/25 group-hover:bg-[var(--color-neon)] group-hover:text-[var(--color-primary)] group-hover:shadow-[var(--color-neon)]/40">
