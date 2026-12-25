@@ -57,6 +57,16 @@ const nextConfig: NextConfig = {
     "*.ngrok.dev",
     "*.trycloudflare.com",
   ],
+  async redirects() {
+    return [
+      // Older blog posts still store the .png cover that became a .webp.
+      {
+        source: "/backgroundcategorii.png",
+        destination: "/backgroundcategorii.webp",
+        permanent: true,
+      },
+    ];
+  },
   async headers() {
     return [
       {

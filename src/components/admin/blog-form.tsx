@@ -13,11 +13,13 @@ import {
 } from "@/components/admin/ui";
 import { Select } from "@/components/ui/select";
 import { ImageUploader } from "@/components/admin/image-uploader";
+import { RichTextEditor } from "@/components/admin/rich-text-editor";
 import {
   createBlogPost,
   deleteBlogPost,
   updateBlogPost,
 } from "@/actions/blog";
+import { blogToRichHtml } from "@/lib/rich-text";
 import type { BlogPostFormInput } from "@/lib/validations/admin";
 
 type Props = {
@@ -49,7 +51,7 @@ export function BlogPostForm({ mode, id, initialValues }: Props) {
     title: initialValues.title ?? "",
     slug: initialValues.slug ?? "",
     excerpt: initialValues.excerpt ?? "",
-    content: initialValues.content ?? "",
+    content: blogToRichHtml(initialValues.content),
     coverImageUrl: initialValues.coverImageUrl ?? "",
     status: initialValues.status ?? "draft",
     seoTitle: initialValues.seoTitle ?? "",
@@ -148,17 +150,12 @@ export function BlogPostForm({ mode, id, initialValues }: Props) {
               />
             </Field>
 
-            <Field
-              label="Conținut (markdown / HTML)"
-              htmlFor="content"
-              error={fieldErrors.content?.[0]}
-            >
-              <textarea
-                id="content"
-                rows={14}
-                className={`${inputClass} font-mono text-sm`}
+            <Field label="Conținut" error={fieldErrors.content?.[0]}>
+              <RichTextEditor
+                label="Conținut"
                 value={values.content}
-                onChange={(e) => setField("content", e.target.value)}
+                onChange={(html) => setField("content", html)}
+                minHeight="20rem"
               />
             </Field>
           </FormSection>

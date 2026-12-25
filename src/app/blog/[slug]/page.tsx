@@ -4,10 +4,12 @@ import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { BlogCard } from "@/components/blog/blog-card";
 import { JsonLd } from "@/components/seo/json-ld";
+import { RichText } from "@/components/ui/rich-text";
 import {
   getBlogPostBySlug,
   getRelatedBlogPosts,
 } from "@/lib/db/queries";
+import { blogToRichHtml } from "@/lib/rich-text";
 import {
   absoluteUrl,
   canonical,
@@ -29,56 +31,6 @@ function formatDate(d: Date | null) {
     day: "numeric",
     month: "long",
     year: "numeric",
-  });
-}
-
-function renderContent(raw: string) {
-  const blocks = raw.split(/\n{2,}/).map((b) => b.trim()).filter(Boolean);
-  return blocks.map((block, i) => {
-    if (block.startsWith("**") && block.endsWith("**") && !block.includes("\n")) {
-      return (
-        <h2
-          key={i}
-          className="font-display mt-8 text-2xl uppercase tracking-wide text-[var(--color-primary)]"
-        >
-          {block.replace(/^\*\*|\*\*$/g, "")}
-        </h2>
-      );
-    }
-    if (/^(\d+\.\s|[-•]\s)/m.test(block)) {
-      const items = block.split(/\n/).map((l) => l.replace(/^(\d+\.\s|[-•]\s)/, ""));
-      const ordered = /^\d+\.\s/.test(block.split(/\n/)[0] ?? "");
-      const List = ordered ? "ol" : "ul";
-      return (
-        <List
-          key={i}
-          className={`${ordered ? "list-decimal" : "list-disc"} my-4 space-y-1 pl-6 text-[15px] leading-relaxed`}
-        >
-          {items.map((it, j) => (
-            <li key={j}>{renderInline(it)}</li>
-          ))}
-        </List>
-      );
-    }
-    return (
-      <p key={i} className="my-4 text-[15px] leading-relaxed">
-        {renderInline(block)}
-      </p>
-    );
-  });
-}
-
-function renderInline(text: string) {
-  const parts = text.split(/(\*\*[^*]+\*\*)/g);
-  return parts.map((part, i) => {
-    if (part.startsWith("**") && part.endsWith("**")) {
-      return (
-        <strong key={i} className="font-bold text-[var(--color-primary)]">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    return <span key={i}>{part}</span>;
   });
 }
 
@@ -225,20 +177,22 @@ export default async function BlogPostPage({ params }: PageProps) {
           )}
         </header>
 
-        <div className="relative mb-10 aspect-[16/9] overflow-hidden rounded-2xl bg-white ring-1 ring-black/5">
-          <Image
-            src={post.coverImageUrl ?? PLACEHOLDER}
-            alt={post.title}
-            fill
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className="object-cover"
-            priority
-          />
-        </div>
+        {/* The size only reserves space while loading; the photo keeps its own
+            shape and a tall one stops at the screen height. */}
+        <Image
+          src={post.coverImageUrl ?? PLACEHOLDER}
+          alt={post.title}
+          width={1600}
+          height={900}
+          sizes="(min-width: 896px) 848px, 100vw"
+          className="mx-auto mb-10 h-auto max-h-[85vh] w-auto max-w-full rounded-2xl"
+          priority
+        />
 
-        <div className="prose-like overflow-hidden break-words text-[var(--color-primary)]/90 [overflow-wrap:anywhere]">
-          {renderContent(post.content)}
-        </div>
+        <RichText
+          value={blogToRichHtml(post.content)}
+          className="text-base leading-7 text-[var(--color-primary)]/90"
+        />
 
         <div className="mt-12 border-t border-black/10 pt-6">
           <Link

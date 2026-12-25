@@ -13,6 +13,11 @@ function formatDate(d: Date | null) {
   });
 }
 
+// Uploaded photos show whole, whatever their shape; the stock background fills.
+function coverFit(url: string | null) {
+  return url?.startsWith("http") ? "object-contain" : "object-cover";
+}
+
 type Variant = "default" | "featured";
 
 export function BlogCard({
@@ -28,17 +33,16 @@ export function BlogCard({
       <article className="motion-card group relative overflow-hidden rounded-3xl bg-[var(--color-primary-dark)] text-white shadow-xl lg:grid lg:grid-cols-5">
         <Link
           href={href}
-          className="relative block aspect-[16/10] overflow-hidden lg:col-span-3 lg:aspect-auto"
+          className="relative block aspect-[16/10] overflow-hidden lg:col-span-3 lg:aspect-auto lg:min-h-[30rem]"
         >
           <Image
             src={post.coverImageUrl ?? PLACEHOLDER}
             alt={post.title}
             fill
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="motion-image object-cover group-hover:scale-[1.015]"
+            className={`motion-image group-hover:scale-[1.015] ${coverFit(post.coverImageUrl)}`}
             priority
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent lg:bg-gradient-to-r lg:from-[var(--color-primary-dark)] lg:via-transparent lg:to-transparent" />
         </Link>
         <div className="flex flex-col justify-center gap-4 p-6 sm:p-10 lg:col-span-2">
           <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
@@ -75,13 +79,13 @@ export function BlogCard({
 
   return (
     <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
-      <Link href={href} className="relative block aspect-[16/10] overflow-hidden">
+      <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-[var(--color-primary)]/5">
         <Image
           src={post.coverImageUrl ?? PLACEHOLDER}
           alt={post.title}
           fill
           sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className="motion-image object-cover group-hover:scale-[1.015]"
+          className={`motion-image group-hover:scale-[1.015] ${coverFit(post.coverImageUrl)}`}
         />
       </Link>
       <div className="flex flex-1 flex-col gap-3 p-5">
