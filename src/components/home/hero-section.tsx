@@ -37,7 +37,7 @@ export function HeroSection() {
         {/* Banner secundar sus */}
         <div className="col-span-1 grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-1 lg:gap-4">
           <Link
-            href="/categorie/pop-ups"
+            href="/categorie/pop-up"
             className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
           >
             <Image
