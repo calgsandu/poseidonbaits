@@ -14,6 +14,7 @@ import { requireRateLimit } from "@/lib/rate-limit";
 import {
   productFormSchema,
   productVariantFormSchema,
+  variantBasicsSchema,
   type ProductFormInput,
   type ProductVariantFormInput,
 } from "@/lib/validations/admin";
@@ -210,14 +211,24 @@ export async function updateVariantBasics(
     identifier: `user:${currentUser.session.user.id}`,
   });
   if (!limit.success) return { ok: false, message: limit.message };
+  const parsed = variantBasicsSchema.safeParse({
+    price,
+    stock,
+    isActive,
+    sku: sku ?? "",
+  });
+  if (!parsed.success) {
+    return { ok: false, message: "Preț sau stoc invalid." };
+  }
+  const data = parsed.data;
   try {
     await db
       .update(productVariants)
       .set({
-        price: String(price),
-        stock,
-        isActive,
-        sku,
+        price: String(data.price),
+        stock: data.stock,
+        isActive: data.isActive,
+        sku: data.sku ? data.sku : null,
         updatedAt: new Date(),
       })
       .where(eq(productVariants.id, variantId));

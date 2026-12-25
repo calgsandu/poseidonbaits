@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { and, asc, eq, inArray, sql as dsql, type SQL } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
+import { formatVariantInfo } from "@/lib/variant-info";
 import {
   neonAuthUsers,
   orderItems,
@@ -280,11 +281,7 @@ export async function GET(req: Request) {
       const list = itemsByOrder.get(o.orderId) ?? [];
       if (list.length === 0) continue;
       for (const it of list) {
-        const variantText = it.variantInfo
-          ? Object.entries(it.variantInfo as Record<string, unknown>)
-              .map(([k, v]) => `${k}: ${v}`)
-              .join(", ")
-          : "";
+        const variantText = formatVariantInfo(it.variantInfo) ?? "";
         totalQty += it.quantity;
         totalRevenue += Number(it.totalPrice);
         itemsSheet.addRow({

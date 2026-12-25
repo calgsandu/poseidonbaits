@@ -87,13 +87,24 @@ export const productVariantFormSchema = z.object({
   optionValueIds: z.array(z.coerce.number().int().positive()).default([]),
 });
 
+export const variantBasicsSchema = productVariantFormSchema.pick({
+  price: true,
+  stock: true,
+  isActive: true,
+  sku: true,
+});
+
 export type ProductVariantFormInput = z.infer<typeof productVariantFormSchema>;
 
 export const blogPostFormSchema = z.object({
   title: z.string().trim().min(2, "Titlul este obligatoriu.").max(255),
   slug: slugSchema,
   excerpt: z.string().trim().max(500).optional().or(z.literal("")),
-  content: z.string().trim().min(10, "Conținutul este obligatoriu."),
+  content: z
+    .string()
+    .trim()
+    .min(10, "Conținutul este obligatoriu.")
+    .max(100000, "Textul este prea lung."),
   coverImageUrl: z.string().trim().url().optional().or(z.literal("")),
   status: z.enum(["draft", "published", "archived"]).default("draft"),
   seoTitle: z.string().trim().max(255).optional().or(z.literal("")),

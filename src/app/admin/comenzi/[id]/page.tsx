@@ -1,6 +1,8 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { asc, desc, eq } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
+import { formatVariantInfo } from "@/lib/variant-info";
 import {
   neonAuthUsers,
   orderItems,
@@ -27,6 +29,7 @@ export default async function AdminOrderDetailPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
 
   const [order] = await db
@@ -84,11 +87,7 @@ export default async function AdminOrderDetailPage({
                     <p className="font-semibold">{it.productName}</p>
                     {it.variantInfo ? (
                       <p className="text-xs text-[var(--color-text-muted)]">
-                        {Object.entries(
-                          it.variantInfo as Record<string, unknown>,
-                        )
-                          .map(([k, v]) => `${k}: ${String(v)}`)
-                          .join(" · ")}
+                        {formatVariantInfo(it.variantInfo)}
                       </p>
                     ) : null}
                   </div>

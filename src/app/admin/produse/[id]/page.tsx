@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { asc, desc, eq, inArray } from "drizzle-orm";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -26,6 +27,7 @@ export default async function EditProductPage({
 }: {
   params: Promise<{ id: string }>;
 }) {
+  await requireAdmin();
   const { id } = await params;
 
   const [product] = await db

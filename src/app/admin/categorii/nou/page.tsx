@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
@@ -7,6 +8,7 @@ import { Card, PageHeader } from "@/components/admin/ui";
 export const dynamic = "force-dynamic";
 
 export default async function NewCategoryPage() {
+  await requireAdmin();
   const parents = await db
     .select({ id: categories.id, name: categories.name })
     .from(categories)

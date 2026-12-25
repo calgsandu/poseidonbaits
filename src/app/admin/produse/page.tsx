@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
 import Image from "next/image";
 import { and, asc, count, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
@@ -37,6 +38,7 @@ export default async function AdminProductsPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
 

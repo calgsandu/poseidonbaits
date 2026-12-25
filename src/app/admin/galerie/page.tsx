@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
@@ -27,6 +28,7 @@ export default async function AdminGalleryPage({
 }: {
   searchParams: Promise<Search>;
 }) {
+  await requireAdmin();
   const sp = await searchParams;
   const page = Math.max(1, Number(sp.page) || 1);
 

@@ -130,7 +130,6 @@ export function CheckoutView({
         productId: i.productId,
         variantId: i.variantId,
         quantity: i.quantity,
-        optionsLabel: i.optionsLabel,
       })),
       shownShipping: shipping,
       shownSubtotal: subtotal,

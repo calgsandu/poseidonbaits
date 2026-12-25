@@ -21,6 +21,8 @@ export type OrderEmailShipping = {
 
 export type OrderEmailProps = {
   orderNumber: string;
+  /** Lets a guest open the order page; without it the link is a 404. */
+  accessToken: string;
   customerName: string;
   customerEmail: string;
   items: OrderEmailItem[];
@@ -105,7 +107,7 @@ function renderShippingBlock(shipping: OrderEmailShipping) {
 }
 
 export function renderOrderConfirmationEmail(props: OrderEmailProps) {
-  const { orderNumber, customerName, items, subtotal, shippingCost, total, currency, shipping, notes } = props;
+  const { orderNumber, accessToken, customerName, items, subtotal, shippingCost, total, currency, shipping, notes } = props;
   const name = customerName || shipping.fullName;
   const greeting = name
     ? `Salut, ${escapeHtml(name.split(" ")[0] ?? name)}!`
@@ -137,7 +139,7 @@ export function renderOrderConfirmationEmail(props: OrderEmailProps) {
       body,
       cta: {
         label: "Vezi comanda",
-        href: `${SITE_URL}/checkout/confirmare/${encodeURIComponent(orderNumber)}`,
+        href: `${SITE_URL}/checkout/confirmare/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(accessToken)}`,
       },
     }),
   };

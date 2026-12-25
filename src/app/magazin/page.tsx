@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { parseIdList, parsePage, parsePrice, parseSearch } from "@/lib/search-params";
 import type { Metadata } from "next";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
@@ -34,22 +35,6 @@ type PageProps = {
 
 const PAGE_SIZE = 24;
 
-function parseNumber(v: string | string[] | undefined): number | undefined {
-  if (!v) return undefined;
-  const raw = Array.isArray(v) ? v[0] : v;
-  const n = Number(raw);
-  return Number.isFinite(n) && n >= 0 ? n : undefined;
-}
-
-function parseIdList(v: string | string[] | undefined): number[] {
-  if (!v) return [];
-  const raw = Array.isArray(v) ? v[0] : v;
-  return raw
-    .split(",")
-    .map((s) => Number(s))
-    .filter((n) => Number.isFinite(n) && n > 0);
-}
-
 function parseSort(
   v: string | string[] | undefined,
 ): ShopProductFilters["sort"] {
@@ -62,12 +47,11 @@ export default async function ShopPage({ searchParams }: PageProps) {
   const sp = await searchParams;
 
   const categoryIds = parseIdList(sp.cat);
-  const page = parseNumber(sp.page) ?? 1;
-  const priceMin = parseNumber(sp.priceMin);
-  const priceMax = parseNumber(sp.priceMax);
+  const page = parsePage(sp.page);
+  const priceMin = parsePrice(sp.priceMin);
+  const priceMax = parsePrice(sp.priceMax);
   const sort = parseSort(sp.sort);
-  const rawQuery = sp.q;
-  const search = (Array.isArray(rawQuery) ? rawQuery[0] : rawQuery)?.trim() || undefined;
+  const search = parseSearch(sp.q);
 
   const [allCategories, priceBounds, result] = await Promise.all([
     getVisibleCategories(),

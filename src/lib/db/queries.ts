@@ -469,7 +469,9 @@ export async function getShopProducts(
     const tokens = trimmedSearch
       .split(/\s+/)
       .map((t) => t.trim())
-      .filter((t) => t.length >= 3);
+      .filter((t) => t.length >= 3)
+      // Every word adds several subqueries.
+      .slice(0, 6);
     const STRIP_FROM = "ăâîșşțţ- ";
     const STRIP_TO = "aaisstt";
     const SPACE_FROM = "ăâîșşțţ-";

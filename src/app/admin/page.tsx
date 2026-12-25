@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
 import { and, count, desc, eq, sql as dsql, sum } from "drizzle-orm";
 import {
@@ -244,6 +245,7 @@ const STATUS_LABEL: Record<string, string> = {
 };
 
 export default async function AdminDashboardPage() {
+  await requireAdmin();
   let stats: DashboardData;
   try {
     stats = await getDashboard();

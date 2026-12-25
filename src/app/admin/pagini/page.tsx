@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
 import { ChevronRight } from "lucide-react";
 import { PageHeader } from "@/components/admin/ui";
@@ -7,6 +8,7 @@ import { SITE_PAGES } from "@/lib/site-pages";
 export const dynamic = "force-dynamic";
 
 export default async function AdminSitePagesPage() {
+  await requireAdmin();
   const updatedAt = await getSitePagesUpdatedAt();
 
   return (

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { firstParam, parseIdList, parsePage, parsePrice } from "@/lib/search-params";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -47,33 +48,12 @@ function buildCategoryBreadcrumbJsonLd(category: NonNullable<Awaited<ReturnType<
   };
 }
 
-function parseNumber(v: string | string[] | undefined): number | undefined {
-  if (!v) return undefined;
-  const raw = Array.isArray(v) ? v[0] : v;
-  const n = Number(raw);
-  return Number.isFinite(n) && n >= 0 ? n : undefined;
-}
-
-function parseIdList(v: string | string[] | undefined): number[] {
-  if (!v) return [];
-  const raw = Array.isArray(v) ? v[0] : v;
-  return raw
-    .split(",")
-    .map((s) => Number(s))
-    .filter((n) => Number.isFinite(n) && n > 0);
-}
-
 function parseSort(
   v: string | string[] | undefined,
 ): CategoryProductFilters["sort"] {
   const raw = Array.isArray(v) ? v[0] : v;
   if (raw === "price-asc" || raw === "price-desc" || raw === "newest") return raw;
   return "featured";
-}
-
-function parseString(v: string | string[] | undefined): string | undefined {
-  if (!v) return undefined;
-  return Array.isArray(v) ? v[0] : v;
 }
 
 export default async function CategoryPage({ params, searchParams }: PageProps) {
@@ -90,7 +70,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   // Determine which category IDs to query
   // If subcat filter is active, only show that subcategory's products
   // If viewing a parent, show products from all subcategories + the parent itself
-  const selectedSubcatSlug = parseString(sp.subcat);
+  const selectedSubcatSlug = firstParam(sp.subcat);
   let categoryIds: number[];
 
   if (isParent) {
@@ -115,9 +95,9 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     if (ids.length > 0) optionValueIdsByType[f.typeId] = ids;
   }
 
-  const page = parseNumber(sp.page) ?? 1;
-  const priceMin = parseNumber(sp.priceMin);
-  const priceMax = parseNumber(sp.priceMax);
+  const page = parsePage(sp.page);
+  const priceMin = parsePrice(sp.priceMin);
+  const priceMax = parsePrice(sp.priceMax);
   const sort = parseSort(sp.sort);
 
   const { items, total } = await getProductsByCategory(categoryIds, {

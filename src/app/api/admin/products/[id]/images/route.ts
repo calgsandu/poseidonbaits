@@ -11,17 +11,12 @@ import {
 } from "@/lib/bg-removal";
 import { db } from "@/lib/db";
 import { productImages, products } from "@/lib/db/schema";
+import { readImageField } from "@/lib/image-upload";
 import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
 
 // AI background removal poate dura 10-30s (upload + polling).
 export const maxDuration = 60;
 
-const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
-const ALLOWED_IMAGE_TYPES = new Set([
-  "image/jpeg",
-  "image/png",
-  "image/webp",
-]);
 const MAX_IMAGES_PER_PRODUCT = 10;
 
 cloudinary.config({
@@ -121,31 +116,13 @@ export async function POST(
   }
 
   const formData = await request.formData();
-  const file = formData.get("image");
 
-  if (!(file instanceof File)) {
-    return NextResponse.json(
-      { message: "Alege o imagine validă." },
-      { status: 400 },
-    );
+  const image = await readImageField(formData);
+  if ("message" in image) {
+    return NextResponse.json({ message: image.message }, { status: 400 });
   }
-
-  if (!ALLOWED_IMAGE_TYPES.has(file.type)) {
-    return NextResponse.json(
-      { message: "Format invalid. Acceptăm JPG, PNG sau WEBP." },
-      { status: 400 },
-    );
-  }
-
-  if (file.size > MAX_IMAGE_SIZE) {
-    return NextResponse.json(
-      { message: "Imaginea trebuie să fie mai mică de 5MB." },
-      { status: 400 },
-    );
-  }
-
+  const { buffer } = image;
   const removeBackground = formData.get("removeBackground") === "true";
-  const buffer = Buffer.from(await file.arrayBuffer());
   const publicId = `${product.slug}-${Date.now().toString(36)}-${Math.random()
     .toString(36)
     .slice(2, 8)}`;
