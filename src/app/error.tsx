@@ -2,7 +2,10 @@
 
 import { useEffect } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
+import {
+  unstable_isUnrecognizedActionError as isOutdatedPage,
+  useRouter,
+} from "next/navigation";
 import { getRedirectTarget } from "@/lib/navigation-error";
 
 export default function Error({
@@ -14,6 +17,8 @@ export default function Error({
 }) {
   const router = useRouter();
   const redirectTarget = getRedirectTarget(error);
+  // The page was opened before a deploy; only a real reload can fix that.
+  const outdated = isOutdatedPage(error);
 
   useEffect(() => {
     if (redirectTarget) {
@@ -33,11 +38,12 @@ export default function Error({
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
       <div className="mx-auto flex min-h-[60vh] max-w-2xl flex-col items-center justify-center px-4 py-16 text-center">
         <h1 className="font-display text-2xl uppercase tracking-wide">
-          A apărut o eroare
+          {outdated ? "Site-ul a fost actualizat" : "A apărut o eroare"}
         </h1>
         <p className="mt-3 max-w-md text-[15px] leading-relaxed text-[var(--color-primary)]/70">
-          Ceva nu a funcționat. Încearcă din nou, iar dacă problema persistă
-          contactează-ne.
+          {outdated
+            ? "Pagina era deschisă dinainte de actualizare. Reîncarc-o și încearcă din nou."
+            : "Ceva nu a funcționat. Încearcă din nou, iar dacă problema persistă contactează-ne."}
         </p>
         {error.digest ? (
           <p className="mt-2 text-xs text-[var(--color-primary)]/40">
@@ -47,10 +53,10 @@ export default function Error({
         <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
           <button
             type="button"
-            onClick={reset}
+            onClick={outdated ? () => window.location.reload() : reset}
             className="rounded-xl bg-[var(--color-primary)] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
           >
-            Încearcă din nou
+            {outdated ? "Reîncarcă pagina" : "Încearcă din nou"}
           </button>
           <Link
             href="/"

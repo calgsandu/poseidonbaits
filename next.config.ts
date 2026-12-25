@@ -1,4 +1,14 @@
+import { createHash } from "node:crypto";
 import type { NextConfig } from "next";
+
+// Next derives Server Action ids from this key and picks a random one unless it
+// is set. A random key means a deploy breaks every form that is already open
+// ("Failed to find Server Action"), so build it from a secret that stays put.
+if (process.env.NEON_AUTH_COOKIE_SECRET) {
+  process.env.NEXT_SERVER_ACTIONS_ENCRYPTION_KEY ??= createHash("sha256")
+    .update(`server-actions:${process.env.NEON_AUTH_COOKIE_SECRET}`)
+    .digest("base64");
+}
 
 const isDev = process.env.NODE_ENV !== "production";
 
