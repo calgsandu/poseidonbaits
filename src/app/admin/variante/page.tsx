@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -16,6 +17,7 @@ import {
 export const dynamic = "force-dynamic";
 
 export default async function AdminVariantsPage() {
+  await requireAdmin();
   const [types, values, cats, assocs] = await Promise.all([
     db
       .select()

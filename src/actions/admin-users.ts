@@ -24,7 +24,7 @@ export async function updateUserRole(
     return { ok: false, message: "Acces interzis." };
   }
 
-  if (!roleSchema.safeParse(role).success) {
+  if (!roleSchema.safeParse(role).success || typeof userId !== "string") {
     return { ok: false, message: "Rol invalid." };
   }
   if (userId === currentUser.session.user.id) {
@@ -39,6 +39,18 @@ export async function updateUserRole(
   }
 
   try {
+    // With no super admin yet, admins keep managing roles, or nobody could.
+    if (actorRole !== "super_admin") {
+      const [superAdmin] = await db
+        .select({ userId: userProfiles.userId })
+        .from(userProfiles)
+        .where(eq(userProfiles.role, "super_admin"))
+        .limit(1);
+      if (superAdmin) {
+        return { ok: false, message: "Doar un super admin poate schimba roluri." };
+      }
+    }
+
     const [syncedUser] = await db
       .select({ id: neonAuthUsers.id })
       .from(neonAuthUsers)

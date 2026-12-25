@@ -1,4 +1,5 @@
 import { desc, eq, inArray } from "drizzle-orm";
+import { formatVariantInfo } from "@/lib/variant-info";
 import { db } from "./index";
 import { addresses, orderItems, orders, productImages } from "./schema";
 
@@ -140,19 +141,6 @@ export async function getOrdersForUser(
 
   const itemsByOrder = new Map<string, AccountOrderItem[]>();
   for (const i of itemRows) {
-    const info = i.variantInfo;
-    let variantLabel: string | null = null;
-    if (info && typeof info === "object" && !Array.isArray(info)) {
-      const parts: string[] = [];
-      for (const [k, v] of Object.entries(info as Record<string, unknown>)) {
-        if (v === null || v === undefined) continue;
-        parts.push(`${k}: ${String(v)}`);
-      }
-      if (parts.length > 0) variantLabel = parts.join(", ");
-    } else if (typeof info === "string") {
-      variantLabel = info;
-    }
-
     const entry: AccountOrderItem = {
       id: i.id,
       orderId: i.orderId,
@@ -160,7 +148,7 @@ export async function getOrdersForUser(
       quantity: i.quantity,
       unitPrice: i.unitPrice,
       totalPrice: i.totalPrice,
-      variantInfo: variantLabel,
+      variantInfo: formatVariantInfo(i.variantInfo),
       imageUrl: i.productId ? imageByProduct.get(i.productId) ?? null : null,
     };
     const list = itemsByOrder.get(i.orderId);

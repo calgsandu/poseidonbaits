@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { asc, notLike } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { siteSettings } from "@/lib/db/schema";
@@ -24,6 +25,7 @@ const SUGGESTIONS: {
 ];
 
 export default async function AdminSettingsPage() {
+  await requireAdmin();
   const rows = await db
     .select()
     .from(siteSettings)

@@ -1,5 +1,6 @@
 "use server";
 
+import { after } from "next/server";
 import { auth } from "@/lib/auth/server";
 import { getSafeRedirectPath } from "@/lib/auth/redirects";
 import { sendWelcomeEmail } from "@/lib/email/send";
@@ -78,6 +79,18 @@ export async function signInWithCredentials(
     };
   }
 
+  // Per address too, so nobody can lock someone else out of their account.
+  const attempts = await requireRateLimit("signIn", {
+    identifier: `email:${parsed.data.email.toLowerCase()}`,
+    perIp: true,
+  });
+  if (!attempts.success) {
+    return {
+      ok: false,
+      message: "Prea multe încercări. Încearcă din nou peste 15 minute.",
+    };
+  }
+
   const redirectTo = getSafeRedirectPath(parsed.data.redirectTo);
   const { error } = await auth.signIn.email({
     email: parsed.data.email,
@@ -130,12 +143,13 @@ export async function signUpWithCredentials(
     };
   }
 
-  void sendWelcomeEmail(parsed.data.email, {
-    name: parsed.data.name,
-    email: parsed.data.email,
-  }).catch((err) => {
-    console.error("[auth] welcome email failed", err);
-  });
+  // after(): the server may stop as soon as the response is sent.
+  after(() =>
+    sendWelcomeEmail(parsed.data.email, {
+      name: parsed.data.name,
+      email: parsed.data.email,
+    }),
+  );
 
   return {
     ok: true,
@@ -173,11 +187,18 @@ export async function requestPasswordReset(
 
   const redirectTo = `${SITE_URL}/resetare-parola`;
 
+  // Same answer when blocked: it must not reveal whether the account exists.
+  const emailLimit = await requireRateLimit("emailTo", {
+    identifier: `email:${parsed.data.email.toLowerCase()}`,
+  });
+
   try {
-    await auth.requestPasswordReset({
-      email: parsed.data.email,
-      redirectTo,
-    });
+    if (emailLimit.success) {
+      await auth.requestPasswordReset({
+        email: parsed.data.email,
+        redirectTo,
+      });
+    }
   } catch (err) {
     console.error("[auth] requestPasswordReset failed", err);
   }

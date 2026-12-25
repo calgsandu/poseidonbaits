@@ -9,7 +9,11 @@ import { rateLimits } from "@/lib/db/schema";
 
 export type RateLimitBucket =
   | "auth"
+  | "session"
+  | "signIn"
+  | "emailTo"
   | "checkout"
+  | "checkoutHourly"
   | "adminUpload"
   | "adminExport"
   | "adminWrite"
@@ -43,13 +47,27 @@ export type RateLimitResult = RateLimitOk | RateLimitBlocked;
 
 const RATE_LIMITS: Record<RateLimitBucket, RateLimitConfig> = {
   auth: { limit: 30, windowSeconds: 60 },
+  // Every page load reads the session, and phones share an address.
+  session: { limit: 240, windowSeconds: 60 },
+  // Password guesses for one account from one address.
+  signIn: { limit: 10, windowSeconds: 15 * 60 },
+  // Emails a visitor can make us send to one address.
+  emailTo: { limit: 5, windowSeconds: 60 * 60 },
   checkout: { limit: 8, windowSeconds: 60 },
+  checkoutHourly: { limit: 40, windowSeconds: 60 * 60 },
   adminUpload: { limit: 20, windowSeconds: 60 },
   adminExport: { limit: 5, windowSeconds: 60 },
   adminWrite: { limit: 60, windowSeconds: 60 },
   accountWrite: { limit: 20, windowSeconds: 60 },
   cartSync: { limit: 60, windowSeconds: 60 },
   wishlistSync: { limit: 60, windowSeconds: 60 },
+};
+
+type RateLimitOptions = {
+  request?: Request;
+  identifier?: string;
+  /** Count `identifier` separately for each address. */
+  perIp?: boolean;
 };
 
 type RateLimitRow = {
@@ -68,11 +86,10 @@ function readIp(headersList: Headers) {
   );
 }
 
-async function getIdentifier(request?: Request, identifier?: string) {
-  if (identifier) return identifier;
-  if (request) return `ip:${readIp(request.headers)}`;
-  const headersList = await headers();
-  return `ip:${readIp(headersList)}`;
+async function getIdentifier({ request, identifier, perIp }: RateLimitOptions) {
+  if (identifier && !perIp) return identifier;
+  const ip = `ip:${readIp(request ? request.headers : await headers())}`;
+  return identifier ? `${ip}|${identifier}` : ip;
 }
 
 function hashIdentifier(bucket: RateLimitBucket, identifier: string) {
@@ -102,10 +119,10 @@ async function cleanupExpiredRows() {
 
 export async function requireRateLimit(
   bucket: RateLimitBucket,
-  options: { request?: Request; identifier?: string } = {},
+  options: RateLimitOptions = {},
 ): Promise<RateLimitResult> {
   const config = RATE_LIMITS[bucket];
-  const identifier = await getIdentifier(options.request, options.identifier);
+  const identifier = await getIdentifier(options);
   const key = hashIdentifier(bucket, identifier);
   const resetAt = new Date(Date.now() + config.windowSeconds * 1000);
 

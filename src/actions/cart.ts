@@ -78,19 +78,30 @@ export async function syncCart(
   for (const item of parsed.data) dedupedByKey.set(item.key, item);
   const desired = Array.from(dedupedByKey.values());
 
-  await db.delete(cartItems).where(eq(cartItems.userId, userId));
-
-  if (desired.length > 0) {
-    await db.insert(cartItems).values(
-      desired.map((item) => ({
-        userId,
-        cartKey: item.key,
-        productId: item.productId,
-        variantId: item.variantId,
-        quantity: item.quantity,
-        snapshot: item,
-      })),
-    );
+  // One batch: if the insert fails (a product was just deleted), the saved
+  // cart must not be left empty.
+  const clearCart = db.delete(cartItems).where(eq(cartItems.userId, userId));
+  try {
+    if (desired.length > 0) {
+      await db.batch([
+        clearCart,
+        db.insert(cartItems).values(
+          desired.map((item) => ({
+            userId,
+            cartKey: item.key,
+            productId: item.productId,
+            variantId: item.variantId,
+            quantity: item.quantity,
+            snapshot: item,
+          })),
+        ),
+      ]);
+    } else {
+      await clearCart;
+    }
+  } catch (error) {
+    console.error("[cart] sync failed", error);
+    return [];
   }
 
   return desired;

@@ -1,7 +1,7 @@
 "use server";
 
 import { randomBytes, randomInt } from "crypto";
-import { and, desc, eq, inArray, sql } from "drizzle-orm";
+import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db, withTransaction } from "@/lib/db";
 import { getShippingRates } from "@/lib/db/queries";
@@ -10,8 +10,11 @@ import {
   orderItems,
   orderStatusHistory,
   orders,
+  productVariantOptions,
   productVariants,
   products,
+  variantOptionTypes,
+  variantOptionValues,
 } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
@@ -32,21 +35,20 @@ const cartItemSchema = z.object({
     .uuid("Coșul conține o variantă invalidă sau expirată. Adaugă produsul din nou.")
     .nullable(),
   quantity: z.number().int().positive().max(99),
-  optionsLabel: z.string().nullable().optional(),
 });
 
 const placeOrderSchema = z.object({
-  email: z.string().email("Email invalid"),
+  email: z.string().trim().email("Email invalid").max(255),
   fullName: z.string().trim().min(2, "Nume prea scurt").max(255),
   phone: z.string().trim().min(6, "Telefon invalid").max(20),
-  street: z.string().trim().min(3, "Adresa este obligatorie"),
+  street: z.string().trim().min(3, "Adresa este obligatorie").max(500),
   city: z.string().trim().min(2, "Oraș obligatoriu").max(100),
   region: z.string().trim().max(100).optional().nullable(),
   postalCode: z.string().trim().max(20).optional().nullable(),
   country: z.string().trim().min(2).max(100).default("Moldova"),
   notes: z.string().trim().max(1000).optional().nullable(),
   saveAddress: z.boolean().optional().default(false),
-  items: z.array(cartItemSchema).min(1, "Coșul este gol"),
+  items: z.array(cartItemSchema).min(1, "Coșul este gol").max(100),
   // What the customer saw. Only compared with the real prices, never charged.
   shownSubtotal: z.number(),
   shownShipping: z.object({
@@ -92,11 +94,11 @@ export async function placeOrder(
 
   const currentUser = await getCurrentUserWithProfile();
   const userId = currentUser?.session.user.id ?? null;
-  const limit = await requireRateLimit("checkout", {
-    identifier: userId ? `user:${userId}` : undefined,
-  });
-  if (!limit.success) {
-    return { ok: false, error: limit.message };
+  const identifier = userId ? `user:${userId}` : undefined;
+  // Orders reserve stock without payment, so also cap how many fit in an hour.
+  for (const bucket of ["checkout", "checkoutHourly"] as const) {
+    const limit = await requireRateLimit(bucket, { identifier });
+    if (!limit.success) return { ok: false, error: limit.message };
   }
 
   const variantIds = input.items
@@ -122,6 +124,7 @@ export async function placeOrder(
       id: products.id,
       name: products.name,
       basePrice: products.basePrice,
+      weight: products.weight,
       isActive: products.isActive,
     })
     .from(products)
@@ -139,6 +142,28 @@ export async function placeOrder(
     );
   const soldByVariant = new Set(variantProductRows.map((v) => v.productId));
 
+  // What was bought is written from the database. A label sent by the browser
+  // could say "3 kg" on a line charged as "0.8 kg".
+  const optionRows = variantIds.length
+    ? await db
+        .select({
+          variantId: productVariantOptions.variantId,
+          typeName: variantOptionTypes.name,
+          value: variantOptionValues.value,
+        })
+        .from(productVariantOptions)
+        .innerJoin(
+          variantOptionTypes,
+          eq(variantOptionTypes.id, productVariantOptions.optionTypeId),
+        )
+        .innerJoin(
+          variantOptionValues,
+          eq(variantOptionValues.id, productVariantOptions.optionValueId),
+        )
+        .where(inArray(productVariantOptions.variantId, variantIds))
+        .orderBy(asc(productVariantOptions.id))
+    : [];
+
   const variantById = new Map(variantRows.map((v) => [v.id, v]));
   const productById = new Map(productRows.map((p) => [p.id, p]));
 
@@ -147,7 +172,7 @@ export async function placeOrder(
     productId: string;
     variantId: string | null;
     productName: string;
-    variantInfo: unknown;
+    variantInfo: { label: string } | null;
     quantity: number;
     unitPrice: number;
     totalPrice: number;
@@ -187,6 +212,20 @@ export async function placeOrder(
       unitPrice = Number(product.basePrice);
     }
 
+    if (unitPrice <= 0) {
+      return {
+        ok: false,
+        error: `${product.name} are preț la cerere. Sună-ne pentru a-l comanda.`,
+      };
+    }
+
+    const label = item.variantId
+      ? optionRows
+          .filter((o) => o.variantId === item.variantId)
+          .map((o) => `${o.typeName}: ${o.value}`)
+          .join(", ")
+      : product.weight;
+
     const totalPrice = unitPrice * item.quantity;
     subtotal += totalPrice;
 
@@ -194,12 +233,15 @@ export async function placeOrder(
       productId: item.productId,
       variantId: item.variantId,
       productName: product.name,
-      variantInfo: item.optionsLabel ? { label: item.optionsLabel } : null,
+      variantInfo: label ? { label } : null,
       quantity: item.quantity,
       unitPrice,
       totalPrice,
     });
   }
+
+  // Same lock order in every checkout, so two orders can't deadlock on stock.
+  resolved.sort((a, b) => (a.variantId ?? "").localeCompare(b.variantId ?? ""));
 
   if (subtotal.toFixed(2) !== input.shownSubtotal.toFixed(2)) {
     return {
@@ -332,21 +374,16 @@ export async function placeOrder(
 
   const emailProps: OrderEmailProps = {
     orderNumber: inserted.orderNumber,
+    accessToken: inserted.publicAccessToken,
     customerName: input.fullName,
     customerEmail: input.email,
-    items: resolved.map((r) => {
-      const label =
-        r.variantInfo && typeof r.variantInfo === "object" && r.variantInfo !== null
-          ? ((r.variantInfo as { label?: string }).label ?? null)
-          : null;
-      return {
-        name: r.productName,
-        variantLabel: label,
-        quantity: r.quantity,
-        unitPrice: r.unitPrice,
-        totalPrice: r.totalPrice,
-      };
-    }),
+    items: resolved.map((r) => ({
+      name: r.productName,
+      variantLabel: r.variantInfo?.label ?? null,
+      quantity: r.quantity,
+      unitPrice: r.unitPrice,
+      totalPrice: r.totalPrice,
+    })),
     subtotal,
     shippingCost,
     total,
@@ -363,8 +400,15 @@ export async function placeOrder(
     notes: input.notes ?? null,
   };
 
+  // Anyone can type any address at checkout: don't let it be used to spam one.
+  const emailLimit = await requireRateLimit("emailTo", {
+    identifier: `email:${input.email.toLowerCase()}`,
+  });
+
   await Promise.allSettled([
-    sendOrderConfirmationEmail(input.email, emailProps),
+    ...(emailLimit.success
+      ? [sendOrderConfirmationEmail(input.email, emailProps)]
+      : []),
     sendAdminOrderNotification(emailProps),
   ]);
 

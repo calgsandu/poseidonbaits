@@ -1,3 +1,4 @@
+import { requireAdmin } from "@/lib/auth/helpers";
 import { notFound } from "next/navigation";
 import { SitePageForm } from "@/components/admin/site-page-form";
 import { PageHeader } from "@/components/admin/ui";
@@ -11,6 +12,7 @@ export default async function AdminSitePagePage({
 }: {
   params: Promise<{ page: string }>;
 }) {
+  await requireAdmin();
   const page = findSitePage((await params).page);
   if (!page) notFound();
   const [{ content }, about, stores] = await Promise.all([

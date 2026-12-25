@@ -2,6 +2,7 @@ import "server-only";
 
 import { eq } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { cache } from "react";
 import { db } from "@/lib/db";
 import { neonAuthUsers, userProfiles, userRoleEnum } from "@/lib/db/schema";
 import { getSessionReadOnly, type AuthSession } from "./server";
@@ -55,7 +56,8 @@ export async function ensureUserProfile(userId: string) {
   return getUserProfile(userId);
 }
 
-export async function getCurrentUserWithProfile() {
+// cache(): the layout and the page both ask, once per request is enough.
+export const getCurrentUserWithProfile = cache(async () => {
   const { data: session } = await getSessionReadOnly();
 
   if (!session?.user) {
@@ -68,7 +70,7 @@ export async function getCurrentUserWithProfile() {
     session,
     profile,
   } satisfies CurrentUser;
-}
+});
 
 export async function requireAuth() {
   const currentUser = await getCurrentUserWithProfile();
@@ -80,6 +82,10 @@ export async function requireAuth() {
   return currentUser;
 }
 
+/**
+ * Call it in every admin page, not only in the layout: a request can ask for
+ * the page alone, and then the layout never runs.
+ */
 export async function requireAdmin() {
   const currentUser = await requireAuth();
   const role = currentUser.profile?.role ?? "customer";

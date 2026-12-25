@@ -11,6 +11,8 @@ export function getSafeRedirectPath(
     const url = new URL(value, "https://poseidonbaits.local");
     const safePath = `${url.pathname}${url.search}${url.hash}`;
 
+    // "/.//evil.com" passes the check above, then normalizes to "//evil.com".
+    if (safePath.startsWith("//")) return fallback;
     if (safePath.startsWith("/api/auth")) return fallback;
     if (safePath.startsWith("/callback")) return fallback;
 
