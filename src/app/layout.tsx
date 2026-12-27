@@ -83,6 +83,7 @@ function buildNavTree(flat: VisibleCategory[]): NavCategory[] {
     return {
       name: p.name,
       slug: p.slug,
+      imageUrl: p.imageUrl,
       ...(subcategories.length > 0 ? { subcategories } : {}),
     };
   });

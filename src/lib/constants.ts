@@ -21,5 +21,6 @@ export const SITE = {
 export type NavCategory = {
   name: string;
   slug: string;
+  imageUrl?: string | null;
   subcategories?: NavCategory[];
 };
