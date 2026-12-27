@@ -2,7 +2,8 @@
 
 import Link from "next/link";
 import { Heart } from "lucide-react";
-import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { ProductCard } from "@/components/shop/product-card";
+import { toCardData } from "@/lib/product-card-data";
 import { ProductGridSkeleton } from "@/components/shop/skeletons";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -60,20 +61,7 @@ export function WishlistView() {
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
         {items.map((item) => {
-          const card: ProductCardData = {
-            id: item.productId,
-            slug: item.slug,
-            name: item.name,
-            category: item.categoryName ?? "",
-            variantInfo: item.weight ?? undefined,
-            price: item.basePrice,
-            compareAtPrice: item.compareAtPrice ?? undefined,
-            image: item.imageUrl ?? "/backgroundcategorii.webp",
-            isNew: item.isNew,
-            discountLabel: item.promotionLabel ?? undefined,
-            weight: item.weight ?? undefined,
-          };
-          return <ProductCard key={item.slug} product={card} />;
+          return <ProductCard key={item.slug} product={toCardData({ ...item, id: item.productId })} />;
         })}
       </div>
     </div>

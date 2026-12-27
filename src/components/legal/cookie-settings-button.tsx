@@ -44,7 +44,7 @@ export function readCookieConsent() {
 
 export function CookieSettingsButton({
   className,
-  children = "Administreaza preferintele cookie",
+  children = "Administrează preferințele cookie",
 }: {
   className?: string;
   children?: React.ReactNode;
@@ -54,7 +54,7 @@ export function CookieSettingsButton({
       type="button"
       className={
         className ??
-        "rounded-full bg-[var(--color-primary)] px-5 py-2 text-sm font-bold text-white transition hover:bg-[var(--color-primary-hover)]"
+        "btn btn-primary"
       }
       onClick={() => {
         window.dispatchEvent(new Event(COOKIE_CONSENT_EVENT));

@@ -9,25 +9,10 @@ import { refreshCart } from "@/actions/cart";
 import { getAroma } from "@/lib/aroma";
 import { SITE } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
+import type { ProductCardData } from "@/lib/product-card-data";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
-
-export type ProductCardData = {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  variantInfo?: string;
-  price: number;
-  compareAtPrice?: number;
-  image: string;
-  isNew?: boolean;
-  discountLabel?: string;
-  weight?: string;
-  /** Opens the product on this variant. */
-  variantId?: string;
-};
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const addToCart = useCartStore((s) => s.addItem);

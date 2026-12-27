@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { parseIdList, parsePage, parsePrice, parseSearch } from "@/lib/search-params";
 import type { Metadata } from "next";
-import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { ProductCard } from "@/components/shop/product-card";
+import { toCardData } from "@/lib/product-card-data";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
 import {
   getShopPriceBounds,
@@ -149,20 +150,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
             ) : (
               <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {items.map((p) => {
-                  const card: ProductCardData = {
-                    id: p.id,
-                    slug: p.slug,
-                    name: p.name,
-                    category: p.categoryName ?? "",
-                    variantInfo: p.weight ?? undefined,
-                    price: p.basePrice,
-                    compareAtPrice: p.compareAtPrice ?? undefined,
-                    image: p.imageUrl ?? "/backgroundcategorii.webp",
-                    isNew: p.isNew,
-                    discountLabel: p.promotionLabel ?? undefined,
-                    weight: p.weight ?? undefined,
-                  };
-                  return <ProductCard key={p.id} product={card} />;
+                  return <ProductCard key={p.id} product={toCardData(p)} />;
                 })}
               </div>
             )}

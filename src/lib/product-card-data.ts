@@ -1,0 +1,37 @@
+import type { CategoryProductCard } from "@/lib/db/queries";
+
+export type ProductCardData = {
+  id: string;
+  slug: string;
+  name: string;
+  category: string;
+  variantInfo?: string;
+  price: number;
+  compareAtPrice?: number;
+  image: string;
+  isNew?: boolean;
+  discountLabel?: string;
+  weight?: string;
+  /** Opens the product on this variant. */
+  variantId?: string;
+};
+
+export function toCardData(
+  p: Omit<CategoryProductCard, "isFeatured" | "createdAt">,
+  fallbackCategory = "",
+): ProductCardData {
+  return {
+    id: p.id,
+    slug: p.slug,
+    name: p.name,
+    category: p.categoryName ?? fallbackCategory,
+    variantInfo: p.weight ?? undefined,
+    price: p.basePrice,
+    compareAtPrice: p.compareAtPrice ?? undefined,
+    image: p.imageUrl ?? "/backgroundcategorii.webp",
+    isNew: p.isNew,
+    discountLabel: p.promotionLabel ?? undefined,
+    weight: p.weight ?? undefined,
+    variantId: p.variantId,
+  };
+}

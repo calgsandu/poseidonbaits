@@ -85,7 +85,7 @@ async function BlogPostsSection() {
       </p>
       {featured && (
         <div className="mb-10">
-          <BlogCard post={featured} variant="featured" />
+          <BlogCard post={featured} />
         </div>
       )}
       {rest.length > 0 && (

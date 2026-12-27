@@ -3,7 +3,8 @@ import { firstParam, parseIdList, parsePage, parsePrice } from "@/lib/search-par
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
-import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { ProductCard } from "@/components/shop/product-card";
+import { toCardData } from "@/lib/product-card-data";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
 import {
   getCategoryBySlug,
@@ -226,21 +227,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
             ) : (
               <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
                 {items.map((p) => {
-                  const card: ProductCardData = {
-                    id: p.id,
-                    slug: p.slug,
-                    name: p.name,
-                    category: p.categoryName ?? category.name,
-                    variantInfo: p.weight ?? undefined,
-                    price: p.basePrice,
-                    compareAtPrice: p.compareAtPrice ?? undefined,
-                    image: p.imageUrl ?? "/backgroundcategorii.webp",
-                    isNew: p.isNew,
-                    discountLabel: p.promotionLabel ?? undefined,
-                    weight: p.weight ?? undefined,
-                    variantId: p.variantId,
-                  };
-                  return <ProductCard key={p.id} product={card} />;
+                  return <ProductCard key={p.id} product={toCardData(p, category.name)} />;
                 })}
               </div>
             )}

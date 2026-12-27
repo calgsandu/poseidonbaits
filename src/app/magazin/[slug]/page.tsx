@@ -3,7 +3,8 @@ import { notFound } from "next/navigation";
 import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { ProductDetail } from "@/components/shop/product-detail";
-import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
+import { ProductCard } from "@/components/shop/product-card";
+import { toCardData } from "@/lib/product-card-data";
 import { RichText } from "@/components/ui/rich-text";
 import { getProductBySlug, getRelatedProducts } from "@/lib/db/queries";
 import {
@@ -167,20 +168,7 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
             </div>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
               {related.map((p) => {
-                const card: ProductCardData = {
-                  id: p.id,
-                  slug: p.slug,
-                  name: p.name,
-                  category: p.categoryName ?? product.category?.name ?? "",
-                  variantInfo: p.weight ?? undefined,
-                  price: p.basePrice,
-                  compareAtPrice: p.compareAtPrice ?? undefined,
-                  image: p.imageUrl ?? "/backgroundcategorii.webp",
-                  isNew: p.isNew,
-                  discountLabel: p.promotionLabel ?? undefined,
-                  weight: p.weight ?? undefined,
-                };
-                return <ProductCard key={p.id} product={card} />;
+                return <ProductCard key={p.id} product={toCardData(p, product.category?.name)} />;
               })}
             </div>
           </section>

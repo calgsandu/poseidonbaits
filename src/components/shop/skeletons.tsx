@@ -8,24 +8,19 @@ export function SkeletonBox({ className = "" }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-      <div className="aspect-square w-full animate-pulse bg-[var(--color-surface)]" />
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <SkeletonBox className="h-3 w-1/3" />
-        <SkeletonBox className="h-5 w-4/5" />
-        <SkeletonBox className="h-3 w-1/2" />
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <SkeletonBox className="h-7 w-20" />
-          <div className="h-9 w-9 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] sm:h-11 sm:w-11" />
-        </div>
-      </div>
-    </article>
+    <div className="flex flex-col">
+      <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--water-sky)]" />
+      <SkeletonBox className="mt-3 h-6 w-4/5" />
+      <SkeletonBox className="mt-2 h-3 w-1/2" />
+      <SkeletonBox className="mt-4 h-7 w-24" />
+      <SkeletonBox className="mt-2.5 h-[46px] w-full" />
+    </div>
   );
 }
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
