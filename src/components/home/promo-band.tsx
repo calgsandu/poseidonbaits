@@ -46,6 +46,7 @@ export function PromoBand({ product }: { product: PromotionProduct }) {
             {product.basePrice > 0 && (
               <p className="flex items-baseline gap-3">
                 <span className="font-display text-6xl leading-none">
+                  {product.priceFrom && <span className="mr-2 text-3xl">de la</span>}
                   {formatPrice(product.basePrice)} lei
                 </span>
                 {oldPrice && (

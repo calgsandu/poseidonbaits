@@ -172,7 +172,7 @@ export function ProductForm({
 
           <FormSection
             title="Prețuri & cantitate"
-            description="Variantele fără preț propriu îl folosesc pe acesta."
+            description="Dacă produsul are variante, clientul plătește prețul din tabelul Variante. Prețul de aici contează doar la variantele cu preț 0."
           >
             <div className="grid gap-4 sm:grid-cols-3">
               <Field

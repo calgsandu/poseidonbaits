@@ -33,6 +33,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       name: product.name,
       categoryName: product.category,
       basePrice: product.price,
+      priceFrom: product.priceFrom,
       compareAtPrice: product.compareAtPrice ?? null,
       imageUrl: product.image,
       weight: product.weight ?? null,
@@ -168,6 +169,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                     isDiscounted ? "text-rose-700" : ""
                   }`}
                 >
+                  {product.priceFrom && (
+                    <span className="mr-1 font-sans text-sm font-normal text-[var(--color-text-muted)]">
+                      de la
+                    </span>
+                  )}
                   {formatPrice(product.price)} lei
                 </span>
                 {isDiscounted && (

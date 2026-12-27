@@ -7,6 +7,8 @@ export type ProductCardData = {
   category: string;
   variantInfo?: string;
   price: number;
+  /** Other variants cost more: shown as "de la". */
+  priceFrom?: boolean;
   compareAtPrice?: number;
   image: string;
   isNew?: boolean;
@@ -17,7 +19,9 @@ export type ProductCardData = {
 };
 
 export function toCardData(
-  p: Omit<CategoryProductCard, "isFeatured" | "createdAt">,
+  p: Omit<CategoryProductCard, "isFeatured" | "createdAt" | "priceFrom"> & {
+    priceFrom?: boolean;
+  },
   fallbackCategory = "",
 ): ProductCardData {
   return {
@@ -27,6 +31,7 @@ export function toCardData(
     category: p.categoryName ?? fallbackCategory,
     variantInfo: p.weight ?? undefined,
     price: p.basePrice,
+    priceFrom: p.priceFrom,
     compareAtPrice: p.compareAtPrice ?? undefined,
     image: p.imageUrl ?? "/backgroundcategorii.webp",
     isNew: p.isNew,

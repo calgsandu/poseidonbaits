@@ -6,6 +6,7 @@ import { ProductCard } from "@/components/shop/product-card";
 import { toCardData } from "@/lib/product-card-data";
 import { RichText } from "@/components/ui/rich-text";
 import { Breadcrumbs } from "@/components/ui/page-header";
+import { getUnitPrice } from "@/lib/cart";
 import { getProductBySlug, getRelatedProducts, getShippingRates } from "@/lib/db/queries";
 import {
   absoluteUrl,
@@ -59,7 +60,9 @@ function buildProductJsonLd(product: NonNullable<Awaited<ReturnType<typeof getPr
     product.variants.length === 0 || product.variants.some((variant) => variant.stock > 0);
   const prices =
     product.variants.length > 0
-      ? product.variants.map((variant) => variant.price)
+      ? product.variants.map((variant) =>
+          getUnitPrice(product.basePrice, variant.price),
+        )
       : [product.basePrice];
   const lowPrice = Math.min(...prices);
   const highPrice = Math.max(...prices);
