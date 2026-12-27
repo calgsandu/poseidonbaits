@@ -3,6 +3,7 @@ import Image from "next/image";
 import { and, asc, count, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
+import { listPrice } from "@/lib/db/list-price";
 import { categories, productImages, products } from "@/lib/db/schema";
 import {
   Badge,
@@ -23,6 +24,13 @@ type Search = {
   status?: string;
   page?: string;
 };
+
+function priceRange(min: string, max: string): string {
+  const [low, high] = [Number(min), Number(max)];
+  return high > low
+    ? `${low.toFixed(2)} – ${high.toFixed(2)} lei`
+    : `${low.toFixed(2)} lei`;
+}
 
 export default async function AdminProductsPage({
   searchParams,
@@ -55,6 +63,7 @@ export default async function AdminProductsPage({
     .groupBy(productImages.productId)
     .as("primary_img");
 
+  const price = listPrice();
   const [[{ n: total }], rows, cats] = await Promise.all([
     db.select({ n: count() }).from(products).where(whereClause),
     db
@@ -62,7 +71,8 @@ export default async function AdminProductsPage({
         id: products.id,
         name: products.name,
         slug: products.slug,
-        basePrice: products.basePrice,
+        minPrice: price.min,
+        maxPrice: price.max,
         isActive: products.isActive,
         isFeatured: products.isFeatured,
         categoryName: categories.name,
@@ -173,7 +183,7 @@ export default async function AdminProductsPage({
                     {p.categoryName ?? "—"}
                   </td>
                   <td className="px-5 py-3 font-semibold">
-                    {Number(p.basePrice).toFixed(2)} lei
+                    {priceRange(p.minPrice, p.maxPrice)}
                   </td>
                   <td className="px-5 py-3">
                     <div className="flex flex-wrap gap-1">
@@ -239,7 +249,7 @@ export default async function AdminProductsPage({
                 </div>
               </div>
               <span className="shrink-0 font-semibold">
-                {Number(p.basePrice).toFixed(2)} lei
+                {priceRange(p.minPrice, p.maxPrice)}
               </span>
             </Link>
           ))}

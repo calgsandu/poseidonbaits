@@ -173,7 +173,7 @@ export function ProductForm({
 
           <FormSection
             title="Prețuri & cantitate"
-            description="Prețul de bază se aplică tuturor variantelor lipsite de preț propriu."
+            description="Dacă produsul are variante, clientul plătește prețul din tabelul Variante. Prețul de bază contează doar pentru variantele cu preț 0."
           >
             <div className="grid gap-4 sm:grid-cols-3">
               <Field

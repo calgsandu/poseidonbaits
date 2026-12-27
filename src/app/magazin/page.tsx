@@ -172,6 +172,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
                     category: p.categoryName ?? "",
                     variantInfo: p.weight ?? undefined,
                     price: p.basePrice,
+                    priceFrom: p.priceFrom,
                     compareAtPrice: p.compareAtPrice ?? undefined,
                     image: p.imageUrl ?? "/backgroundcategorii.webp",
                     isNew: p.isNew,

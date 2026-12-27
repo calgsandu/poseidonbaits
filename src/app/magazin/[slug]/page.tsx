@@ -5,6 +5,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { ProductDetail } from "@/components/shop/product-detail";
 import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
 import { RichText } from "@/components/ui/rich-text";
+import { getUnitPrice } from "@/lib/cart";
 import { getProductBySlug, getRelatedProducts } from "@/lib/db/queries";
 import {
   absoluteUrl,
@@ -58,7 +59,9 @@ function buildProductJsonLd(product: NonNullable<Awaited<ReturnType<typeof getPr
     product.variants.length === 0 || product.variants.some((variant) => variant.stock > 0);
   const prices =
     product.variants.length > 0
-      ? product.variants.map((variant) => variant.price)
+      ? product.variants.map((variant) =>
+          getUnitPrice(product.basePrice, variant.price),
+        )
       : [product.basePrice];
   const lowPrice = Math.min(...prices);
   const highPrice = Math.max(...prices);
@@ -174,6 +177,7 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
                   category: p.categoryName ?? product.category?.name ?? "",
                   variantInfo: p.weight ?? undefined,
                   price: p.basePrice,
+                  priceFrom: p.priceFrom,
                   compareAtPrice: p.compareAtPrice ?? undefined,
                   image: p.imageUrl ?? "/backgroundcategorii.webp",
                   isNew: p.isNew,

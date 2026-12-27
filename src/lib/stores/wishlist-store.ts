@@ -9,6 +9,7 @@ export type WishlistItem = {
   name: string;
   categoryName: string | null;
   basePrice: number;
+  priceFrom?: boolean;
   compareAtPrice: number | null;
   imageUrl: string | null;
   weight: string | null;

@@ -253,6 +253,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                     category: p.categoryName ?? category.name,
                     variantInfo: p.weight ?? undefined,
                     price: p.basePrice,
+                    priceFrom: p.priceFrom,
                     compareAtPrice: p.compareAtPrice ?? undefined,
                     image: p.imageUrl ?? "/backgroundcategorii.webp",
                     isNew: p.isNew,

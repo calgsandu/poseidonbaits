@@ -8,6 +8,7 @@ import {
 import { findMatchingImageIndex } from "@/lib/product-image-rules";
 import { findVariantByFilter } from "@/lib/variant-selection";
 import { db } from "./index";
+import { listPrice } from "./list-price";
 import {
   blogPostTags,
   blogPosts,
@@ -182,7 +183,10 @@ export type CategoryProductCard = {
   slug: string;
   name: string;
   categoryName: string | null;
+  /** The price to show: the cheapest variant's, or the product's own. */
   basePrice: number;
+  /** Some variants cost more than `basePrice`. */
+  priceFrom: boolean;
   compareAtPrice: number | null;
   isNew: boolean;
   isFeatured: boolean;
@@ -293,16 +297,17 @@ export async function getProductsByCategory(
     page = 1,
     pageSize = 24,
   } = filters;
+  const price = listPrice(optionValueIdsByType);
 
   const conds = [
     ids.length === 1 ? eq(products.categoryId, ids[0]!) : inArray(products.categoryId, ids),
     eq(products.isActive, true),
   ];
   if (typeof priceMin === "number") {
-    conds.push(gte(products.basePrice, priceMin.toString()));
+    conds.push(gte(price.max, priceMin.toString()));
   }
   if (typeof priceMax === "number") {
-    conds.push(lte(products.basePrice, priceMax.toString()));
+    conds.push(lte(price.min, priceMax.toString()));
   }
 
   for (const [typeIdStr, valueIds] of Object.entries(optionValueIdsByType)) {
@@ -326,9 +331,9 @@ export async function getProductsByCategory(
   const orderBy = (() => {
     switch (sort) {
       case "price-asc":
-        return [asc(products.basePrice), asc(products.name)];
+        return [asc(price.min), asc(products.name)];
       case "price-desc":
-        return [desc(products.basePrice), asc(products.name)];
+        return [desc(price.min), asc(products.name)];
       case "newest":
         return [desc(products.createdAt), asc(products.name)];
       case "featured":
@@ -373,8 +378,9 @@ export async function getProductsByCategory(
       id: products.id,
       slug: products.slug,
       name: products.name,
-      basePrice: products.basePrice,
-      compareAtPrice: products.compareAtPrice,
+      basePrice: price.min,
+      maxPrice: price.max,
+      compareAtPrice: price.compareAt,
       isNew: products.isNew,
       isFeatured: products.isFeatured,
       promotionLabel: products.promotionLabel,
@@ -406,6 +412,7 @@ export async function getProductsByCategory(
     name: r.name,
     categoryName: r.categoryName,
     basePrice: Number(r.basePrice),
+    priceFrom: Number(r.maxPrice) > Number(r.basePrice),
     compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
     isNew: r.isNew,
     isFeatured: r.isFeatured,
@@ -445,16 +452,17 @@ export async function getShopProducts(
     page = 1,
     pageSize = 24,
   } = filters;
+  const price = listPrice();
 
   const conds = [eq(products.isActive, true)];
   if (categoryIds && categoryIds.length > 0) {
     conds.push(inArray(products.categoryId, categoryIds));
   }
   if (typeof priceMin === "number") {
-    conds.push(gte(products.basePrice, priceMin.toString()));
+    conds.push(gte(price.max, priceMin.toString()));
   }
   if (typeof priceMax === "number") {
-    conds.push(lte(products.basePrice, priceMax.toString()));
+    conds.push(lte(price.min, priceMax.toString()));
   }
   const trimmedSearch = search?.trim();
   if (trimmedSearch) {
@@ -524,9 +532,9 @@ export async function getShopProducts(
   const orderBy = (() => {
     switch (sort) {
       case "price-asc":
-        return [asc(products.basePrice), asc(products.name)];
+        return [asc(price.min), asc(products.name)];
       case "price-desc":
-        return [desc(products.basePrice), asc(products.name)];
+        return [desc(price.min), asc(products.name)];
       case "newest":
         return [desc(products.createdAt), asc(products.name)];
       case "featured":
@@ -571,8 +579,9 @@ export async function getShopProducts(
       id: products.id,
       slug: products.slug,
       name: products.name,
-      basePrice: products.basePrice,
-      compareAtPrice: products.compareAtPrice,
+      basePrice: price.min,
+      maxPrice: price.max,
+      compareAtPrice: price.compareAt,
       isNew: products.isNew,
       isFeatured: products.isFeatured,
       promotionLabel: products.promotionLabel,
@@ -600,6 +609,7 @@ export async function getShopProducts(
     name: r.name,
     categoryName: r.categoryName,
     basePrice: Number(r.basePrice),
+    priceFrom: Number(r.maxPrice) > Number(r.basePrice),
     compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
     isNew: r.isNew,
     isFeatured: r.isFeatured,
@@ -613,14 +623,15 @@ export async function getShopProducts(
 }
 
 export async function getShopPriceBounds(categoryIds?: number[]) {
+  const price = listPrice();
   const conds = [eq(products.isActive, true)];
   if (categoryIds && categoryIds.length > 0) {
     conds.push(inArray(products.categoryId, categoryIds));
   }
   const rows = await db
     .select({
-      minPrice: sql<string | null>`min(${products.basePrice})`,
-      maxPrice: sql<string | null>`max(${products.basePrice})`,
+      minPrice: sql<string | null>`min(${price.min})`,
+      maxPrice: sql<string | null>`max(${price.max})`,
     })
     .from(products)
     .where(and(...conds));
@@ -630,11 +641,12 @@ export async function getShopPriceBounds(categoryIds?: number[]) {
 }
 
 export async function getCategoryPriceBounds(categoryId: number | number[]) {
+  const price = listPrice();
   const ids = Array.isArray(categoryId) ? categoryId : [categoryId];
   const rows = await db
     .select({
-      minPrice: sql<string | null>`min(${products.basePrice})`,
-      maxPrice: sql<string | null>`max(${products.basePrice})`,
+      minPrice: sql<string | null>`min(${price.min})`,
+      maxPrice: sql<string | null>`max(${price.max})`,
     })
     .from(products)
     .where(
@@ -891,6 +903,7 @@ export async function getProductBySlug(
 export async function getFeaturedProducts(
   limit = 8,
 ): Promise<CategoryProductCard[]> {
+  const price = listPrice();
   const primaryImage = db
     .select({
       productId: productImages.productId,
@@ -917,8 +930,9 @@ export async function getFeaturedProducts(
       id: products.id,
       slug: products.slug,
       name: products.name,
-      basePrice: products.basePrice,
-      compareAtPrice: products.compareAtPrice,
+      basePrice: price.min,
+      maxPrice: price.max,
+      compareAtPrice: price.compareAt,
       isNew: products.isNew,
       isFeatured: products.isFeatured,
       promotionLabel: products.promotionLabel,
@@ -932,7 +946,7 @@ export async function getFeaturedProducts(
     .leftJoin(categories, eq(categories.id, products.categoryId))
     .leftJoin(primaryImage, eq(primaryImage.productId, products.id))
     .leftJoin(anyImage, eq(anyImage.productId, products.id))
-    .where(and(eq(products.isActive, true), gte(products.basePrice, "0.01")))
+    .where(and(eq(products.isActive, true), gte(price.min, "0.01")))
     .orderBy(
       desc(products.isFeatured),
       asc(products.sortOrder),
@@ -946,6 +960,7 @@ export async function getFeaturedProducts(
     name: r.name,
     categoryName: r.categoryName,
     basePrice: Number(r.basePrice),
+    priceFrom: Number(r.maxPrice) > Number(r.basePrice),
     compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
     isNew: r.isNew,
     isFeatured: r.isFeatured,
@@ -983,6 +998,7 @@ export type PromotionProduct = CategoryProductCard & {
 };
 
 export async function getFirstPromotionProduct(): Promise<PromotionProduct | null> {
+  const price = listPrice();
   const primaryImage = db
     .select({
       productId: productImages.productId,
@@ -1007,8 +1023,9 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
     slug: products.slug,
     name: products.name,
     description: products.description,
-    basePrice: products.basePrice,
-    compareAtPrice: products.compareAtPrice,
+    basePrice: price.min,
+    maxPrice: price.max,
+    compareAtPrice: price.compareAt,
     isNew: products.isNew,
     isFeatured: products.isFeatured,
     promotionLabel: products.promotionLabel,
@@ -1031,12 +1048,12 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
     .where(
       and(
         eq(products.isActive, true),
-        gte(products.basePrice, "0.01"),
-        sql`${products.compareAtPrice} IS NOT NULL AND ${products.compareAtPrice} > ${products.basePrice}`,
+        gte(price.min, "0.01"),
+        sql`${price.compareAt} IS NOT NULL AND ${price.compareAt} > ${price.min}`,
       ),
     )
     .orderBy(
-      sql`(${products.compareAtPrice} - ${products.basePrice}) / ${products.compareAtPrice} DESC`,
+      sql`(${price.compareAt} - ${price.min}) / ${price.compareAt} DESC`,
     )
     .limit(1);
 
@@ -1052,7 +1069,7 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
           and(
             eq(products.isActive, true),
             eq(products.isPromotion, true),
-            gte(products.basePrice, "0.01"),
+            gte(price.min, "0.01"),
           ),
         )
         .orderBy(asc(products.sortOrder), desc(products.createdAt))
@@ -1068,6 +1085,7 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
     promotionDescription: r.promotionDescription,
     categoryName: r.categoryName,
     basePrice: Number(r.basePrice),
+    priceFrom: Number(r.maxPrice) > Number(r.basePrice),
     compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
     isNew: r.isNew,
     isFeatured: r.isFeatured,
@@ -1116,6 +1134,7 @@ export async function getRelatedProducts(
   excludeProductId: string,
   limit = 4,
 ): Promise<CategoryProductCard[]> {
+  const price = listPrice();
   const primaryImage = db
     .select({
       productId: productImages.productId,
@@ -1140,8 +1159,9 @@ export async function getRelatedProducts(
       id: products.id,
       slug: products.slug,
       name: products.name,
-      basePrice: products.basePrice,
-      compareAtPrice: products.compareAtPrice,
+      basePrice: price.min,
+      maxPrice: price.max,
+      compareAtPrice: price.compareAt,
       isNew: products.isNew,
       isFeatured: products.isFeatured,
       promotionLabel: products.promotionLabel,
@@ -1175,6 +1195,7 @@ export async function getRelatedProducts(
     name: r.name,
     categoryName: r.categoryName,
     basePrice: Number(r.basePrice),
+    priceFrom: Number(r.maxPrice) > Number(r.basePrice),
     compareAtPrice: r.compareAtPrice !== null ? Number(r.compareAtPrice) : null,
     isNew: r.isNew,
     isFeatured: r.isFeatured,

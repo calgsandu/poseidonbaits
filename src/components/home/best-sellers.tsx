@@ -16,6 +16,7 @@ function toCardData(p: CategoryProductCard): ProductCardData {
     category: p.categoryName ?? "Poseidon Baits",
     variantInfo: p.weight ?? undefined,
     price: p.basePrice,
+    priceFrom: p.priceFrom,
     compareAtPrice: p.compareAtPrice ?? undefined,
     image: p.imageUrl ?? "/hero1.webp",
     isNew: p.isNew,

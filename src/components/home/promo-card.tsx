@@ -81,6 +81,9 @@ export function PromoCard({ product }: { product: PromotionProduct | null }) {
                   hasDiscount ? "text-rose-700" : "text-[var(--color-primary)]"
                 }`}
               >
+                {product.priceFrom && (
+                  <span className="mr-2 text-2xl sm:text-3xl">de la</span>
+                )}
                 {formatPrice(product.basePrice)}
                 <span
                   className={`ml-1 text-2xl sm:text-3xl ${

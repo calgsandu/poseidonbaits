@@ -67,6 +67,7 @@ export function WishlistView() {
             category: item.categoryName ?? "",
             variantInfo: item.weight ?? undefined,
             price: item.basePrice,
+            priceFrom: item.priceFrom,
             compareAtPrice: item.compareAtPrice ?? undefined,
             image: item.imageUrl ?? "/backgroundcategorii.webp",
             isNew: item.isNew,

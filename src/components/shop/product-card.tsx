@@ -23,6 +23,8 @@ export type ProductCardData = {
   category: string;
   variantInfo?: string;
   price: number;
+  /** Other variants cost more: shown as "de la". */
+  priceFrom?: boolean;
   compareAtPrice?: number;
   image: string;
   isNew?: boolean;
@@ -51,6 +53,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       name: product.name,
       categoryName: product.category,
       basePrice: product.price,
+      priceFrom: product.priceFrom,
       compareAtPrice: product.compareAtPrice ?? null,
       imageUrl: product.image,
       weight: product.weight ?? null,
@@ -190,6 +193,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
               }`}
             >
+              {product.priceFrom && (
+                <span className="mr-1 font-sans text-xs font-normal normal-case text-[var(--color-text-muted)]">
+                  de la
+                </span>
+              )}
               {formatPrice(product.price)} lei
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price ? (

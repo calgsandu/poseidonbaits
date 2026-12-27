@@ -13,6 +13,7 @@ const itemSchema = z.object({
   name: z.string().min(1).max(255),
   categoryName: z.string().max(255).nullable(),
   basePrice: z.number().nonnegative(),
+  priceFrom: z.boolean().optional(),
   compareAtPrice: z.number().nonnegative().nullable(),
   imageUrl: z.string().max(2048).nullable(),
   weight: z.string().max(100).nullable(),
