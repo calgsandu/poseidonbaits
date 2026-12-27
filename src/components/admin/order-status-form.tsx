@@ -21,6 +21,13 @@ export function OrderStatusForm({ orderId, currentStatus, initialAdminNotes }: P
   const [note, setNote] = useState("");
   const [adminNotes, setAdminNotes] = useState(initialAdminNotes);
   const [message, setMessage] = useState<NoticeState>(null);
+  // Follows the saved order without a remount, which would drop the message.
+  const [saved, setSaved] = useState({ status: currentStatus, notes: initialAdminNotes });
+  if (saved.status !== currentStatus || saved.notes !== initialAdminNotes) {
+    setSaved({ status: currentStatus, notes: initialAdminNotes });
+    if (saved.status !== currentStatus) setStatus(currentStatus);
+    if (saved.notes !== initialAdminNotes) setAdminNotes(initialAdminNotes);
+  }
   const closes = status !== currentStatus && (status === "cancelled" || status === "refunded");
 
   function onSubmit(e: React.FormEvent) {
@@ -35,7 +42,10 @@ export function OrderStatusForm({ orderId, currentStatus, initialAdminNotes }: P
         adminNotes,
       });
       setMessage({ kind: result.ok ? "success" : "error", text: result.message });
-      if (result.ok) router.refresh();
+      if (result.ok) {
+        setNote("");
+        router.refresh();
+      }
     });
   }
 

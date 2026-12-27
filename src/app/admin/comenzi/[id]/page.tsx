@@ -173,7 +173,6 @@ export default async function AdminOrderDetailPage({
         <Card>
           <h2 className={heading}>Schimbă altceva</h2>
           <OrderStatusForm
-            key={o.updatedAt.getTime()}
             orderId={o.id}
             currentStatus={o.status}
             initialAdminNotes={o.adminNotes ?? ""}
