@@ -1,4 +1,5 @@
 import { WishlistView } from "@/components/shop/wishlist-view";
+import { PageHeader } from "@/components/ui/page-header";
 import { noIndexMetadata } from "@/lib/seo";
 
 export const metadata = {
@@ -8,16 +9,9 @@ export const metadata = {
 
 export default function WishlistPage() {
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-          Produsele mele favorite
-        </h1>
-
-        <div className="mt-8">
-          <WishlistView />
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-24 lg:px-6 lg:pb-32">
+      <PageHeader crumbs={[{ label: "Favorite" }]} title="Favoritele tale" />
+      <WishlistView />
     </div>
   );
 }

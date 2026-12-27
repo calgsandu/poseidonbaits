@@ -1,9 +1,8 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useState, useTransition } from "react";
+import { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
-import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import type { CategoryFilterType } from "@/lib/db/queries";
 
 type CategoryFilterOption = { id: number; name: string; slug: string };
@@ -12,18 +11,23 @@ type Props = {
   filters: CategoryFilterType[];
   priceBounds: { min: number; max: number };
   categories?: CategoryFilterOption[];
+  total: number;
 };
 
 function clamp(value: number, min: number, max: number) {
   return Math.min(Math.max(value, min), max);
 }
 
-export function FilterSidebar({ filters, priceBounds, categories }: Props) {
+const RANGE =
+  "pointer-events-none absolute inset-0 h-full w-full appearance-none bg-transparent [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:box-border [&::-moz-range-thumb]:h-6 [&::-moz-range-thumb]:w-6 [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-[3px] [&::-moz-range-thumb]:border-[var(--color-primary)] [&::-moz-range-thumb]:bg-white [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-6 [&::-webkit-slider-thumb]:w-6 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-[3px] [&::-webkit-slider-thumb]:border-[var(--color-primary)] [&::-webkit-slider-thumb]:bg-white";
+
+const FILTER_TITLE = "mb-2.5 text-[15px] font-bold";
+
+export function FilterSidebar({ filters, priceBounds, categories, total }: Props) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [, startTransition] = useTransition();
-  const [mobileOpen, setMobileOpen] = useState(false);
-  const mobileDrawer = useAnimatedDisclosure(mobileOpen, 280);
+  const [pending, startTransition] = useTransition();
+  const sheet = useRef<HTMLDialogElement>(null);
 
   const currentPriceMin = searchParams.get("priceMin");
   const currentPriceMax = searchParams.get("priceMax");
@@ -89,8 +93,12 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
   };
 
   const resetAll = () => {
+    // The search words stay: they are not a filter.
+    const search = searchParams.get("q");
     startTransition(() => {
-      router.replace("?", { scroll: false });
+      router.replace(search ? `?q=${encodeURIComponent(search)}` : "?", {
+        scroll: false,
+      });
     });
   };
 
@@ -127,293 +135,183 @@ export function FilterSidebar({ filters, priceBounds, categories }: Props) {
       0,
     );
 
+  const priceSpan = priceBounds.max - priceBounds.min || 1;
+  const commitMin = () =>
+    updateParam("priceMin", draftMin <= priceBounds.min ? null : String(draftMin));
+  const commitMax = () =>
+    updateParam("priceMax", draftMax >= priceBounds.max ? null : String(draftMax));
+
+  const sortSelect = (
+    <select
+      aria-label="Ordinea produselor"
+      value={currentSort}
+      onChange={(e) =>
+        updateParam("sort", e.target.value === "featured" ? null : e.target.value)
+      }
+      className="field w-full"
+    >
+      <option value="featured">Recomandate</option>
+      <option value="price-asc">Cele mai ieftine</option>
+      <option value="price-desc">Cele mai scumpe</option>
+      <option value="newest">Cele mai noi</option>
+    </select>
+  );
+
   const content = (
-    <div className="space-y-4">
-      {hasActiveFilters && (
-        <div className="flex items-center justify-between gap-3 px-1">
-          <p className="text-sm font-semibold text-[var(--color-primary)]">
-            {activeFilterCount} filtre active
-          </p>
-          <button
-            type="button"
-            onClick={resetAll}
-            className="motion-press text-sm text-[var(--color-text-muted)] underline-offset-4 hover:text-[var(--color-primary)] hover:underline"
-          >
-            Șterge tot
-          </button>
+    <div className="divide-y divide-[var(--color-primary)]/12 [&>*]:py-5 [&>*:first-child]:pt-0">
+      {categories && categories.length > 0 && (
+        <div role="group" aria-label="Categorii">
+          <p className={FILTER_TITLE}>Categorii</p>
+          <ul>
+            {categories.map((c) => (
+              <li key={c.id}>
+                <label className="flex min-h-10 cursor-pointer items-center gap-3 text-[15px] has-[:checked]:font-bold">
+                  <input
+                    type="checkbox"
+                    checked={selectedCategoryIds.has(c.id)}
+                    onChange={() => toggleCategory(c.id)}
+                    className="h-5 w-5 shrink-0"
+                  />
+                  {c.name}
+                </label>
+              </li>
+            ))}
+          </ul>
         </div>
       )}
 
-      <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
-        <h3 className="mb-3 text-sm font-semibold text-[var(--color-primary)]">
-          Sortare
-        </h3>
-        <select
-          value={currentSort}
-          onChange={(e) =>
-            updateParam("sort", e.target.value === "featured" ? null : e.target.value)
-          }
-          className="w-full rounded-xl border border-black/10 bg-[var(--color-surface)] px-3 py-2.5 text-sm text-[var(--color-primary)] focus:border-[var(--color-secondary)] focus:outline-none"
-        >
-          <option value="featured">Recomandate</option>
-          <option value="price-asc">Preț: crescător</option>
-          <option value="price-desc">Preț: descrescător</option>
-          <option value="newest">Cele mai noi</option>
-        </select>
-      </section>
-
-      {priceBounds.max > 0 && (
-        <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
-          <h3 className="mb-3 text-sm font-semibold text-[var(--color-primary)]">
-            Preț (lei)
-          </h3>
-          <div>
-            <div className="relative mx-1 h-6">
-              <div className="absolute top-1/2 h-1 w-full -translate-y-1/2 rounded-full bg-black/8" />
-              <div
-                className="absolute top-1/2 h-1 -translate-y-1/2 rounded-full bg-[var(--color-primary)]"
-                style={{
-                  left: `${((draftMin - priceBounds.min) / (priceBounds.max - priceBounds.min || 1)) * 100}%`,
-                  width: `${((draftMax - draftMin) / (priceBounds.max - priceBounds.min || 1)) * 100}%`,
-                }}
-              />
-              <input
-                type="range"
-                min={priceBounds.min}
-                max={priceBounds.max}
-                step={1}
-                value={draftMin}
-                onChange={(e) => {
-                  const value = Math.min(Number(e.target.value), draftMax);
-                  setDraftMin(value);
-                }}
-                onPointerUp={() =>
-                  updateParam(
-                    "priceMin",
-                    draftMin <= priceBounds.min ? null : String(draftMin),
-                  )
-                }
-                onKeyUp={() =>
-                  updateParam(
-                    "priceMin",
-                    draftMin <= priceBounds.min ? null : String(draftMin),
-                  )
-                }
-                className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[var(--color-primary)] [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[var(--color-primary)] [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:box-border"
-              />
-              <input
-                type="range"
-                min={priceBounds.min}
-                max={priceBounds.max}
-                step={1}
-                value={draftMax}
-                onChange={(e) => {
-                  const value = Math.max(Number(e.target.value), draftMin);
-                  setDraftMax(value);
-                }}
-                onPointerUp={() =>
-                  updateParam(
-                    "priceMax",
-                    draftMax >= priceBounds.max ? null : String(draftMax),
-                  )
-                }
-                onKeyUp={() =>
-                  updateParam(
-                    "priceMax",
-                    draftMax >= priceBounds.max ? null : String(draftMax),
-                  )
-                }
-                className="pointer-events-none absolute inset-0 w-full appearance-none bg-transparent [&::-webkit-slider-thumb]:pointer-events-auto [&::-webkit-slider-thumb]:h-4 [&::-webkit-slider-thumb]:w-4 [&::-webkit-slider-thumb]:appearance-none [&::-webkit-slider-thumb]:rounded-full [&::-webkit-slider-thumb]:border-2 [&::-webkit-slider-thumb]:border-[var(--color-primary)] [&::-webkit-slider-thumb]:bg-white [&::-webkit-slider-thumb]:shadow-sm [&::-moz-range-thumb]:pointer-events-auto [&::-moz-range-thumb]:h-4 [&::-moz-range-thumb]:w-4 [&::-moz-range-thumb]:appearance-none [&::-moz-range-thumb]:rounded-full [&::-moz-range-thumb]:border-2 [&::-moz-range-thumb]:border-[var(--color-primary)] [&::-moz-range-thumb]:bg-white [&::-moz-range-thumb]:box-border"
-              />
-            </div>
-
-            <p className="mt-3 text-sm text-[var(--color-primary)]">
-              {draftMin} – {draftMax} lei
-            </p>
-          </div>
-        </section>
-      )}
-
-      {categories && categories.length > 0 && (
-        <section className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm">
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-[var(--color-primary)]">
-              Categorii
-            </h3>
-            {selectedCategoryIds.size > 0 && (
-              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold text-white">
-                {selectedCategoryIds.size}
-              </span>
-            )}
-          </div>
-          <ul className="space-y-1.5">
-            {categories.map((c) => {
-              const checked = selectedCategoryIds.has(c.id);
-              return (
-                <li key={c.id}>
-                  <label
-                    className={`motion-press flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] ${
-                      checked
-                        ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
-                        : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
-                    }`}
-                  >
-                    <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleCategory(c.id)}
-                        className="peer sr-only"
-                      />
-                      <span
-                        className="h-4 w-4 rounded-[4px] border-2 bg-white transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-secondary)]"
-                        style={{
-                          borderColor: checked
-                            ? "var(--color-primary)"
-                            : "var(--color-primary-light)",
-                        }}
-                      />
-                      <svg
-                        viewBox="0 0 16 16"
-                        className="pointer-events-none absolute h-3 w-3 text-[var(--color-primary)] opacity-0 transition peer-checked:opacity-100"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2.5}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M3 8.5l3.2 3.2L13 5" />
-                      </svg>
-                    </span>
-                    <span className="leading-snug">{c.name}</span>
-                  </label>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      )}
-
       {filters.map((f) => (
-        <section
-          key={f.typeId}
-          className="rounded-2xl border border-black/8 bg-white/90 p-4 shadow-sm"
-        >
-          <div className="mb-3 flex items-center justify-between gap-3">
-            <h3 className="text-sm font-semibold text-[var(--color-primary)]">
-              {f.typeName}
-            </h3>
-            {(selectedByType[f.typeId]?.size ?? 0) > 0 && (
-              <span className="rounded-full bg-[var(--color-primary)] px-2 py-1 text-[10px] font-bold text-white">
-                {selectedByType[f.typeId]?.size}
-              </span>
-            )}
-          </div>
-          <ul className="space-y-1.5">
-            {f.values.map((v) => {
-              const checked = selectedByType[f.typeId]?.has(v.id) ?? false;
-              return (
-                <li key={v.id}>
-                  <label
-                    className={`motion-press flex cursor-pointer items-center gap-3 rounded-xl border px-3 py-2 text-sm text-[var(--color-primary)] ${
-                      checked
-                        ? "border-[var(--color-primary)] bg-[var(--color-surface)]"
-                        : "border-[var(--color-primary-light)]/40 hover:border-[var(--color-primary)] hover:bg-[var(--color-surface)]"
-                    }`}
-                  >
-                    <span className="relative flex h-4 w-4 shrink-0 items-center justify-center">
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleOption(f.typeSlug, v.id)}
-                        className="peer sr-only"
-                      />
-                      <span
-                        className="h-4 w-4 rounded-[4px] border-2 bg-white transition-colors peer-focus-visible:ring-2 peer-focus-visible:ring-[var(--color-secondary)]"
-                        style={{
-                          borderColor: checked
-                            ? "var(--color-primary)"
-                            : "var(--color-primary-light)",
-                        }}
-                      />
-                      <svg
-                        viewBox="0 0 16 16"
-                        className="pointer-events-none absolute h-3 w-3 text-[var(--color-primary)] opacity-0 transition peer-checked:opacity-100"
-                        fill="none"
-                        stroke="currentColor"
-                        strokeWidth={2.5}
-                        strokeLinecap="round"
-                        strokeLinejoin="round"
-                      >
-                        <path d="M3 8.5l3.2 3.2L13 5" />
-                      </svg>
-                    </span>
-                    <span className="leading-snug">{v.value}</span>
-                  </label>
-                </li>
-              );
-            })}
+        <div key={f.typeId} role="group" aria-label={f.typeName}>
+          <p className={FILTER_TITLE}>{f.typeName}</p>
+          <ul className="flex flex-wrap gap-2">
+            {f.values.map((v) => (
+              <li key={v.id}>
+                <label className="chip">
+                  <input
+                    type="checkbox"
+                    checked={selectedByType[f.typeId]?.has(v.id) ?? false}
+                    onChange={() => toggleOption(f.typeSlug, v.id)}
+                    className="sr-only"
+                  />
+                  {v.value}
+                </label>
+              </li>
+            ))}
           </ul>
-        </section>
+        </div>
       ))}
 
-      {!hasActiveFilters && (
-        <p className="px-1 text-xs text-[var(--color-text-muted)]">
-          Selectează una sau mai multe opțiuni pentru a restrânge produsele.
-        </p>
+      {priceBounds.max > priceBounds.min && (
+        <div role="group" aria-label="Preț">
+          <p className={FILTER_TITLE}>
+            Preț: {draftMin} – {draftMax} lei
+          </p>
+          <div className="relative h-11">
+            <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--color-primary)]/15" />
+            <div
+              className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--color-primary)]"
+              style={{
+                left: `${((draftMin - priceBounds.min) / priceSpan) * 100}%`,
+                width: `${((draftMax - draftMin) / priceSpan) * 100}%`,
+              }}
+            />
+            <input
+              type="range"
+              aria-label="Preț minim"
+              min={priceBounds.min}
+              max={priceBounds.max}
+              value={draftMin}
+              onChange={(e) => setDraftMin(Math.min(Number(e.target.value), draftMax))}
+              onPointerUp={commitMin}
+              onKeyUp={commitMin}
+              className={RANGE}
+            />
+            <input
+              type="range"
+              aria-label="Preț maxim"
+              min={priceBounds.min}
+              max={priceBounds.max}
+              value={draftMax}
+              onChange={(e) => setDraftMax(Math.max(Number(e.target.value), draftMin))}
+              onPointerUp={commitMax}
+              onKeyUp={commitMax}
+              className={RANGE}
+            />
+          </div>
+        </div>
+      )}
+
+      {hasActiveFilters && (
+        <button type="button" onClick={resetAll} className="btn btn-line mt-5 w-full py-0!">
+          Scoate filtrele
+        </button>
       )}
     </div>
   );
 
-  return (
-    <>
-      {/* Mobile trigger */}
-      <button
-        type="button"
-        onClick={() => setMobileOpen(true)}
-        className="motion-press flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white shadow-sm lg:hidden"
-      >
-        <SlidersHorizontal className="h-4 w-4" />
-        Filtrează
-        {hasActiveFilters && (
-          <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-white px-1.5 text-[10px] font-bold text-[var(--color-primary)]">
-            {activeFilterCount}
-          </span>
-        )}
-      </button>
+  const count = `${total} ${total === 1 ? "produs" : "produse"}`;
 
-      {/* Desktop sidebar */}
-      <aside className="hidden w-[17rem] shrink-0 lg:block">
-        <div className="sticky top-32">{content}</div>
+  return (
+    <div aria-busy={pending}>
+      {/* Phone and tablet: one row, the filters open from the side. */}
+      <div className="flex gap-2.5 lg:hidden">
+        <button
+          type="button"
+          onClick={() => sheet.current?.showModal()}
+          className="btn btn-primary min-h-12 flex-1"
+        >
+          <SlidersHorizontal aria-hidden className="h-[18px] w-[18px]" />
+          Filtre
+          {activeFilterCount > 0 && (
+            <span className="flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--color-neon)] px-1.5 text-[13px] text-[var(--color-primary-dark)]">
+              {activeFilterCount}
+              <span className="sr-only"> active</span>
+            </span>
+          )}
+        </button>
+        <div className="flex-1">{sortSelect}</div>
+      </div>
+
+      <aside className="hidden lg:block" aria-label="Filtre">
+        <p className="mb-2 text-[15px] font-bold" role="status">
+          {count}
+        </p>
+        <div className="mb-6">{sortSelect}</div>
+        {content}
       </aside>
 
-      {/* Mobile drawer */}
-      {mobileDrawer.shouldRender && (
-        <div className="pointer-events-none fixed inset-0 z-50 lg:hidden">
-          <div
-            data-state={mobileDrawer.state}
-            className="motion-overlay absolute inset-0 bg-black/60"
-            onClick={() => setMobileOpen(false)}
-          />
-          <aside
-            data-state={mobileDrawer.state}
-            className="motion-drawer-left pointer-events-auto absolute left-0 top-0 flex h-full w-80 max-w-[90vw] flex-col bg-[var(--color-surface)] text-[var(--color-primary)] shadow-2xl"
-          >
-            <div className="flex items-center justify-between border-b border-black/10 px-5 py-4">
-              <h2 className="font-display text-lg uppercase">Filtre</h2>
-              <button
-                type="button"
-                aria-label="Închide"
-                onClick={() => setMobileOpen(false)}
-                className="motion-press rounded-full p-1"
-              >
-                <X className="h-5 w-5" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-y-auto px-5 py-5">{content}</div>
-          </aside>
+      <dialog
+        ref={sheet}
+        aria-label="Filtre"
+        className="sheet sheet-right bg-white text-[var(--color-primary)] lg:hidden"
+        onClick={(e) => {
+          if (e.target === e.currentTarget) sheet.current?.close();
+        }}
+      >
+        <div className="flex min-h-full flex-col">
+          <div className="sticky top-0 z-10 flex items-center justify-between bg-white py-2 pl-5 pr-2">
+            <h2 className="font-display pt-1 text-3xl uppercase leading-none">Filtre</h2>
+            <button
+              type="button"
+              aria-label="Închide filtrele"
+              onClick={() => sheet.current?.close()}
+              className="flex h-11 w-11 items-center justify-center"
+            >
+              <X className="h-6 w-6" />
+            </button>
+          </div>
+          <div className="flex-1 px-5 pt-3">{content}</div>
+          <div className="sticky bottom-0 bg-white p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-[0_-8px_20px_rgba(1,36,59,.08)]">
+            <button
+              type="button"
+              onClick={() => sheet.current?.close()}
+              className="btn btn-primary w-full"
+            >
+              {pending ? "Caut..." : `Arată ${count}`}
+            </button>
+          </div>
         </div>
-      )}
-    </>
+      </dialog>
+    </div>
   );
 }

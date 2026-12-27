@@ -1,9 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { getAroma } from "@/lib/aroma";
+import { ProductThumb } from "@/components/shop/order-parts";
 import { formatPrice } from "@/lib/format";
 import { useCartCount, useCartStore, useCartSubtotal } from "@/lib/stores/cart-store";
 import { useCartFlash } from "@/lib/stores/use-cart-flash";
@@ -29,20 +28,7 @@ export function CartToast() {
           data-state={panel.state}
           className="motion-popover flex items-center gap-3 rounded-2xl bg-white p-2.5 text-[var(--color-primary)] shadow-2xl shadow-black/30 ring-1 ring-black/5"
         >
-          <span
-            className="relative h-16 w-16 shrink-0 overflow-hidden rounded-xl"
-            style={{ backgroundColor: getAroma(item.name).tint }}
-          >
-            {item.imageUrl && (
-              <Image
-                src={item.imageUrl}
-                alt=""
-                fill
-                sizes="64px"
-                className="object-cover mix-blend-multiply"
-              />
-            )}
-          </span>
+          <ProductThumb name={item.name} imageUrl={item.imageUrl} />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-bold">{item.name}</span>
             <span className="block truncate text-[13px] text-[var(--color-text-muted)]">

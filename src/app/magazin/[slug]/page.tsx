@@ -1,4 +1,3 @@
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
@@ -6,7 +5,8 @@ import { ProductDetail } from "@/components/shop/product-detail";
 import { ProductCard } from "@/components/shop/product-card";
 import { toCardData } from "@/lib/product-card-data";
 import { RichText } from "@/components/ui/rich-text";
-import { getProductBySlug, getRelatedProducts } from "@/lib/db/queries";
+import { Breadcrumbs } from "@/components/ui/page-header";
+import { getProductBySlug, getRelatedProducts, getShippingRates } from "@/lib/db/queries";
 import {
   absoluteUrl,
   canonical,
@@ -108,68 +108,58 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
   const product = await getCachedProductBySlug(slug);
   if (!product) notFound();
 
-  const related = product.category
-    ? await getRelatedProducts(product.category.id, product.id, 4)
-    : [];
+  const [related, shipping] = await Promise.all([
+    product.category
+      ? getRelatedProducts(product.category.id, product.id, 4)
+      : [],
+    getShippingRates(),
+  ]);
 
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
+    <div className="pb-24">
       <JsonLd data={buildProductJsonLd(product)} />
       <JsonLd data={buildBreadcrumbJsonLd(product)} />
-      <div className="relative mx-auto max-w-7xl px-4 py-8 lg:px-6 lg:py-12">
-        <nav className="mb-6 text-xs text-[var(--color-text-muted)]">
-          <Link href="/" className="hover:text-[var(--color-primary)]">
-            Acasă
-          </Link>
-          {product.category && (
-            <>
-              <span className="mx-2">/</span>
-              <Link
-                href={`/categorie/${product.category.slug}`}
-                className="hover:text-[var(--color-primary)]"
-              >
-                {product.category.name}
-              </Link>
-            </>
-          )}
-          <span className="mx-2">/</span>
-          <span className="text-[var(--color-primary)]">{product.name}</span>
-        </nav>
+      <div className="mx-auto max-w-7xl px-4 lg:px-6">
+        <Breadcrumbs
+          items={[
+            { label: "Magazin", href: "/magazin" },
+            ...(product.category
+              ? [
+                  {
+                    label: product.category.name,
+                    href: `/categorie/${product.category.slug}`,
+                  },
+                ]
+              : []),
+            { label: product.name },
+          ]}
+          className="py-3 text-[var(--color-text-muted)] lg:pb-7 lg:pr-[55%] lg:pt-8"
+        />
 
-        <div>
-          <ProductDetail
-            product={product}
-            initialVariantId={initialVariantId}
-            description={
-              product.description ? (
-                <RichText
-                  value={product.description}
-                  className="text-sm leading-relaxed text-[var(--color-primary)]/90 lg:max-w-5xl lg:text-lg lg:leading-8"
-                />
-              ) : null
-            }
-          />
-        </div>
+        <ProductDetail
+          product={product}
+          initialVariantId={initialVariantId}
+          shipping={shipping}
+          description={
+            product.description ? (
+              <RichText
+                value={product.description}
+                className="max-w-[68ch] text-[17px] leading-[1.7]"
+              />
+            ) : null
+          }
+        />
 
         {related.length > 0 && (
-          <section className="mt-16">
-            <div className="mb-6 flex items-end justify-between">
-              <h2 className="font-display text-2xl uppercase tracking-wide sm:text-3xl">
-                Produse recomandate
-              </h2>
-              {product.category && (
-                <Link
-                  href={`/categorie/${product.category.slug}`}
-                  className="text-sm font-semibold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
-                >
-                  Vezi toate
-                </Link>
-              )}
-            </div>
-            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4 lg:gap-5">
-              {related.map((p) => {
-                return <ProductCard key={p.id} product={toCardData(p, product.category?.name)} />;
-              })}
+          <section className="mt-14 lg:mt-20">
+            <h2 className="section-title mb-6">Merg și acestea</h2>
+            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+              {related.map((p) => (
+                <ProductCard
+                  key={p.id}
+                  product={toCardData(p, product.category?.name)}
+                />
+              ))}
             </div>
           </section>
         )}
