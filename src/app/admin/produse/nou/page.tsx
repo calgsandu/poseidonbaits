@@ -3,7 +3,7 @@ import { asc } from "drizzle-orm";
 import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { ProductForm } from "@/components/admin/product-form";
-import { Card, PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -20,9 +20,7 @@ export default async function NewProductPage() {
         title="Produs nou"
         description="După creare, vei putea adăuga variante."
       />
-      <Card>
-        <ProductForm mode="create" initialValues={{}} categories={cats} />
-      </Card>
+      <ProductForm mode="create" initialValues={{}} categories={cats} />
     </div>
   );
 }

@@ -68,7 +68,7 @@ export function UserRoleSelect({
           </option>
         ))}
       </Select>
-      {error && <p className="text-xs text-rose-600">{error}</p>}
+      {error && <p className="text-[14px] text-rose-600">{error}</p>}
     </div>
   );
 }

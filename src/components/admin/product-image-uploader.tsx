@@ -147,7 +147,7 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
             <ImageIcon className="h-10 w-10 text-[var(--color-text-muted)]" />
           )}
         </span>
-        <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)]">
+        <span className="flex items-center gap-2 text-[15px] font-semibold text-[var(--color-primary)]">
           {uploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
@@ -159,7 +159,7 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
               : "Se încarcă..."
             : "Trage imaginea aici sau apasă"}
         </span>
-        <span className="text-xs text-[var(--color-text-muted)]">
+        <span className="text-[14px] text-[var(--color-text-muted)]">
           JPG, PNG sau WEBP, maxim 5MB
         </span>
       </button>
@@ -173,7 +173,7 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
           event.currentTarget.value = "";
         }}
       />
-      <label className="mt-2 flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
+      <label className="mt-2 flex cursor-pointer items-center gap-2 text-[14px] font-medium text-[var(--color-text-muted)]">
         <input
           type="checkbox"
           checked={removeBackground}
@@ -183,8 +183,8 @@ export function ProductImageUploader({ productId, primaryImage }: Props) {
         />
         Elimină fundalul automat (AI)
       </label>
-      {message && <p className="mt-2 text-xs text-emerald-700">{message}</p>}
-      {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
+      {message && <p className="mt-2 text-[14px] text-emerald-700">{message}</p>}
+      {error && <p className="mt-2 text-[14px] text-rose-600">{error}</p>}
     </div>
   );
 }

@@ -55,7 +55,6 @@ export default async function AdminVariantsPage() {
     <div>
       <PageHeader
         title="Variante"
-        description="Definește tipurile și valorile pentru variantele produselor, și asociază-le la categorii."
       />
       <VariantsManager
         optionTypes={optionTypes}

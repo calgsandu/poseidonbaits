@@ -115,12 +115,12 @@ export function ProductVariants({
       title="Variante"
       description={
         optionTypes.length === 0
-          ? "Această categorie nu are tipuri de opțiuni asociate — adaugă din secțiunea Variante."
-          : "Alege câte o valoare pentru fiecare tip și adaugă variante."
+          ? "Categoria produsului nu are nimic de ales. Se adaugă din meniul Variante."
+          : "Fiecare variantă are prețul și stocul ei și se salvează separat."
       }
     >
       {optionTypes.length > 0 && (
-        <div className="grid gap-4 rounded-xl border border-[var(--color-primary)]/10 bg-[var(--color-surface)] p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 rounded-xl bg-[var(--water-sky)] p-4 sm:grid-cols-2 lg:grid-cols-3">
           {optionTypes.map((t) => (
             <Field key={t.id} label={t.name}>
               <Select
@@ -132,7 +132,7 @@ export function ProductVariants({
                   }))
                 }
               >
-                <option value="">— alege —</option>
+                <option value="">Alege</option>
                 {t.values.map((v) => (
                   <option key={v.id} value={v.id}>
                     {v.value}
@@ -158,7 +158,7 @@ export function ProductVariants({
               onChange={(e) => setStock(Number(e.target.value))}
             />
           </Field>
-          <Field label="SKU">
+          <Field label="Cod intern">
             <input
               className={inputClass}
               value={sku}
@@ -170,7 +170,7 @@ export function ProductVariants({
               type="button"
               onClick={onAdd}
               disabled={pending}
-              className="h-11 w-full rounded-full bg-[var(--color-primary)] text-sm font-bold uppercase tracking-wider text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-primary w-full"
             >
               Adaugă variantă
             </button>
@@ -178,41 +178,23 @@ export function ProductVariants({
         </div>
       )}
 
-      <div className="overflow-x-auto">
-        <table className="min-w-full text-sm">
-          <thead>
-            <tr className="text-left text-xs uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-              <th className="py-2 pr-3 font-semibold">Opțiuni</th>
-              <th className="py-2 pr-3 font-semibold">SKU</th>
-              <th className="py-2 pr-3 font-semibold">Preț</th>
-              <th className="py-2 pr-3 font-semibold">Stoc</th>
-              <th className="py-2 pr-3 font-semibold">Activ</th>
-              <th className="py-2" />
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--color-primary)]/8">
-            {variants.length === 0 && (
-              <tr>
-                <td
-                  colSpan={6}
-                  className="py-6 text-center text-sm text-[var(--color-text-muted)]"
-                >
-                  Nicio variantă încă.
-                </td>
-              </tr>
-            )}
-            {variants.map((v) => (
-              <VariantRow
-                key={v.id}
-                v={v}
-                pending={pending}
-                onSave={(next) => onSaveVariant(v, next)}
-                onDelete={() => onDelete(v.id)}
-              />
-            ))}
-          </tbody>
-        </table>
-      </div>
+      {variants.length === 0 ? (
+        <p className="py-4 text-[16px] text-[var(--color-text-muted)]">
+          Nicio variantă. Clientul cumpără produsul la prețul de bază.
+        </p>
+      ) : (
+        <ul>
+          {variants.map((v) => (
+            <VariantRow
+              key={v.id}
+              v={v}
+              pending={pending}
+              onSave={(next) => onSaveVariant(v, next)}
+              onDelete={() => onDelete(v.id)}
+            />
+          ))}
+        </ul>
+      )}
     </FormSection>
   );
 }
@@ -240,80 +222,59 @@ function VariantRow({
     sku !== (v.sku ?? "");
 
   return (
-    <tr>
-      <td className="py-2 pr-3">
-        <div className="flex flex-wrap gap-1">
-          {v.options.length === 0 ? (
-            <span className="text-xs text-[var(--color-text-muted)]">
-              fără opțiuni
-            </span>
-          ) : (
-            v.options.map((o) => (
-              <span
-                key={`${o.optionTypeId}-${o.optionValueId}`}
-                className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-xs font-semibold text-[var(--color-primary)]"
-              >
-                {o.label}
-              </span>
-            ))
-          )}
-        </div>
-      </td>
-      <td className="py-2 pr-3">
-        <input
-          className={inputClass}
-          value={sku}
-          onChange={(e) => setSku(e.target.value)}
-        />
-      </td>
-      <td className="py-2 pr-3">
+    <li className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-t border-[#dfe8ee] py-4 first:border-t-0 md:grid-cols-[minmax(0,1.5fr)_7.5rem_7rem_minmax(0,1fr)_auto]">
+      <p className="col-span-2 self-center text-[16px] font-bold leading-snug md:col-span-1">
+        {v.options.map((o) => o.label).join(", ") || "Fără opțiuni"}
+      </p>
+      <Field label="Preț">
         <NumberInput
-          className="w-32"
           step={0.01}
+          min={0}
           value={price}
           onValueChange={(n) => setPrice(String(n))}
           onChange={(e) => setPrice(e.target.value)}
         />
-      </td>
-      <td className="py-2 pr-3">
+      </Field>
+      <Field label="Stoc">
         <NumberInput
-          className="w-24"
           min={0}
           value={stock}
           onValueChange={setStock}
           onChange={(e) => setStock(Number(e.target.value))}
         />
-      </td>
-      <td className="py-2 pr-3">
+      </Field>
+      <Field label="Cod intern" className="col-span-2 md:col-span-1">
+        <input
+          className={inputClass}
+          value={sku}
+          onChange={(e) => setSku(e.target.value)}
+        />
+      </Field>
+      <div className="col-span-2 flex min-h-[47px] items-center gap-3 md:col-span-1">
         <Checkbox
+          label="Pe site"
           checked={isActive}
           onChange={(e) => setIsActive(e.target.checked)}
         />
-      </td>
-      <td className="py-2 text-right">
-        <div className="flex items-center justify-end gap-2">
-          {dirty && (
-            <button
-              type="button"
-              disabled={pending}
-              onClick={() =>
-                onSave({ price, stock, isActive, sku: sku || null })
-              }
-              className="h-8 rounded-full bg-[var(--color-primary)] px-3 text-xs font-bold uppercase text-white transition hover:bg-[var(--color-primary-hover)] disabled:opacity-60"
-            >
-              Salvează
-            </button>
-          )}
-          <button
-            type="button"
-            onClick={onDelete}
-            className="text-rose-600 transition hover:text-rose-700"
-            aria-label="Șterge"
-          >
-            <Trash2 className="h-4 w-4" />
-          </button>
-        </div>
-      </td>
-    </tr>
+        <button
+          type="button"
+          onClick={onDelete}
+          className="ml-auto flex h-11 w-11 items-center justify-center rounded-full text-rose-700 hover:bg-rose-50"
+          aria-label={`Șterge varianta ${v.options.map((o) => o.label).join(", ")}`}
+        >
+          <Trash2 className="h-5 w-5" />
+        </button>
+      </div>
+      {dirty && (
+        <button
+          type="button"
+          disabled={pending}
+          onClick={() => onSave({ price, stock, isActive, sku: sku || null })}
+          className="btn btn-neon col-span-2 md:col-span-5 md:justify-self-end"
+        >
+          Salvează varianta
+        </button>
+      )}
+    </li>
   );
 }

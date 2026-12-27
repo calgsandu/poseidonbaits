@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Facebook, Instagram, MapPin, MessageCircle } from "lucide-react";
 import { Wave } from "@/components/ui/wave";
 import { SITE, type NavCategory } from "@/lib/constants";
+import { SOCIAL_NETWORKS, type SocialLinks } from "@/lib/social-links";
 
 const ABOUT_LINKS = [
   { href: "/capturi", label: "Capturi" },
@@ -20,12 +21,11 @@ const HELP_LINKS = [
   { href: "/politica-cookies", label: "Cookies" },
 ];
 
-const SOCIAL = [
-  { href: SITE.social.facebook, label: "Facebook", Icon: Facebook },
-  { href: SITE.social.instagram, label: "Instagram", Icon: Instagram },
-  { href: SITE.social.whatsapp, label: "WhatsApp", Icon: MessageCircle },
-  // "#" means the page does not exist yet.
-].filter(({ href }) => href !== "#");
+const SOCIAL_ICONS = {
+  social_facebook: Facebook,
+  social_instagram: Instagram,
+  social_whatsapp: MessageCircle,
+};
 
 function LinkColumn({
   title,
@@ -57,7 +57,14 @@ function LinkColumn({
   );
 }
 
-export function Footer({ categories }: { categories: NavCategory[] }) {
+export function Footer({
+  categories,
+  social,
+}: {
+  categories: NavCategory[];
+  social: SocialLinks;
+}) {
+  const pages = SOCIAL_NETWORKS.filter(({ key }) => social[key]);
   return (
     <footer className="on-water relative bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] to-70% text-white/85">
       {/* The page ends at the water line. */}
@@ -83,19 +90,22 @@ export function Footer({ categories }: { categories: NavCategory[] }) {
             <MapPin aria-hidden className="h-4 w-4 text-[var(--color-secondary)]" />
             {SITE.address}
           </p>
-          {SOCIAL.length > 0 && (
+          {pages.length > 0 && (
             <ul className="mt-5 flex gap-2">
-              {SOCIAL.map(({ href, label, Icon }) => (
-                <li key={label}>
+              {pages.map(({ key, label }) => {
+                const Icon = SOCIAL_ICONS[key];
+                return (
+                <li key={key}>
                   <a
-                    href={href}
+                    href={social[key]}
                     aria-label={label}
                     className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary-dark)]"
                   >
                     <Icon className="h-5 w-5" />
                   </a>
                 </li>
-              ))}
+                );
+              })}
             </ul>
           )}
         </div>

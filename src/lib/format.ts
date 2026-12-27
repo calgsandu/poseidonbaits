@@ -14,3 +14,16 @@ const longDate = new Intl.DateTimeFormat("ro-RO", {
 export function formatDate(value: Date): string {
   return longDate.format(value);
 }
+
+const shortDateTime = new Intl.DateTimeFormat("ro-RO", {
+  day: "numeric",
+  month: "short",
+  hour: "2-digit",
+  minute: "2-digit",
+  timeZone: "Europe/Chisinau",
+});
+
+/** Moldova time: the server itself runs on UTC. */
+export function formatDateTime(value: Date): string {
+  return shortDateTime.format(value);
+}

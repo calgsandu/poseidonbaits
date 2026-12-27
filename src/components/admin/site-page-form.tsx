@@ -105,7 +105,7 @@ export function SitePageForm({
         <a
           href={`/${page.slug}`}
           target="_blank"
-          className="px-3 text-sm font-semibold text-[var(--color-primary)] hover:underline"
+          className="px-3 text-[15px] font-semibold text-[var(--color-primary)] hover:underline"
         >
           Vezi pagina
         </a>

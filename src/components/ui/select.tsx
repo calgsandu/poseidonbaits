@@ -17,7 +17,7 @@ export const Select = forwardRef<HTMLSelectElement, Props>(function Select(
       <select
         ref={ref}
         disabled={disabled}
-        className="w-full appearance-none bg-transparent pl-3.5 pr-9 text-sm font-medium text-[var(--color-primary)] outline-none disabled:cursor-not-allowed"
+        className="w-full appearance-none bg-transparent pl-3.5 pr-9 text-[16px] text-[var(--color-primary)] outline-none disabled:cursor-not-allowed"
         {...rest}
       >
         {children}

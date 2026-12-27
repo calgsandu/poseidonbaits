@@ -64,8 +64,7 @@ export default async function AdminGalleryPage({
   return (
     <div>
       <PageHeader
-        title="Galerie capturi"
-        description="Fotografii de la clienți — vizibile pe homepage și pagina dedicată."
+        title="Capturi"
         action={
           <PrimaryLink href="/admin/galerie/nou">
             <Plus className="h-4 w-4" />
@@ -76,13 +75,13 @@ export default async function AdminGalleryPage({
 
       <FiltersBar
         basePath="/admin/galerie"
-        searchPlaceholder="Caută după pește, pescar, locație..."
+        searchPlaceholder="Pește, pescar sau loc"
         selects={[
           {
             key: "featured",
             label: "Toate",
             options: [
-              { value: "yes", label: "Pe homepage" },
+              { value: "yes", label: "Pe prima pagină" },
               { value: "no", label: "Doar pe pagina de galerie" },
             ],
           },
@@ -91,8 +90,8 @@ export default async function AdminGalleryPage({
 
       <Card>
         {rows.length === 0 ? (
-          <p className="py-8 text-center text-sm text-[var(--color-text-muted)]">
-            Nicio captură încă.
+          <p className="py-8 text-center text-[15px] text-[var(--color-text-muted)]">
+            Nicio captură nu se potrivește.
           </p>
         ) : (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4">
@@ -100,7 +99,7 @@ export default async function AdminGalleryPage({
               <Link
                 key={c.id}
                 href={`/admin/galerie/${c.id}`}
-                className="group relative overflow-hidden rounded-xl border border-black/5 bg-[var(--color-surface)]"
+                className="group relative overflow-hidden rounded-2xl bg-[var(--water-sky)]"
               >
                 <div className="aspect-square w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -110,15 +109,15 @@ export default async function AdminGalleryPage({
                     className="motion-image h-full w-full object-cover group-hover:scale-[1.015]"
                   />
                 </div>
-                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent p-2 text-xs text-white">
-                  <p className="font-semibold uppercase tracking-wider">
-                    {c.fishType ?? "—"}
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-10 text-[15px] text-white">
+                  <p className="font-display text-3xl leading-none">
+                    {c.weight || c.fishType || "Captură"}
                   </p>
-                  <p className="text-white/80">{c.weight ?? ""}</p>
+                  <p>{c.caughtBy ?? c.fishType}</p>
                 </div>
                 {c.isFeatured && (
                   <div className="absolute left-2 top-2">
-                    <Badge tone="info">Homepage</Badge>
+                    <Badge tone="info">Prima pagină</Badge>
                   </div>
                 )}
               </Link>

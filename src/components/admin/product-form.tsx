@@ -127,7 +127,6 @@ export function ProductForm({
         <div className="space-y-6 lg:col-span-2">
           <FormSection
             title="Informații de bază"
-            description="Date principale ale produsului, vizibile clienților."
           >
             <Field
               label="Nume produs"
@@ -148,9 +147,9 @@ export function ProductForm({
             </Field>
 
             <Field
-              label="Slug"
+              label="Adresa paginii"
               htmlFor="slug"
-              hint="URL-ul produsului pe site. Se generează automat din nume."
+              hint="Se face singură din nume."
               helper={`/magazin/${values.slug || "nume-produs"}`}
               error={fieldErrors.slug?.[0]}
             >
@@ -173,11 +172,11 @@ export function ProductForm({
 
           <FormSection
             title="Prețuri & cantitate"
-            description="Prețul de bază se aplică tuturor variantelor lipsite de preț propriu."
+            description="Variantele fără preț propriu îl folosesc pe acesta."
           >
             <div className="grid gap-4 sm:grid-cols-3">
               <Field
-                label="Preț de bază (MDL)"
+                label="Preț, în lei"
                 htmlFor="basePrice"
                 required
                 error={fieldErrors.basePrice?.[0]}
@@ -194,9 +193,9 @@ export function ProductForm({
                 />
               </Field>
               <Field
-                label="Preț comparativ"
+                label="Prețul vechi"
                 htmlFor="compareAtPrice"
-                hint="Preț tăiat afișat alături — pentru reduceri."
+                hint="Apare tăiat lângă prețul nou."
               >
                 <NumberInput
                   id="compareAtPrice"
@@ -230,7 +229,7 @@ export function ProductForm({
 
           <FormSection
             title="Promoție"
-            description="Apare ca banner promoțional între rânduri când Promoție e activă."
+            description="Textele de pe cardul mare. Bifează și „Promoție”."
           >
             <div className="grid gap-4 sm:grid-cols-2">
               <Field label="Etichetă promoție" htmlFor="promotionLabel">
@@ -259,11 +258,11 @@ export function ProductForm({
           </FormSection>
 
           <FormSection
-            title="SEO"
-            description="Titlu și descriere pentru rezultatele Google."
+            title="Pe Google"
+            description="Dacă rămân goale, se folosesc numele și descrierea."
           >
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="SEO titlu" htmlFor="seoTitle">
+              <Field label="Titlu" htmlFor="seoTitle">
                 <input
                   id="seoTitle"
                   className={inputClass}
@@ -271,7 +270,7 @@ export function ProductForm({
                   onChange={(e) => setField("seoTitle", e.target.value)}
                 />
               </Field>
-              <Field label="SEO descriere" htmlFor="seoDescription">
+              <Field label="Descriere scurtă" htmlFor="seoDescription">
                 <input
                   id="seoDescription"
                   className={inputClass}
@@ -306,7 +305,7 @@ export function ProductForm({
                   )
                 }
               >
-                <option value="">— fără —</option>
+                <option value="">Fără</option>
                 {categories.map((c) => (
                   <option key={c.id} value={c.id}>
                     {c.name}
@@ -334,16 +333,16 @@ export function ProductForm({
             <div className="space-y-3">
               <Checkbox
                 id="isActive"
-                label="Activ"
-                description="Produsul apare pe site."
+                label="Pe site"
+                description="Clienții îl văd și îl pot cumpăra."
                 checked={values.isActive ?? true}
                 onChange={(e) => setField("isActive", e.target.checked)}
               />
               <div className="h-px bg-[var(--color-primary)]/8" />
               <Checkbox
                 id="isFeatured"
-                label="Featured (bestseller)"
-                description="Apare în „Cele mai vândute” pe homepage."
+                label="Cel mai vândut"
+                description="Apare în „Cele mai vândute” pe prima pagină."
                 checked={values.isFeatured ?? false}
                 onChange={(e) => setField("isFeatured", e.target.checked)}
               />
@@ -351,7 +350,7 @@ export function ProductForm({
               <Checkbox
                 id="isNew"
                 label="Nou"
-                description="Afișează badge „Nou” pe card."
+                description="Primește eticheta „Nou”."
                 checked={values.isNew ?? false}
                 onChange={(e) => setField("isNew", e.target.checked)}
               />
@@ -359,7 +358,7 @@ export function ProductForm({
               <Checkbox
                 id="isPromotion"
                 label="Promoție"
-                description="Card promoțional între rânduri."
+                description="Apare mare, între celelalte produse."
                 checked={values.isPromotion ?? false}
                 onChange={(e) => setField("isPromotion", e.target.checked)}
               />
@@ -367,7 +366,7 @@ export function ProductForm({
           </FormSection>
 
           {error && (
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <p className="rounded-lg bg-rose-50 px-3 py-2 text-[14px] text-rose-700">
               {error}
             </p>
           )}

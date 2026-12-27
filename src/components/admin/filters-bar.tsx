@@ -55,7 +55,8 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
         <input
           className={inputClass}
           style={{ paddingLeft: 38 }}
-          placeholder={searchPlaceholder ?? "Caută..."}
+          aria-label={searchPlaceholder ?? "Caută"}
+          placeholder={searchPlaceholder ?? "Caută"}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -66,6 +67,7 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
         return (
           <select
             key={s.key}
+            aria-label={s.label}
             className={`${inputClass} sm:max-w-[16rem]`}
             value={value}
             onChange={(e) => {

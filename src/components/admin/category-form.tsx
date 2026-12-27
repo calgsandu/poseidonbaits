@@ -120,9 +120,9 @@ export function CategoryForm({ mode, id, initialValues, parents }: Props) {
             </Field>
 
             <Field
-              label="Slug"
+              label="Adresa paginii"
               htmlFor="slug"
-              hint="URL-ul categoriei pe site."
+              hint="Se face singură din nume."
               helper={`/categorie/${values.slug || "nume-categorie"}`}
               error={fieldErrors.slug?.[0]}
             >
@@ -158,9 +158,9 @@ export function CategoryForm({ mode, id, initialValues, parents }: Props) {
             </Field>
           </FormSection>
 
-          <FormSection title="SEO">
+          <FormSection title="Pe Google">
             <div className="grid gap-4 sm:grid-cols-2">
-              <Field label="SEO titlu" htmlFor="seoTitle">
+              <Field label="Titlu" htmlFor="seoTitle">
                 <input
                   id="seoTitle"
                   className={inputClass}
@@ -168,7 +168,7 @@ export function CategoryForm({ mode, id, initialValues, parents }: Props) {
                   onChange={(e) => setField("seoTitle", e.target.value)}
                 />
               </Field>
-              <Field label="SEO descriere" htmlFor="seoDescription">
+              <Field label="Descriere scurtă" htmlFor="seoDescription">
                 <input
                   id="seoDescription"
                   className={inputClass}
@@ -197,7 +197,7 @@ export function CategoryForm({ mode, id, initialValues, parents }: Props) {
                   )
                 }
               >
-                <option value="">— fără —</option>
+                <option value="">Fără</option>
                 {parents
                   .filter((p) => p.id !== id)
                   .map((p) => (
@@ -234,7 +234,7 @@ export function CategoryForm({ mode, id, initialValues, parents }: Props) {
           </FormSection>
 
           {error && (
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <p className="rounded-lg bg-rose-50 px-3 py-2 text-[14px] text-rose-700">
               {error}
             </p>
           )}

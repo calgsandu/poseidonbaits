@@ -1,13 +1,19 @@
 import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
-import Image from "next/image";
 import { and, asc, count, desc, eq, ilike, sql, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
 import { db } from "@/lib/db";
+import {
+  ATTENTION,
+  highestPrice,
+  lowestPrice,
+  totalStock,
+} from "@/lib/db/product-attention";
+import { ProductThumb } from "@/components/shop/order-parts";
+import { formatPrice } from "@/lib/format";
 import { categories, productImages, products } from "@/lib/db/schema";
 import {
   Badge,
-  Card,
   PageHeader,
   PrimaryLink,
 } from "@/components/admin/ui";
@@ -16,7 +22,7 @@ import { Pagination } from "@/components/admin/pagination";
 
 export const dynamic = "force-dynamic";
 
-const PAGE_SIZE = 10;
+const PAGE_SIZE = 20;
 
 type Search = {
   q?: string;
@@ -32,7 +38,7 @@ export default async function AdminProductsPage({
 }) {
   await requireAdmin();
   const sp = await searchParams;
-  const page = Math.max(1, Number(sp.page) || 1);
+  const page = Math.max(1, Math.floor(Number(sp.page)) || 1);
 
   const conditions: SQL[] = [];
   if (sp.q) conditions.push(ilike(products.name, `%${sp.q}%`));
@@ -45,6 +51,9 @@ export default async function AdminProductsPage({
   if (sp.status === "active") conditions.push(eq(products.isActive, true));
   if (sp.status === "inactive") conditions.push(eq(products.isActive, false));
   if (sp.status === "featured") conditions.push(eq(products.isFeatured, true));
+  if (sp.status && Object.hasOwn(ATTENTION, sp.status)) {
+    conditions.push(ATTENTION[sp.status as keyof typeof ATTENTION]);
+  }
 
   const whereClause = conditions.length ? and(...conditions) : undefined;
   const primaryImage = db
@@ -63,13 +72,13 @@ export default async function AdminProductsPage({
       .select({
         id: products.id,
         name: products.name,
-        slug: products.slug,
-        basePrice: products.basePrice,
+        from: lowestPrice,
+        to: highestPrice,
+        stock: totalStock,
         isActive: products.isActive,
         isFeatured: products.isFeatured,
         categoryName: categories.name,
         imageUrl: primaryImage.url,
-        createdAt: products.createdAt,
       })
       .from(products)
       .leftJoin(categories, eq(products.categoryId, categories.id))
@@ -88,7 +97,6 @@ export default async function AdminProductsPage({
     <div>
       <PageHeader
         title="Produse"
-        description="Gestionează catalogul, variantele și prețurile."
         action={
           <PrimaryLink href="/admin/produse/nou">
             <Plus className="h-4 w-4" />
@@ -99,7 +107,7 @@ export default async function AdminProductsPage({
 
       <FiltersBar
         basePath="/admin/produse"
-        searchPlaceholder="Caută după nume..."
+        searchPlaceholder="Caută un produs"
         selects={[
           {
             key: "category",
@@ -115,137 +123,68 @@ export default async function AdminProductsPage({
             options: [
               { value: "active", label: "Doar active" },
               { value: "inactive", label: "Doar inactive" },
-              { value: "featured", label: "Bestseller" },
+              { value: "featured", label: "Cele mai vândute" },
+              { value: "stoc-mic", label: "Se termină" },
+              { value: "fara-pret", label: "Pe site fără preț" },
+              { value: "fara-poza", label: "Pe site fără poză" },
             ],
           },
         ]}
       />
 
-      <Card className="p-0!">
-        <div className="hidden overflow-x-auto md:block">
-          <table className="min-w-full divide-y divide-black/5 text-sm">
-            <thead>
-              <tr className="text-left text-xs uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-                <th className="px-5 py-3 font-semibold">Nume</th>
-                <th className="px-5 py-3 font-semibold">Categorie</th>
-                <th className="px-5 py-3 font-semibold">Preț</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
-                <th className="px-5 py-3" />
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-black/5">
-              {rows.length === 0 && (
-                <tr>
-                  <td
-                    colSpan={5}
-                    className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]"
-                  >
-                    Niciun produs găsit.
-                  </td>
-                </tr>
-              )}
-              {rows.map((p) => (
-                <tr key={p.id} className="hover:bg-[var(--color-surface)]/60">
-                  <td className="px-5 py-3">
-                    <div className="flex items-center gap-3">
-                      <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-surface)] ring-1 ring-black/5">
-                        {p.imageUrl ? (
-                          <Image
-                            src={p.imageUrl}
-                            alt={p.name}
-                            width={56}
-                            height={56}
-                            className="h-full w-full object-cover"
-                          />
-                        ) : (
-                          <span className="text-[10px] font-semibold uppercase text-[var(--color-text-muted)]">
-                            Fără
-                          </span>
-                        )}
-                      </div>
-                      <div className="min-w-0">
-                        <p className="font-semibold">{p.name}</p>
-                        <p className="text-xs text-[var(--color-text-muted)]">
-                          {p.slug}
-                        </p>
-                      </div>
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 text-[var(--color-text-muted)]">
-                    {p.categoryName ?? "—"}
-                  </td>
-                  <td className="px-5 py-3 font-semibold">
-                    {Number(p.basePrice).toFixed(2)} lei
-                  </td>
-                  <td className="px-5 py-3">
-                    <div className="flex flex-wrap gap-1">
-                      <Badge tone={p.isActive ? "success" : "default"}>
-                        {p.isActive ? "Activ" : "Inactiv"}
-                      </Badge>
-                      {p.isFeatured && <Badge tone="info">Bestseller</Badge>}
-                    </div>
-                  </td>
-                  <td className="px-5 py-3 text-right">
+      <div className="overflow-hidden rounded-2xl bg-white">
+        {rows.length === 0 && (
+          <p className="px-5 py-12 text-center text-[16px] text-[var(--color-text-muted)]">
+            Niciun produs nu se potrivește.
+          </p>
+        )}
+        <ul>
+          {rows.map((p) => {
+            const from = Number(p.from);
+            const to = Number(p.to);
+            return (
+              <li
+                key={p.id}
+                className={`relative flex items-center gap-4 border-t border-[#dfe8ee] px-4 py-3 first:border-t-0 hover:bg-[var(--water-sky)] sm:px-5 ${p.isActive ? "" : "opacity-65"}`}
+              >
+                <ProductThumb name={p.name} imageUrl={p.imageUrl} />
+                <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]">
+                  <div className="min-w-0 leading-snug">
                     <Link
                       href={`/admin/produse/${p.id}`}
-                      className="text-sm font-semibold text-[var(--color-primary-light)] hover:underline"
+                      className="text-[17px] font-bold after:absolute after:inset-0"
                     >
-                      Editează
+                      {p.name}
                     </Link>
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-
-        <div className="divide-y divide-black/5 md:hidden">
-          {rows.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]">
-              Niciun produs găsit.
-            </p>
-          )}
-          {rows.map((p) => (
-            <Link
-              key={p.id}
-              href={`/admin/produse/${p.id}`}
-              className="flex items-start justify-between gap-3 px-4 py-4"
-            >
-              <div className="flex min-w-0 gap-3">
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center overflow-hidden rounded-xl bg-[var(--color-surface)] ring-1 ring-black/5">
-                  {p.imageUrl ? (
-                    <Image
-                      src={p.imageUrl}
-                      alt={p.name}
-                      width={56}
-                      height={56}
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <span className="text-[10px] font-semibold uppercase text-[var(--color-text-muted)]">
-                      Fără
-                    </span>
-                  )}
-                </div>
-                <div className="min-w-0">
-                  <p className="font-semibold">{p.name}</p>
-                  <p className="truncate text-xs text-[var(--color-text-muted)]">
-                    {p.categoryName ?? "—"} · {p.slug}
-                  </p>
-                  <div className="mt-1.5 flex flex-wrap gap-1">
-                    <Badge tone={p.isActive ? "success" : "default"}>
-                      {p.isActive ? "Activ" : "Inactiv"}
-                    </Badge>
-                    {p.isFeatured && <Badge tone="info">Bestseller</Badge>}
+                    <p className="text-[15px] text-[var(--color-text-muted)]">
+                      {p.categoryName ?? "Fără categorie"}
+                    </p>
                   </div>
+                  <p className="text-[16px] font-semibold">
+                    {to <= 0
+                      ? "Preț la cerere"
+                      : `${from !== to ? "de la " : ""}${formatPrice(from)} lei`}
+                    {p.stock !== null && (
+                      <span
+                        className={`ml-2 font-normal sm:ml-0 sm:block sm:text-[15px] ${
+                          Number(p.stock) === 0
+                            ? "text-rose-700"
+                            : "text-[var(--color-text-muted)]"
+                        }`}
+                      >
+                        {Number(p.stock) === 0 ? "epuizat" : `${p.stock} în stoc`}
+                      </span>
+                    )}
+                  </p>
+                  <p className="flex flex-wrap gap-1.5 sm:justify-end">
+                    {!p.isActive && <Badge>Ascuns</Badge>}
+                    {p.isFeatured && <Badge tone="info">Cel mai vândut</Badge>}
+                  </p>
                 </div>
-              </div>
-              <span className="shrink-0 font-semibold">
-                {Number(p.basePrice).toFixed(2)} lei
-              </span>
-            </Link>
-          ))}
-        </div>
+              </li>
+            );
+          })}
+        </ul>
 
         <Pagination
           basePath="/admin/produse"
@@ -258,7 +197,7 @@ export default async function AdminProductsPage({
             status: sp.status,
           }}
         />
-      </Card>
+      </div>
     </div>
   );
 }

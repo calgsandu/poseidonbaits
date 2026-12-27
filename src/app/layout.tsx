@@ -4,7 +4,7 @@ import { AuthProvider } from "@/components/auth/auth-provider";
 import { StoreSync } from "@/components/auth/store-sync";
 import { SiteChrome } from "@/components/layout/site-chrome";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
-import { getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
+import { getSocialLinks, getVisibleCategories, type VisibleCategory } from "@/lib/db/queries";
 import { getPageNotices } from "@/lib/db/site-pages";
 import type { NavCategory } from "@/lib/constants";
 import {
@@ -93,10 +93,11 @@ export default async function RootLayout({
   children,
 }: Readonly<{ children: React.ReactNode }>) {
   // These round-trips block the whole shell, so never run them back to back.
-  const [userResult, categoriesResult, noticesResult] = await Promise.allSettled([
+  const [userResult, categoriesResult, noticesResult, socialResult] = await Promise.allSettled([
     getCurrentUserWithProfile(),
     getVisibleCategories(),
     getPageNotices(),
+    getSocialLinks(),
   ]);
 
   // Session/DB hiccup (e.g. mid-logout re-render) — render as anonymous
@@ -128,6 +129,7 @@ export default async function RootLayout({
             categories={navCategories}
             isAdmin={isAdmin}
             pageNotices={pageNotices}
+            social={socialResult.status === "fulfilled" ? socialResult.value : {}}
           >
             {children}
           </SiteChrome>

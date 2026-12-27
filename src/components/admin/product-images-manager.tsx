@@ -289,11 +289,11 @@ export function ProductImagesManager({
               />
             </div>
             <div className="flex min-w-0 flex-1 flex-col">
-              <span className="text-xs font-semibold text-[var(--color-primary)]">
+              <span className="text-[14px] font-semibold text-[var(--color-primary)]">
                 Poziție {idx + 1}
               </span>
               {img.isPrimary && (
-                <span className="text-[10px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+                <span className="text-[14px] font-bold text-[var(--color-primary)]">
                   Principală
                 </span>
               )}
@@ -304,7 +304,7 @@ export function ProductImagesManager({
                 onClick={() => moveImage(idx, idx - 1)}
                 disabled={busy || idx === 0}
                 aria-label="Mută în sus"
-                className="rounded-md px-2 py-1 text-xs font-semibold text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md px-2 py-1 text-[14px] font-semibold text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ↑
               </button>
@@ -313,7 +313,7 @@ export function ProductImagesManager({
                 onClick={() => moveImage(idx, idx + 1)}
                 disabled={busy || idx === images.length - 1}
                 aria-label="Mută în jos"
-                className="rounded-md px-2 py-1 text-xs font-semibold text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-md px-2 py-1 text-[14px] font-semibold text-[var(--color-text-muted)] hover:bg-[var(--color-surface)] disabled:cursor-not-allowed disabled:opacity-40"
               >
                 ↓
               </button>
@@ -378,7 +378,7 @@ export function ProductImagesManager({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={!canUpload}
-          className="motion-press inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-xs font-bold uppercase tracking-wider text-white disabled:cursor-not-allowed disabled:opacity-60"
+          className="btn btn-primary"
         >
           {uploading ? (
             <>
@@ -391,7 +391,7 @@ export function ProductImagesManager({
             </>
           )}
         </button>
-        <label className="flex cursor-pointer items-center gap-2 text-xs font-medium text-[var(--color-text-muted)]">
+        <label className="flex cursor-pointer items-center gap-2 text-[14px] font-medium text-[var(--color-text-muted)]">
           <input
             type="checkbox"
             checked={removeBackground}
@@ -401,7 +401,7 @@ export function ProductImagesManager({
           />
           Elimină fundalul automat (AI)
         </label>
-        <p className="text-[10px] text-[var(--color-text-muted)]">
+        <p className="text-[14px] text-[var(--color-text-muted)]">
           JPG, PNG sau WEBP. Max 5MB.
         </p>
         <input
@@ -414,12 +414,12 @@ export function ProductImagesManager({
       </div>
 
       {error && (
-        <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-xs font-medium text-rose-700">
+        <p className="mt-3 rounded-lg bg-rose-50 px-3 py-2 text-[14px] font-medium text-rose-700">
           {error}
         </p>
       )}
       {message && !error && (
-        <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-xs font-medium text-emerald-700">
+        <p className="mt-3 rounded-lg bg-emerald-50 px-3 py-2 text-[14px] font-medium text-emerald-700">
           {message}
         </p>
       )}

@@ -21,3 +21,13 @@ export const ORDER_FLOW = [
   "shipped",
   "delivered",
 ] as const satisfies readonly OrderStatus[];
+
+/** What the shop does next with an order, and the words for it in admin. */
+export const NEXT_STEP: Partial<
+  Record<OrderStatus, { to: OrderStatus; action: string; waiting: string }>
+> = {
+  pending: { to: "confirmed", action: "Confirmă", waiting: "de confirmat" },
+  confirmed: { to: "processing", action: "Începe pregătirea", waiting: "de pregătit" },
+  processing: { to: "shipped", action: "Am trimis-o", waiting: "de trimis" },
+  shipped: { to: "delivered", action: "A ajuns", waiting: "pe drum" },
+};

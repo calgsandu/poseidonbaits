@@ -71,7 +71,7 @@ export const NumberInput = forwardRef<HTMLInputElement, Props>(function NumberIn
         value={value}
         disabled={disabled}
         onChange={onChange}
-        className="w-full bg-transparent px-3.5 text-sm font-medium text-[var(--color-primary)] outline-none [appearance:textfield] placeholder:font-normal placeholder:text-[var(--color-text-soft)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        className="w-full bg-transparent px-3.5 text-[16px] text-[var(--color-primary)] outline-none [appearance:textfield] placeholder:font-normal placeholder:text-[var(--color-text-soft)] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
         {...rest}
       />
       <div className="flex flex-col border-l border-[var(--color-primary)]/15">

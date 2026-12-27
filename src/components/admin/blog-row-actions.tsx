@@ -33,7 +33,7 @@ export function BlogRowActions({ id, title }: Props) {
     <div className="flex items-center justify-end gap-3">
       <Link
         href={`/admin/blog/${id}`}
-        className="text-sm font-semibold text-[var(--color-primary-light)] hover:underline"
+        className="text-[15px] font-semibold text-[var(--color-primary-light)] hover:underline"
       >
         Editează
       </Link>

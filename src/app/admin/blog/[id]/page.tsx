@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { blogPosts } from "@/lib/db/schema";
 import { BlogPostForm } from "@/components/admin/blog-form";
-import { Card, PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -26,24 +26,21 @@ export default async function EditBlogPostPage({
     <div>
       <PageHeader
         title={row.title}
-        description="Editează articolul."
       />
-      <Card>
-        <BlogPostForm
-          mode="edit"
-          id={row.id}
-          initialValues={{
-            title: row.title,
-            slug: row.slug,
-            excerpt: row.excerpt ?? "",
-            content: row.content,
-            coverImageUrl: row.coverImageUrl ?? "",
-            status: row.status,
-            seoTitle: row.seoTitle ?? "",
-            seoDescription: row.seoDescription ?? "",
-          }}
-        />
-      </Card>
+      <BlogPostForm
+        mode="edit"
+        id={row.id}
+        initialValues={{
+          title: row.title,
+          slug: row.slug,
+          excerpt: row.excerpt ?? "",
+          content: row.content,
+          coverImageUrl: row.coverImageUrl ?? "",
+          status: row.status,
+          seoTitle: row.seoTitle ?? "",
+          seoDescription: row.seoDescription ?? "",
+        }}
+      />
     </div>
   );
 }
