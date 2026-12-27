@@ -25,6 +25,8 @@ export type ProductCardData = {
   isNew?: boolean;
   discountLabel?: string;
   weight?: string;
+  /** Opens the product on this variant. */
+  variantId?: string;
 };
 
 export function ProductCard({ product }: { product: ProductCardData }) {
@@ -35,6 +37,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   );
   const hydrated = useHydrated();
   const router = useRouter();
+  const href = `/magazin/${product.slug}${
+    product.variantId ? `?varianta=${product.variantId}` : ""
+  }`;
 
   const onToggle = () => {
     toggleWishlist({
@@ -100,7 +105,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     setAdding(false);
 
     if (!line || line.needsVariant || line.maxStock <= 0) {
-      router.push(`/magazin/${product.slug}`);
+      router.push(href);
       return;
     }
     addToCart(line);
@@ -119,7 +124,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         style={{ backgroundColor: aroma.tint }}
       >
         <Link
-          href={`/magazin/${product.slug}`}
+          href={href}
           tabIndex={-1}
           aria-hidden
           className="relative block h-full w-full"
@@ -161,7 +166,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
       <div className="flex flex-1 flex-col px-0.5 pt-3">
         <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.01em] line-clamp-2 sm:text-[1.4rem]">
-          <Link href={`/magazin/${product.slug}`} className="hover:underline">
+          <Link href={href} className="hover:underline">
             {product.name}
           </Link>
         </h3>
