@@ -470,7 +470,7 @@ export function ProductDetail({
             </section>
           )}
           {behavior && (
-            <section className="on-water relative self-start overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--water-top)] to-[var(--water-mid)] pt-14 text-white lg:sticky lg:top-36">
+            <section className="on-water relative self-start overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--water-top)] from-15% to-[var(--water-mid)] pt-14 text-white lg:sticky lg:top-36">
               <span aria-hidden className="absolute inset-x-0 top-0 h-9 bg-[var(--water-sky)]" />
               <Wave className="absolute inset-x-0 top-3 h-7 text-[var(--water-top)]" />
               <BaitDrawing
