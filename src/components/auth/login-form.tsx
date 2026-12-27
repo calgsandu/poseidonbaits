@@ -25,7 +25,6 @@ export function LoginForm({
 }: LoginFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const {
     formState: { errors, isSubmitting },

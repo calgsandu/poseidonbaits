@@ -24,9 +24,11 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
 
   const [q, setQ] = useState(currentQ);
 
-  useEffect(() => {
-    setQ(params.get("q") ?? "");
-  }, [params]);
+  const [synced, setSynced] = useState(currentQ);
+  if (synced !== currentQ) {
+    setSynced(currentQ);
+    setQ(currentQ);
+  }
 
   function pushWith(updater: (p: URLSearchParams) => void) {
     const next = new URLSearchParams(params.toString());

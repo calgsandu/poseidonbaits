@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/ui/select";
 
@@ -47,10 +47,12 @@ export function ProductImageRuleEditor({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
+  const [synced, setSynced] = useState(optionValues);
+  if (synced !== optionValues) {
+    setSynced(optionValues);
     setEnabled(optionValues.length > 0);
     setSelection(makeSelection(optionValues));
-  }, [optionValues]);
+  }
 
   const summary = useMemo(
     () =>

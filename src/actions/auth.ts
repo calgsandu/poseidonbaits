@@ -160,10 +160,6 @@ export async function signUpWithCredentials(
   };
 }
 
-export async function signOutUser() {
-  await auth.signOut();
-}
-
 type ForgotPasswordState =
   | { ok: true; message: string }
   | { ok: false; message: string; fieldErrors?: Partial<Record<keyof ForgotPasswordInput, string[]>> };

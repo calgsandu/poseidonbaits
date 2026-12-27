@@ -82,17 +82,6 @@ export function PrimaryLink({
   );
 }
 
-export function GhostLink({
-  children,
-  ...props
-}: ComponentProps<typeof Link>) {
-  return (
-    <Link {...props} className="btn btn-line">
-      {children}
-    </Link>
-  );
-}
-
 export function FieldLabel({
   children,
   htmlFor,
@@ -172,7 +161,6 @@ export function Field({
 
 export const inputClass = "admin-input";
 
-export const textareaClass = inputClass;
 
 export function Badge({
   children,

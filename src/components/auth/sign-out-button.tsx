@@ -22,6 +22,7 @@ export function SignOutButton({
       }
       // Hard navigation guarantees a clean, fully reloaded anonymous state and
       // can never throw into a React error boundary (unlike router.refresh).
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/autentificare?loggedOut=1");
     });
   };

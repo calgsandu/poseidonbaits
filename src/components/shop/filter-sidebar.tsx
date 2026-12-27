@@ -1,7 +1,7 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { useEffect, useMemo, useRef, useState, useTransition } from "react";
+import { useMemo, useRef, useState, useTransition } from "react";
 import { SlidersHorizontal, X } from "lucide-react";
 import type { CategoryFilterType } from "@/lib/db/queries";
 
@@ -71,10 +71,14 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
     });
   };
 
-  useEffect(() => {
+  // The slider follows the address bar: back button, "clear filters".
+  const range = `${initialMin}-${initialMax}`;
+  const [synced, setSynced] = useState(range);
+  if (synced !== range) {
+    setSynced(range);
     setDraftMin(Math.min(initialMin, initialMax));
     setDraftMax(Math.max(initialMin, initialMax));
-  }, [initialMax, initialMin]);
+  }
 
   const toggleOption = (typeSlug: string, valueId: number) => {
     const key = `opt_${typeSlug}`;

@@ -9,7 +9,7 @@ import {
   UploadCloud,
 } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { FieldLabel } from "@/components/admin/ui";
 import {
   ProductImageRuleEditor,
@@ -72,9 +72,12 @@ export function ProductImagesManager({
   const [dragId, setDragId] = useState<string | null>(null);
   const [removeBackground, setRemoveBackground] = useState(true);
 
-  useEffect(() => {
+  // Fresh images from the server replace the local ones.
+  const [synced, setSynced] = useState(initialImages);
+  if (synced !== initialImages) {
+    setSynced(initialImages);
     setImages(initialImages);
-  }, [initialImages]);
+  }
 
   function validate(file: File): string | null {
     if (!ALLOWED_IMAGE_TYPES.has(file.type))

@@ -128,6 +128,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
                   }
                   // Hard navigation: clean anonymous reload, never throws into
                   // a React error boundary.
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                   window.location.assign("/autentificare?loggedOut=1");
                 })
               }
