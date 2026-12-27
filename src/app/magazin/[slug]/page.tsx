@@ -16,6 +16,7 @@ import {
 
 type PageProps = {
   params: Promise<{ slug: string }>;
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
 };
 
 const getCachedProductBySlug = cache(getProductBySlug);
@@ -99,8 +100,10 @@ function buildProductJsonLd(product: NonNullable<Awaited<ReturnType<typeof getPr
   };
 }
 
-export default async function ProductPage({ params }: PageProps) {
+export default async function ProductPage({ params, searchParams }: PageProps) {
   const { slug } = await params;
+  const { varianta } = await searchParams;
+  const initialVariantId = typeof varianta === "string" ? varianta : undefined;
   const product = await getCachedProductBySlug(slug);
   if (!product) notFound();
 
@@ -135,6 +138,7 @@ export default async function ProductPage({ params }: PageProps) {
         <div>
           <ProductDetail
             product={product}
+            initialVariantId={initialVariantId}
             description={
               product.description ? (
                 <RichText

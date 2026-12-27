@@ -28,6 +28,8 @@ export type ProductCardData = {
   isNew?: boolean;
   discountLabel?: string;
   weight?: string;
+  /** Opens the product on this variant. */
+  variantId?: string;
 };
 
 export function ProductCard({ product }: { product: ProductCardData }) {
@@ -38,6 +40,9 @@ export function ProductCard({ product }: { product: ProductCardData }) {
   );
   const hydrated = useHydrated();
   const router = useRouter();
+  const href = `/magazin/${product.slug}${
+    product.variantId ? `?varianta=${product.variantId}` : ""
+  }`;
 
   const onToggle = () => {
     toggleWishlist({
@@ -103,7 +108,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     setAdding(false);
 
     if (!line || line.needsVariant || line.maxStock <= 0) {
-      router.push(`/magazin/${product.slug}`);
+      router.push(href);
       return;
     }
     addToCart(line);
@@ -122,7 +127,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     >
       <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
-          href={`/magazin/${product.slug}`}
+          href={href}
           className="relative block h-full w-full"
         >
           <Image
@@ -172,7 +177,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
 
       <div className="flex flex-1 flex-col gap-2 p-4">
         <h3 className="font-display text-lg uppercase leading-tight tracking-wide line-clamp-2">
-          <Link href={`/magazin/${product.slug}`}>{product.name}</Link>
+          <Link href={href}>{product.name}</Link>
         </h3>
         <p className="text-xs text-[var(--color-text-muted)]">
           {[product.category, product.variantInfo].filter(Boolean).join(", ")}
