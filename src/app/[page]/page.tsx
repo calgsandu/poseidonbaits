@@ -96,7 +96,7 @@ export default async function EditableSitePage({ params }: PageProps) {
           <RichText
             value={content}
             className={`text-[18px] leading-[1.75] ${
-              about && !side ? "gap-14 lg:columns-2" : "max-w-[68ch]"
+              about && !side ? "gap-14 lg:columns-2 [&_p]:break-inside-avoid" : "max-w-[68ch]"
             }`}
           />
           {side}

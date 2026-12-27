@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { placeOrder } from "@/actions/orders";
 import {
   FreeShippingBar,
@@ -65,6 +65,8 @@ export function CheckoutView({
   const [error, setError] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [pending, startTransition] = useTransition();
+  // State only blocks a second click after the next render; this blocks it now.
+  const sending = useRef(false);
 
   if (!hydrated) {
     return <div className="h-96 animate-pulse rounded-2xl bg-[var(--water-sky)]" />;
@@ -92,7 +94,7 @@ export function CheckoutView({
 
   const onSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (pending || isSubmitting) return;
+    if (sending.current) return;
 
     setError(null);
     if (!acceptedLegal) {
@@ -101,6 +103,7 @@ export function CheckoutView({
       );
       return;
     }
+    sending.current = true;
     setIsSubmitting(true);
     const payload = {
       email: form.email.trim(),
@@ -123,10 +126,20 @@ export function CheckoutView({
     };
 
     startTransition(async () => {
-      const result = await placeOrder(payload);
+      // Without an answer the order may still have been stored.
+      const result = await placeOrder(payload).catch(() => null);
+      if (!result) {
+        setError(
+          "S-a întrerupt legătura și nu știm dacă a ajuns comanda. Uită-te pe email sau sună-ne înainte să o trimiți din nou.",
+        );
+        setIsSubmitting(false);
+        sending.current = false;
+        return;
+      }
       if (!result.ok) {
         setError(result.error);
         setIsSubmitting(false);
+        sending.current = false;
         // A product or shipping price may be what changed: load the current ones.
         router.refresh();
         void refreshCartStore();

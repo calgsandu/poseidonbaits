@@ -33,23 +33,23 @@ export default async function LoginPage({
   const callbackURL = buildAuthHref("/callback", redirectTo);
 
   const notice = query.created
-    ? "Contul a fost creat. Te poți autentifica acum."
+    ? "Contul e gata. Intră cu emailul și parola."
     : query.loggedOut
-      ? "Te-ai deconectat cu succes."
+      ? "Ai ieșit din cont."
       : null;
 
   return (
     <AuthShell
       title="Bine ai revenit"
-      subtitle="Intră în cont pentru a-ți vedea comenzile și favoritele."
+      subtitle="Intră în cont ca să-ți vezi comenzile."
       footer={
         <>
           Nu ai cont?{" "}
           <Link
             href={buildAuthHref("/inregistrare", redirectTo)}
-            className="font-semibold text-[var(--color-secondary)] hover:underline"
+            className="font-bold underline underline-offset-4"
           >
-            Creează unul
+            Fă-ți unul
           </Link>
         </>
       }
