@@ -238,6 +238,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                     isNew: p.isNew,
                     discountLabel: p.promotionLabel ?? undefined,
                     weight: p.weight ?? undefined,
+                    variantId: p.variantId,
                   };
                   return <ProductCard key={p.id} product={card} />;
                 })}

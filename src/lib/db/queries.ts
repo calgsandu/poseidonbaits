@@ -5,6 +5,8 @@ import {
   toShippingRates,
   type ShippingRates,
 } from "@/lib/shipping";
+import { findMatchingImageIndex } from "@/lib/product-image-rules";
+import { findVariantByFilter } from "@/lib/variant-selection";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -188,7 +190,95 @@ export type CategoryProductCard = {
   weight: string | null;
   imageUrl: string | null;
   createdAt: Date;
+  /** The variant that fits the active filters, if any are set. */
+  variantId?: string;
 };
+
+/** For each product, the variant that fits the filters and that variant's photo. */
+async function getFilteredVariants(
+  productIds: string[],
+  valueIdsByType: Record<number, number[]>,
+): Promise<Map<string, { variantId: string; imageUrl: string | null }>> {
+  const result = new Map<
+    string,
+    { variantId: string; imageUrl: string | null }
+  >();
+  if (productIds.length === 0 || Object.keys(valueIdsByType).length === 0) {
+    return result;
+  }
+
+  const [variantRows, imageRows] = await Promise.all([
+    db
+      .select({
+        id: productVariants.id,
+        productId: productVariants.productId,
+        stock: productVariants.stock,
+        typeId: productVariantOptions.optionTypeId,
+        valueId: productVariantOptions.optionValueId,
+      })
+      .from(productVariants)
+      .innerJoin(
+        productVariantOptions,
+        eq(productVariantOptions.variantId, productVariants.id),
+      )
+      .where(
+        and(
+          inArray(productVariants.productId, productIds),
+          eq(productVariants.isActive, true),
+        ),
+      )
+      .orderBy(asc(productVariants.sortOrder), asc(productVariants.id)),
+    // Photos without a rule belong to every variant, so they are left out.
+    db
+      .select({
+        id: productImages.id,
+        productId: productImages.productId,
+        url: productImages.url,
+        sortOrder: productImages.sortOrder,
+        optionTypeId: productImageOptionValues.optionTypeId,
+        optionValueId: productImageOptionValues.optionValueId,
+      })
+      .from(productImages)
+      .innerJoin(
+        productImageOptionValues,
+        eq(productImageOptionValues.imageId, productImages.id),
+      )
+      .where(inArray(productImages.productId, productIds))
+      .orderBy(
+        desc(productImages.isPrimary),
+        asc(productImages.sortOrder),
+        asc(productImages.id),
+      ),
+  ]);
+
+  const variants = Array.from(
+    Map.groupBy(variantRows, (row) => row.id).values(),
+    (rows) => ({ ...rows[0]!, options: rows }),
+  );
+  const images = Array.from(
+    Map.groupBy(imageRows, (row) => row.id).values(),
+    (rows) => ({ ...rows[0]!, optionValues: rows }),
+  );
+
+  for (const productId of productIds) {
+    const variant = findVariantByFilter(
+      variants.filter((v) => v.productId === productId),
+      valueIdsByType,
+    );
+    if (!variant) continue;
+
+    const productPhotos = images.filter((i) => i.productId === productId);
+    const index = findMatchingImageIndex(
+      productPhotos,
+      Object.fromEntries(variant.options.map((o) => [o.typeId, o.valueId])),
+    );
+    result.set(productId, {
+      variantId: variant.id,
+      imageUrl: index === null ? null : productPhotos[index]!.url,
+    });
+  }
+  return result;
+}
 
 export async function getProductsByCategory(
   categoryIds: number | number[],
@@ -305,6 +395,10 @@ export async function getProductsByCategory(
 
   const [totalRows, rows] = await Promise.all([totalQuery, rowsQuery]);
   const total = totalRows[0]?.count ?? 0;
+  const filteredVariants = await getFilteredVariants(
+    rows.map((r) => r.id),
+    optionValueIdsByType,
+  );
 
   const items: CategoryProductCard[] = rows.map((r) => ({
     id: r.id,
@@ -317,8 +411,13 @@ export async function getProductsByCategory(
     isFeatured: r.isFeatured,
     promotionLabel: r.promotionLabel,
     weight: r.weight,
-    imageUrl: r.primaryImageUrl ?? r.anyImageUrl ?? null,
+    imageUrl:
+      filteredVariants.get(r.id)?.imageUrl ??
+      r.primaryImageUrl ??
+      r.anyImageUrl ??
+      null,
     createdAt: r.createdAt,
+    variantId: filteredVariants.get(r.id)?.variantId,
   }));
 
   return { items, total };

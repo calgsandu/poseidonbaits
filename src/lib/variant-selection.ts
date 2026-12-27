@@ -47,3 +47,18 @@ export function pickVariant<T extends SelectableVariant>(
 
   return candidates.find((v) => v.stock > 0) ?? candidates[0] ?? current;
 }
+
+// The variant a filtered product list should show: it has one of the ticked
+// values for every filtered option. In-stock variants go first.
+export function findVariantByFilter<T extends SelectableVariant>(
+  variants: T[],
+  valueIdsByType: Record<number, number[]>,
+): T | null {
+  const matches = dropIncompleteVariants(variants).filter((v) =>
+    Object.entries(valueIdsByType).every(([typeId, valueIds]) => {
+      const valueId = valueOf(v, Number(typeId));
+      return valueId !== null && valueIds.includes(valueId);
+    }),
+  );
+  return matches.find((v) => v.stock > 0) ?? matches[0] ?? null;
+}

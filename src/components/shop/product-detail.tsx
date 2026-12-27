@@ -30,6 +30,7 @@ type Props = {
   product: ProductDetail;
   /** Rendered on the server, where the HTML is sanitized. */
   description?: ReactNode;
+  initialVariantId?: string;
 };
 
 function formatPrice(value: number): string {
@@ -38,14 +39,20 @@ function formatPrice(value: number): string {
   }).format(value);
 }
 
-export function ProductDetail({ product, description }: Props) {
+export function ProductDetail({
+  product,
+  description,
+  initialVariantId,
+}: Props) {
   // The selection is always a real variant, so there is no dead-end combination
   // the customer would have to deselect their way out of.
   const variants = useMemo(
     () => dropIncompleteVariants(product.variants),
     [product.variants],
   );
-  const [variantId, setVariantId] = useState(variants[0]?.id ?? null);
+  const [variantId, setVariantId] = useState(
+    initialVariantId ?? variants[0]?.id ?? null,
+  );
   const [recentTypeIds, setRecentTypeIds] = useState<number[]>([]);
   const selectedVariant: ProductDetailVariant | null =
     variants.find((v) => v.id === variantId) ?? variants[0] ?? null;

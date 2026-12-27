@@ -1,6 +1,10 @@
 import assert from "node:assert/strict";
 import test from "node:test";
-import { dropIncompleteVariants, pickVariant } from "./variant-selection";
+import {
+  dropIncompleteVariants,
+  findVariantByFilter,
+  pickVariant,
+} from "./variant-selection";
 
 const DIAMETER = 1;
 const SHAPE = 2;
@@ -70,4 +74,22 @@ test("leaves out variants that a more specific one covers", () => {
     [withWeight, otherDiameter],
   );
   assert.deepEqual(dropIncompleteVariants([noOptions]), [noOptions]);
+});
+
+test("finds the variant that fits every ticked filter", () => {
+  const small = variant("8", 5, { [DIAMETER]: 8, [SHAPE]: 1 });
+  const soldOut = variant("10-round", 0, { [DIAMETER]: 10, [SHAPE]: 1 });
+  const stocked = variant("10-dumbell", 5, { [DIAMETER]: 10, [SHAPE]: 2 });
+  const variants = [small, soldOut, stocked];
+
+  assert.equal(findVariantByFilter(variants, { [DIAMETER]: [10] }), stocked);
+  assert.equal(findVariantByFilter(variants, { [DIAMETER]: [8, 10] }), small);
+  assert.equal(
+    findVariantByFilter(variants, { [DIAMETER]: [10], [SHAPE]: [1] }),
+    soldOut,
+  );
+  assert.equal(
+    findVariantByFilter(variants, { [DIAMETER]: [8], [SHAPE]: [2] }),
+    null,
+  );
 });
