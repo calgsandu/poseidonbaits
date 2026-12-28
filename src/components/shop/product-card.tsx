@@ -145,7 +145,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
       </div>
 
       <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.02em] line-clamp-2 sm:text-[1.4rem]">
+        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.02em] line-clamp-3 sm:line-clamp-2 sm:text-[1.4rem]">
           <Link href={href} className="hover:underline">
             {product.name}
           </Link>
