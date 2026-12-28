@@ -58,12 +58,12 @@ export const DEFAULT_ABOUT_EXTRAS: AboutExtras = {
     { year: "2021", title: "Vicecampioni ai Moldovei", text: "" },
     {
       year: "2023",
-      title: "De trei ori locul 1",
+      title: "Trei premii",
       text: "Locul 1 și Big Fish, Cupa GoldCarp, Văsieni\nLocul 1 pe sector, Cupa Internațională Potaissa\nLocul 1, Cupa Sportex",
     },
     {
       year: "2024",
-      title: "Din nou, de trei ori locul 1",
+      title: "Încă trei premii",
       text: "Locul 1, Boiles Special Cup, Hermes Periș\nLocul 1, sector B, Cupa Prieteniei, Carp Arena Cărpănoaia 2\nLocul 1, Cupa Rezistenței, Doripesco",
     },
     {

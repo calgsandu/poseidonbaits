@@ -3,36 +3,15 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Heart, ShoppingCart } from "lucide-react";
+import { Check, Heart, Phone, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { refreshCart } from "@/actions/cart";
+import { SITE } from "@/lib/constants";
+import { formatPrice } from "@/lib/format";
+import type { ProductCardData } from "@/lib/product-card-data";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
-
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat("ro-MD", {
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
-  }).format(value);
-}
-
-export type ProductCardData = {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  variantInfo?: string;
-  price: number;
-  /** The photo fits several prices: shown as "de la". */
-  priceFrom?: boolean;
-  compareAtPrice?: number;
-  image: string;
-  isNew?: boolean;
-  discountLabel?: string;
-  weight?: string;
-  /** Opens the product on this variant. */
-  variantId?: string;
-};
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const addToCart = useCartStore((s) => s.addItem);
@@ -143,7 +122,11 @@ export function ProductCard({ product }: { product: ProductCardData }) {
         </Link>
         <button
           type="button"
-          aria-label={active ? "Elimină de la favorite" : "Adaugă la favorite"}
+          aria-label={
+            active
+              ? `Elimină ${product.name} de la favorite`
+              : `Adaugă ${product.name} la favorite`
+          }
           aria-pressed={active}
           onClick={onToggle}
           className={`motion-press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full shadow ${
@@ -198,7 +181,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                   de la
                 </span>
               )}
-              {formatPrice(product.price)} lei
+              {product.price > 0 ? `${formatPrice(product.price)} lei` : "Preț la cerere"}
             </span>
             {product.compareAtPrice && product.compareAtPrice > product.price ? (
               <span className="text-sm text-[var(--color-text-soft)] line-through">
@@ -207,23 +190,33 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             ) : null}
           </div>
 
-          <button
-            type="button"
-            onClick={onAddToCart}
-            disabled={adding}
-            aria-label={`Adaugă ${product.name} în coș`}
-            className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm disabled:opacity-60 sm:h-11 sm:w-11 ${
-              added
-                ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
-                : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
-            }`}
-          >
-            {added ? (
-              <Check className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-            ) : (
-              <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
-            )}
-          </button>
+          {product.price > 0 ? (
+            <button
+              type="button"
+              onClick={onAddToCart}
+              disabled={adding}
+              aria-label={`Adaugă ${product.name} în coș`}
+              className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm disabled:opacity-60 sm:h-11 sm:w-11 ${
+                added
+                  ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
+                  : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+              }`}
+            >
+              {added ? (
+                <Check className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+              ) : (
+                <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
+              )}
+            </button>
+          ) : (
+            <a
+              href={SITE.phoneHref}
+              aria-label={`Sună-ne pentru prețul la ${product.name}`}
+              className="motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-sm hover:bg-[var(--color-primary-hover)] sm:h-11 sm:w-11"
+            >
+              <Phone className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+            </a>
+          )}
         </div>
       </div>
     </article>

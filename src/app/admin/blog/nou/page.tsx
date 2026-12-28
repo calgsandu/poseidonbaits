@@ -1,6 +1,6 @@
 import { requireAdmin } from "@/lib/auth/helpers";
 import { BlogPostForm } from "@/components/admin/blog-form";
-import { Card, PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -10,11 +10,8 @@ export default async function NewBlogPostPage() {
     <div>
       <PageHeader
         title="Articol nou"
-        description="Creează un articol nou pentru blog."
       />
-      <Card>
-        <BlogPostForm mode="create" initialValues={{}} />
-      </Card>
+      <BlogPostForm mode="create" initialValues={{}} />
     </div>
   );
 }

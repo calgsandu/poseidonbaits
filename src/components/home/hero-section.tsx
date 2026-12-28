@@ -2,79 +2,73 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight } from "lucide-react";
 
+const SMALL = [
+  { href: "/categorie/pop-up", image: "/hero2.webp", title: "Pop-up Dumbells" },
+  { href: "/despre-noi", image: "/hero3.webp", title: "Locul 1 la competiție" },
+];
+
 export function HeroSection() {
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-6 lg:px-6 lg:pt-8">
-      <div className="motion-reveal-list grid gap-3 sm:gap-4 lg:grid-cols-5 lg:gap-4">
-        {/* Banner principal */}
-        <Link
-          href="/magazin"
-          className="motion-card group relative col-span-1 aspect-[5/6] overflow-hidden rounded-2xl sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[460px]"
-        >
+    <section className="mx-auto grid max-w-7xl gap-3 px-4 pt-4 sm:gap-4 lg:grid-cols-5 lg:px-6 lg:pt-6">
+      <Link
+        href="/magazin"
+        className="group relative aspect-[10/11] overflow-hidden rounded-2xl bg-[var(--color-primary)] sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[480px]"
+      >
+        {/* The photo ends above the words, so they never cover a product. */}
+        <div className="absolute inset-x-0 top-0 h-[64%] sm:h-[71%]">
           <Image
             src="/hero1.webp"
-            alt="Produse de cea mai înaltă calitate"
+            alt=""
             fill
-            priority
+            preload
             sizes="(min-width: 1024px) 60vw, 100vw"
-            className="motion-image object-cover object-[62%_center] group-hover:scale-[1.015] sm:object-center"
+            className="object-cover"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_92%,transparent)] via-[color:color-mix(in_srgb,var(--color-primary)_58%,transparent)] to-[color:color-mix(in_srgb,var(--color-primary)_18%,transparent)] sm:bg-gradient-to-tr sm:from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] sm:via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] sm:to-transparent" />
-          <div className="absolute inset-0 flex flex-col justify-end p-5 sm:p-10">
-            <h1 className="font-display max-w-none text-[2.7rem] uppercase leading-[0.9] tracking-[0.02em] text-white sm:max-w-none sm:text-5xl sm:leading-[0.95] sm:tracking-wide lg:text-6xl">
+          <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--color-primary)] to-transparent" />
+        </div>
+        <div className="absolute inset-x-0 bottom-0 p-4 sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-8">
+          <div>
+            <h1 className="font-display text-[2rem] uppercase leading-[0.95] tracking-[0.02em] text-white [text-wrap:balance] sm:text-5xl">
               Produse de cea mai înaltă calitate
             </h1>
-            <p className="mt-3 text-base leading-snug text-white/82 sm:max-w-lg">
+            <p className="mt-2 text-sm text-white/90 sm:mt-3 sm:text-lg">
               Nadă pentru crap, testată în competiție.
             </p>
-            <div className="motion-press mt-5 inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-3 text-sm font-bold text-[var(--color-primary)] group-hover:bg-white sm:px-5 sm:py-2.5">
-              Cumpără acum
-              <ArrowRight className="h-4 w-4 transition-transform duration-300 group-hover:translate-x-0.5" />
-            </div>
           </div>
-        </Link>
-
-        {/* Banner secundar sus */}
-        <div className="col-span-1 grid grid-cols-2 gap-3 lg:col-span-2 lg:grid-cols-1 lg:gap-4">
-          <Link
-            href="/categorie/pop-ups"
-            className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
-          >
-            <Image
-              src="/hero2.webp"
-              alt="Pop-up Dumbells"
-              fill
-              sizes="(min-width: 1024px) 40vw, 50vw"
-              className="motion-image object-cover group-hover:scale-[1.015]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
-            <div className="absolute bottom-0 left-0 p-3 sm:p-5">
-              <h2 className="font-display text-[1.75rem] uppercase leading-[0.88] text-white sm:text-3xl">
-                Pop-up Dumbells
-              </h2>
-            </div>
-          </Link>
-
-          <Link
-            href="/blog"
-            className="motion-card group relative aspect-[5/4] overflow-hidden rounded-2xl sm:aspect-square lg:aspect-auto"
-          >
-            <Image
-              src="/hero3.webp"
-              alt="Locul 1 la competiție"
-              fill
-              sizes="(min-width: 1024px) 40vw, 50vw"
-              className="motion-image object-cover group-hover:scale-[1.015]"
-            />
-            <div className="absolute inset-0 bg-gradient-to-t from-[color:color-mix(in_srgb,var(--color-primary)_90%,transparent)] to-transparent" />
-            <div className="absolute bottom-0 left-0 p-3 sm:p-5">
-              <h2 className="font-display text-[1.75rem] uppercase leading-[0.88] text-white sm:text-3xl">
-                Locul 1 la competiție
-              </h2>
-            </div>
-          </Link>
+          <span className="btn btn-neon mt-3.5 shrink-0 px-5 sm:mt-5 sm:px-6 group-hover:bg-[#a6d41c]">
+            Cumpără acum
+            <ArrowRight aria-hidden className="h-[18px] w-[18px]" />
+          </span>
         </div>
+      </Link>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:col-span-2 lg:grid-cols-1">
+        {SMALL.map(({ href, image, title }) => (
+          <Link
+            key={href}
+            href={href}
+            className="group relative aspect-[5/4] overflow-hidden rounded-2xl lg:aspect-auto"
+          >
+            <Image
+              src={image}
+              alt=""
+              fill
+              sizes="(min-width: 1024px) 40vw, 50vw"
+              className="motion-image object-cover group-hover:scale-[1.015]"
+            />
+            <PhotoLabel>{title}</PhotoLabel>
+          </Link>
+        ))}
       </div>
     </section>
+  );
+}
+
+/** A name on a photo, readable on any picture without darkening it. */
+export function PhotoLabel({ children }: { children: string }) {
+  return (
+    <span className="font-display absolute bottom-2 left-2 max-w-[calc(100%-1rem)] rounded-[1.4rem] bg-white px-2.5 pb-0.5 pt-1 text-[0.95rem] uppercase leading-none tracking-[0.02em] text-[var(--color-primary)] transition-colors duration-[var(--duration-180)] group-hover:bg-[var(--color-neon)] sm:bottom-4 sm:left-4 sm:px-5 sm:pb-2 sm:pt-2.5 sm:text-[1.7rem]">
+      {children}
+    </span>
   );
 }

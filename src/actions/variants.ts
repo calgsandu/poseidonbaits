@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq } from "drizzle-orm";
+import { eq } from "drizzle-orm";
 import { revalidatePath } from "next/cache";
 import { db } from "@/lib/db";
 import {
@@ -105,17 +105,22 @@ export async function setCategoryOptionTypes(
   });
   if (!limit.success) return { ok: false, message: limit.message };
   try {
-    await db
+    const clear = db
       .delete(categoryOptionTypes)
       .where(eq(categoryOptionTypes.categoryId, categoryId));
-    if (optionTypeIds.length) {
-      await db.insert(categoryOptionTypes).values(
-        optionTypeIds.map((optionTypeId, idx) => ({
-          categoryId,
-          optionTypeId,
-          sortOrder: idx,
-        })),
-      );
+    if (optionTypeIds.length === 0) await clear;
+    else {
+      // Together, so a failed save does not leave the category without any type.
+      await db.batch([
+        clear,
+        db.insert(categoryOptionTypes).values(
+          optionTypeIds.map((optionTypeId, idx) => ({
+            categoryId,
+            optionTypeId,
+            sortOrder: idx,
+          })),
+        ),
+      ]);
     }
     revalidatePath("/admin/variante");
     return { ok: true, message: "Asociere salvată." };
@@ -123,25 +128,4 @@ export async function setCategoryOptionTypes(
     console.error(error);
     return { ok: false, message: "Eroare la salvare." };
   }
-}
-
-export async function removeCategoryOptionType(
-  categoryId: number,
-  optionTypeId: number,
-): Promise<Result> {
-  const currentUser = await requireAdmin();
-  const limit = await requireRateLimit("adminWrite", {
-    identifier: `user:${currentUser.session.user.id}`,
-  });
-  if (!limit.success) return { ok: false, message: limit.message };
-  await db
-    .delete(categoryOptionTypes)
-    .where(
-      and(
-        eq(categoryOptionTypes.categoryId, categoryId),
-        eq(categoryOptionTypes.optionTypeId, optionTypeId),
-      ),
-    );
-  revalidatePath("/admin/variante");
-  return { ok: true, message: "Asociere ștearsă." };
 }

@@ -1,10 +1,12 @@
 import Image from "next/image";
-import Link from "next/link";
 import { notFound } from "next/navigation";
 import { cache, Suspense } from "react";
 import { BlogCard } from "@/components/blog/blog-card";
+import { BlogGridSkeleton } from "@/components/blog/blog-skeleton";
 import { JsonLd } from "@/components/seo/json-ld";
+import { PageHeader } from "@/components/ui/page-header";
 import { RichText } from "@/components/ui/rich-text";
+import { formatDate } from "@/lib/format";
 import {
   getBlogPostBySlug,
   getRelatedBlogPosts,
@@ -22,17 +24,7 @@ type PageProps = {
   params: Promise<{ slug: string }>;
 };
 
-const PLACEHOLDER = "/backgroundcategorii.webp";
 const getCachedBlogPostBySlug = cache(getBlogPostBySlug);
-
-function formatDate(d: Date | null) {
-  const when = d ?? new Date();
-  return when.toLocaleDateString("ro-RO", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
 
 function buildArticleJsonLd(post: NonNullable<Awaited<ReturnType<typeof getBlogPostBySlug>>>) {
   const url = absoluteUrl(`/blog/${post.slug}`);
@@ -87,47 +79,17 @@ function buildBlogBreadcrumbJsonLd(post: NonNullable<Awaited<ReturnType<typeof g
   };
 }
 
-function RelatedPostsFallback() {
-  return (
-    <section className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-6 lg:py-16">
-        <div className="mb-6 h-8 w-72 animate-pulse rounded bg-[var(--color-primary)]/10" />
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {Array.from({ length: 3 }).map((_, i) => (
-            <div
-              key={i}
-              className="overflow-hidden rounded-2xl bg-[var(--color-surface)] shadow-sm ring-1 ring-black/5"
-            >
-              <div className="aspect-[16/10] animate-pulse bg-[var(--color-primary)]/10" />
-              <div className="space-y-3 p-5">
-                <div className="h-3 w-28 animate-pulse rounded bg-[var(--color-primary)]/10" />
-                <div className="h-6 w-4/5 animate-pulse rounded bg-[var(--color-primary)]/10" />
-                <div className="h-4 w-full animate-pulse rounded bg-[var(--color-primary)]/10" />
-              </div>
-            </div>
-          ))}
-        </div>
-      </div>
-    </section>
-  );
-}
-
 async function RelatedPostsSection({ postId }: { postId: string }) {
   const related = await getRelatedBlogPosts(postId, 3);
-
   if (related.length === 0) return null;
 
   return (
-    <section className="bg-white">
-      <div className="mx-auto max-w-7xl px-4 py-12 lg:px-6 lg:py-16">
-        <h2 className="font-display mb-6 text-2xl uppercase tracking-wide sm:text-3xl">
-          Articole recomandate
-        </h2>
-        <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {related.map((p) => (
-            <BlogCard key={p.id} post={p} />
-          ))}
-        </div>
+    <section className="mx-auto mt-16 max-w-7xl px-4 lg:mt-24 lg:px-6">
+      <h2 className="section-title mb-6">Citește și</h2>
+      <div className="grid gap-x-5 gap-y-10 sm:grid-cols-2 lg:grid-cols-3">
+        {related.map((p) => (
+          <BlogCard key={p.id} post={p} />
+        ))}
       </div>
     </section>
   );
@@ -139,72 +101,50 @@ export default async function BlogPostPage({ params }: PageProps) {
   if (!post) notFound();
 
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
+    <div className="pb-16 lg:pb-20">
       <JsonLd data={buildArticleJsonLd(post)} />
       <JsonLd data={buildBlogBreadcrumbJsonLd(post)} />
-      <article className="mx-auto max-w-4xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-6 text-xs text-[var(--color-text-muted)]">
-          <Link href="/" className="hover:text-[var(--color-primary)]">
-            Acasă
-          </Link>
-          <span className="mx-2">/</span>
-          <Link href="/blog" className="hover:text-[var(--color-primary)]">
-            Blog
-          </Link>
-          <span className="mx-2">/</span>
-          <span className="text-[var(--color-primary)]">{post.title}</span>
-        </nav>
-
-        <header className="mb-8">
-          <div className="mb-4 flex flex-wrap items-center gap-2 text-xs text-[var(--color-text-muted)]">
-            <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
-            {post.tags.map((t) => (
-              <span
-                key={t.slug}
-                className="rounded-full bg-white px-2.5 py-0.5 text-[10px] font-bold text-[var(--color-primary)] ring-1 ring-black/10"
-              >
-                {t.name}
-              </span>
-            ))}
-          </div>
-          <h1 className="font-display text-4xl uppercase leading-tight tracking-wide break-words sm:text-5xl [overflow-wrap:anywhere]">
-            {post.title}
-          </h1>
+      <article className="mx-auto max-w-[52rem] px-4 lg:px-6">
+        <PageHeader
+          crumbs={[{ label: "Blog", href: "/blog" }]}
+          title={post.title}
+        >
           {post.excerpt && (
-            <p className="mt-4 text-lg leading-relaxed text-[var(--color-text-muted)] break-words [overflow-wrap:anywhere]">
-              {post.excerpt}
-            </p>
+            <p className="text-xl leading-relaxed [overflow-wrap:anywhere]">{post.excerpt}</p>
           )}
-        </header>
+          <p className="mt-3 text-[15px] text-[var(--color-text-muted)]">
+            {formatDate(post.publishedAt ?? post.createdAt)}
+            {post.tags.length > 0 && `, ${post.tags.map((t) => t.name).join(", ")}`}
+          </p>
+        </PageHeader>
 
         {/* The size only reserves space while loading; the photo keeps its own
             shape and a tall one stops at the screen height. */}
-        <Image
-          src={post.coverImageUrl ?? PLACEHOLDER}
-          alt={post.title}
-          width={1600}
-          height={900}
-          sizes="(min-width: 896px) 848px, 100vw"
-          className="mx-auto mb-10 h-auto max-h-[85vh] w-auto max-w-full rounded-2xl"
-          priority
-        />
+        {post.coverImageUrl?.startsWith("http") && (
+          <Image
+            src={post.coverImageUrl}
+            alt={post.title}
+            width={1600}
+            height={900}
+            sizes="(min-width: 832px) 784px, 100vw"
+            className="mx-auto mb-10 h-auto max-h-[85vh] w-auto max-w-full rounded-2xl"
+            priority
+          />
+        )}
 
         <RichText
           value={blogToRichHtml(post.content)}
-          className="text-base leading-7 text-[var(--color-primary)]/90"
+          className="text-base leading-[1.65] sm:text-[18px] sm:leading-[1.75]"
         />
-
-        <div className="mt-12 border-t border-black/10 pt-6">
-          <Link
-            href="/blog"
-            className="inline-flex items-center gap-2 text-sm font-bold text-[var(--color-primary)] transition hover:text-[var(--color-secondary)]"
-          >
-            Înapoi la blog
-          </Link>
-        </div>
       </article>
 
-      <Suspense fallback={<RelatedPostsFallback />}>
+      <Suspense
+        fallback={
+          <div className="mx-auto mt-20 max-w-7xl px-4 lg:px-6">
+            <BlogGridSkeleton />
+          </div>
+        }
+      >
         <RelatedPostsSection postId={post.id} />
       </Suspense>
     </div>

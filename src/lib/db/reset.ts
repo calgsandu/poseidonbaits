@@ -1,9 +1,10 @@
 import "dotenv/config";
 import { neon } from "@neondatabase/serverless";
+import { confirmTarget } from "./confirm-target";
 
 async function main() {
-  if (!process.env.DATABASE_URL) throw new Error("DATABASE_URL is not set");
-  const sql = neon(process.env.DATABASE_URL);
+  confirmTarget();
+  const sql = neon(process.env.DATABASE_URL!);
 
   console.log("⚠️  Dropping and recreating the public schema...");
   await sql`DROP SCHEMA IF EXISTS public CASCADE`;

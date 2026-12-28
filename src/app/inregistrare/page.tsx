@@ -32,16 +32,16 @@ export default async function RegisterPage({
 
   return (
     <AuthShell
-      title="Creează cont"
-      subtitle="Salvează favoritele și urmărește comenzile mai ușor."
+      title="Fă-ți cont"
+      subtitle="Vezi pe unde e comanda ta și nu mai scrii adresa de fiecare dată."
       footer={
         <>
           Ai deja cont?{" "}
           <Link
             href={buildAuthHref("/autentificare", redirectTo)}
-            className="font-semibold text-[var(--color-secondary)] hover:underline"
+            className="font-bold underline underline-offset-4"
           >
-            Autentifică-te
+            Intră în cont
           </Link>
         </>
       }

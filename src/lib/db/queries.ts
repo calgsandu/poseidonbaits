@@ -1,3 +1,4 @@
+import { parseSocialLink, SOCIAL_NETWORKS, type SocialLinks } from "@/lib/social-links";
 import { and, asc, desc, eq, gte, inArray, lte, ne, or, sql } from "drizzle-orm";
 import { unstable_cache } from "next/cache";
 import {
@@ -62,7 +63,7 @@ export const getVisibleCategories = unstable_cache(
   { tags: [CATEGORIES_CACHE_TAG], revalidate: 3600 },
 );
 
-export const SHIPPING_CACHE_TAG = "shipping";
+export const SETTINGS_CACHE_TAG = "settings";
 
 export const getShippingRates = unstable_cache(
   async (): Promise<ShippingRates> => {
@@ -73,7 +74,20 @@ export const getShippingRates = unstable_cache(
     return toShippingRates(rows);
   },
   ["shipping-rates"],
-  { tags: [SHIPPING_CACHE_TAG], revalidate: 3600 },
+  { tags: [SETTINGS_CACHE_TAG], revalidate: 3600 },
+);
+
+export const getSocialLinks = unstable_cache(
+  async (): Promise<SocialLinks> => {
+    const rows = await db
+      .select({ key: siteSettings.key, value: siteSettings.value })
+      .from(siteSettings)
+      .where(inArray(siteSettings.key, SOCIAL_NETWORKS.map((n) => n.key)));
+    // Checked again: a link typed before this form existed could be anything.
+    return Object.fromEntries(rows.map((r) => [r.key, parseSocialLink(r.value) ?? ""]));
+  },
+  ["social-links"],
+  { tags: [SETTINGS_CACHE_TAG], revalidate: 3600 },
 );
 
 // Same rows, same order as the cached full list — filter it instead of paying
@@ -1179,12 +1193,13 @@ export async function getRelatedProducts(
     .leftJoin(anyImage, eq(anyImage.productId, products.id))
     .where(
       and(
-        eq(products.categoryId, categoryId),
         eq(products.isActive, true),
         sql`${products.id} <> ${excludeProductId}`,
       ),
     )
     .orderBy(
+      // Same category first; small categories are filled up from the others.
+      sql`${products.categoryId} is distinct from ${categoryId}`,
       desc(products.isFeatured),
       asc(products.sortOrder),
       asc(products.name),

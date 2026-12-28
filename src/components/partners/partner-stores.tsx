@@ -1,5 +1,6 @@
 import Image from "next/image";
-import { MapPin, Phone, Store } from "lucide-react";
+import { Store } from "lucide-react";
+import { EmptyState } from "@/components/ui/page-header";
 import { contactHref, type PartnerStore } from "@/lib/partner-stores";
 
 function ContactLine({ line }: { line: string }) {
@@ -8,7 +9,7 @@ function ContactLine({ line }: { line: string }) {
   return (
     <a
       href={href}
-      className="block w-fit max-w-full font-semibold underline-offset-4 hover:underline"
+      className="block w-fit max-w-full py-1 font-bold underline underline-offset-4"
     >
       {line}
     </a>
@@ -17,53 +18,35 @@ function ContactLine({ line }: { line: string }) {
 
 function StoreCard({ store }: { store: PartnerStore }) {
   return (
-    <li className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-      <div className="relative flex aspect-[4/3] items-center justify-center bg-[var(--color-primary)]/5">
+    <li>
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[var(--color-surface)]">
         {store.image ? (
           <Image
             src={store.image}
             alt={store.name}
             fill
-            sizes="(min-width: 896px) 424px, (min-width: 640px) 50vw, 100vw"
+            sizes="(min-width: 1024px) 400px, (min-width: 640px) 50vw, 100vw"
             className="object-cover"
           />
         ) : (
           <Store aria-hidden className="h-12 w-12 opacity-30" />
         )}
       </div>
-      <div className="flex flex-1 flex-col gap-4 p-5">
-        <h2 className="break-words font-display text-3xl uppercase leading-none tracking-wide">
-          {store.name}
-        </h2>
-        {(store.address || store.contact) && (
-          <div className="space-y-3 rounded-xl bg-[var(--color-surface)] p-4 text-sm leading-6 ring-1 ring-black/5">
-            {store.address && (
-              <div className="flex gap-3">
-                <MapPin
-                  aria-label="Adresă"
-                  className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary-light)]"
-                />
-                <p className="min-w-0 whitespace-pre-line break-words">
-                  {store.address}
-                </p>
-              </div>
-            )}
-            {store.contact && (
-              <div className="flex gap-3">
-                <Phone
-                  aria-label="Contact"
-                  className="mt-1 h-4 w-4 shrink-0 text-[var(--color-primary-light)]"
-                />
-                <div className="min-w-0 break-words">
-                  {store.contact.split("\n").map((line, i) => (
-                    <ContactLine key={i} line={line} />
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-        )}
-      </div>
+      <h2 className="font-display mt-4 break-words text-3xl uppercase sm:text-4xl leading-none">
+        {store.name}
+      </h2>
+      {store.address && (
+        <p className="mt-2 whitespace-pre-line break-words text-[15px] sm:text-[17px] leading-relaxed">
+          {store.address}
+        </p>
+      )}
+      {store.contact && (
+        <div className="mt-2 break-words text-[15px] sm:text-[17px] leading-relaxed">
+          {store.contact.split("\n").map((line, i) => (
+            <ContactLine key={i} line={line} />
+          ))}
+        </div>
+      )}
     </li>
   );
 }
@@ -71,16 +54,13 @@ function StoreCard({ store }: { store: PartnerStore }) {
 export function PartnerStores({ stores }: { stores: PartnerStore[] }) {
   if (stores.length === 0) {
     return (
-      <div className="mt-8 rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
-        <p className="font-display text-xl uppercase tracking-wide">În curând</p>
-        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-          Pregătim lista magazinelor.
-        </p>
+      <div className="mt-8">
+        <EmptyState title="Punem lista magazinelor în curând" />
       </div>
     );
   }
   return (
-    <ul className="mt-8 grid gap-4 sm:grid-cols-2">
+    <ul className="mt-10 grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
       {stores.map((store) => (
         <StoreCard key={store.id} store={store} />
       ))}

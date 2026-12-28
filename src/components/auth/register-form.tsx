@@ -5,8 +5,11 @@ import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { signUpWithCredentials } from "@/actions/auth";
+import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/text-field";
 import { signUpSchema, type SignUpInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { PasswordField } from "./password-field";
 
 export function RegisterForm({
   callbackURL,
@@ -61,102 +64,52 @@ export function RegisterForm({
 
   return (
     <div>
-      {formError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+      {formError && (
+        <Notice kind="error" className="mb-5">
           {formError}
-        </div>
-      ) : null}
+        </Notice>
+      )}
 
       <GoogleSignInButton callbackURL={callbackURL} />
 
-      <div className="my-5 flex items-center gap-3 text-xs text-[var(--color-text-soft)]">
-        <span className="h-px flex-1 bg-black/10" />
+      <div className="my-6 flex items-center gap-4 text-[15px] text-[var(--color-text-muted)]">
+        <span className="h-px flex-1 bg-[var(--color-primary)]/15" />
         sau
-        <span className="h-px flex-1 bg-black/10" />
+        <span className="h-px flex-1 bg-[var(--color-primary)]/15" />
       </div>
 
-      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+      <form className="grid gap-5" onSubmit={onSubmit} noValidate>
         <input type="hidden" value={redirectTo} {...register("redirectTo")} />
-
-        <div>
-          <label htmlFor="register-name" className="mb-1.5 block text-sm font-medium">
-            Nume
-          </label>
-          <input
-            id="register-name"
-            type="text"
-            autoComplete="name"
-            placeholder="Numele tău"
-            {...register("name")}
-            className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-sky-100"
-          />
-          {errors.name ? (
-            <p className="mt-1.5 text-sm text-rose-600">{errors.name.message}</p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor="register-email" className="mb-1.5 block text-sm font-medium">
-            Email
-          </label>
-          <input
-            id="register-email"
-            type="email"
-            autoComplete="email"
-            placeholder="nume@exemplu.md"
-            {...register("email")}
-            className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-sky-100"
-          />
-          {errors.email ? (
-            <p className="mt-1.5 text-sm text-rose-600">{errors.email.message}</p>
-          ) : null}
-        </div>
-
-        <div>
-          <label htmlFor="register-password" className="mb-1.5 block text-sm font-medium">
-            Parolă
-          </label>
-          <input
-            id="register-password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Minim 8 caractere"
-            {...register("password")}
-            className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-sky-100"
-          />
-          {errors.password ? (
-            <p className="mt-1.5 text-sm text-rose-600">{errors.password.message}</p>
-          ) : null}
-        </div>
-
-        <div>
-          <label
-            htmlFor="register-confirm-password"
-            className="mb-1.5 block text-sm font-medium"
-          >
-            Confirmă parola
-          </label>
-          <input
-            id="register-confirm-password"
-            type="password"
-            autoComplete="new-password"
-            placeholder="Repetă parola"
-            {...register("confirmPassword")}
-            className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-sky-100"
-          />
-          {errors.confirmPassword ? (
-            <p className="mt-1.5 text-sm text-rose-600">
-              {errors.confirmPassword.message}
-            </p>
-          ) : null}
-        </div>
-
-        <button
-          type="submit"
-          disabled={disabled}
-          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {disabled ? "Se creează contul..." : "Creează cont"}
+        <TextField
+          label="Nume"
+          required
+          autoComplete="name"
+          error={errors.name?.message}
+          {...register("name")}
+        />
+        <TextField
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
+        <PasswordField
+          label="Parolă"
+          autoComplete="new-password"
+          hint="Cel puțin 8 caractere."
+          error={errors.password?.message}
+          {...register("password")}
+        />
+        <PasswordField
+          label="Parola încă o dată"
+          autoComplete="new-password"
+          error={errors.confirmPassword?.message}
+          {...register("confirmPassword")}
+        />
+        <button type="submit" disabled={disabled} className="btn btn-primary h-12 w-full text-base sm:h-14 sm:text-[17px]">
+          {disabled ? "Facem contul..." : "Fă-ți cont"}
         </button>
       </form>
     </div>

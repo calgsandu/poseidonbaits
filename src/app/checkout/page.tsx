@@ -1,4 +1,5 @@
 import { CheckoutView } from "@/components/shop/checkout-view";
+import { PageHeader } from "@/components/ui/page-header";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { getDefaultAddressForUser } from "@/lib/db/account-queries";
 import { getShippingRates } from "@/lib/db/queries";
@@ -35,21 +36,17 @@ export default async function CheckoutPage() {
     : null;
 
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-          Finalizare comandă
-        </h1>
-
-        <div className="mt-8">
-          <CheckoutView
-            shipping={shipping}
-            initialValues={initialValues}
-            isAuthenticated={!!currentUser}
-            hasDefaultAddress={!!defaultAddress}
-          />
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-24 lg:px-6 lg:pb-32">
+      <PageHeader
+        crumbs={[{ label: "Coș", href: "/cos" }, { label: "Livrare" }]}
+        title="Trimite comanda"
+      />
+      <CheckoutView
+        shipping={shipping}
+        initialValues={initialValues}
+        isAuthenticated={!!currentUser}
+        hasDefaultAddress={!!defaultAddress}
+      />
     </div>
   );
 }

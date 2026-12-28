@@ -1,5 +1,6 @@
 import "dotenv/config";
 import { and, eq, inArray, notInArray } from "drizzle-orm";
+import { confirmTarget } from "./confirm-target";
 import { db } from "./index";
 import {
   blogPostTags,
@@ -1406,6 +1407,7 @@ async function upsertCatches() {
 // ─── main ─────────────────────────────────────────────────────────────────────
 
 async function main() {
+  confirmTarget();
   console.log("→ Cleaning up stale products & option types...");
   await cleanupOldData();
 

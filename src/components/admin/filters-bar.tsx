@@ -24,9 +24,11 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
 
   const [q, setQ] = useState(currentQ);
 
-  useEffect(() => {
-    setQ(params.get("q") ?? "");
-  }, [params]);
+  const [synced, setSynced] = useState(currentQ);
+  if (synced !== currentQ) {
+    setSynced(currentQ);
+    setQ(currentQ);
+  }
 
   function pushWith(updater: (p: URLSearchParams) => void) {
     const next = new URLSearchParams(params.toString());
@@ -55,7 +57,8 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
         <input
           className={inputClass}
           style={{ paddingLeft: 38 }}
-          placeholder={searchPlaceholder ?? "Caută..."}
+          aria-label={searchPlaceholder ?? "Caută"}
+          placeholder={searchPlaceholder ?? "Caută"}
           value={q}
           onChange={(e) => setQ(e.target.value)}
         />
@@ -66,6 +69,7 @@ export function FiltersBar({ basePath, searchPlaceholder, selects }: Props) {
         return (
           <select
             key={s.key}
+            aria-label={s.label}
             className={`${inputClass} sm:max-w-[16rem]`}
             value={value}
             onChange={(e) => {

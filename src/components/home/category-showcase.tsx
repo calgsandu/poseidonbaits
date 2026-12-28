@@ -1,61 +1,48 @@
-import Link from "next/link";
 import Image from "next/image";
+import Link from "next/link";
+import { PhotoLabel } from "@/components/home/hero-section";
+import { SectionHead } from "@/components/ui/section-head";
 import type { VisibleCategory } from "@/lib/db/queries";
 
-export function CategoryShowcase({
-  categories,
-}: {
-  categories: VisibleCategory[];
-}) {
+/** The main categories. Some photos are double, so the last row is always full. */
+export function CategoryShowcase({ categories }: { categories: VisibleCategory[] }) {
   if (categories.length === 0) return null;
 
+  const wideNeeded = (4 - (categories.length % 4)) % 4;
+  const isWide = (i: number) => i % 3 === 1 && Math.floor(i / 3) < wideNeeded;
+
   return (
-    <section className="relative overflow-hidden py-14">
-      <div className="absolute inset-0">
-        <Image
-          src="/backgroundcategorii.webp"
-          alt=""
-          fill
-          sizes="100vw"
-          className="object-cover"
-        />
-        <div className="absolute inset-0 bg-[color:color-mix(in_srgb,var(--color-primary-deep)_18%,transparent)]" />
-      </div>
-
-      <div className="relative mx-auto max-w-7xl px-4 lg:px-6">
-        <h2 className="font-display mb-8 text-3xl uppercase leading-none tracking-wide text-white sm:text-4xl">
-          Descoperă categoriile
-        </h2>
-
-        <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:gap-5">
-          {categories.map((cat, i) => (
+    <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
+      <SectionHead title="Descoperă categoriile" />
+      <ul className="grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
+        {categories.map((category, i) => (
+          <li
+            key={category.id}
+            className={
+              isWide(i)
+                ? "col-span-2"
+                : // Keeps the phone grid full too when the count is odd.
+                  i === categories.length - 1 && (categories.length + wideNeeded) % 2 === 1
+                  ? "col-span-2 lg:col-span-1"
+                  : ""
+            }
+          >
             <Link
-              key={cat.slug}
-              href={`/categorie/${cat.slug}`}
-              className="motion-card group relative flex aspect-[4/5] items-end overflow-hidden rounded-2xl sm:aspect-square"
+              href={`/categorie/${category.slug}`}
+              className="group relative block h-32 overflow-hidden rounded-2xl bg-[var(--color-surface)] sm:h-60 lg:h-64"
             >
               <Image
-                src={cat.imageUrl ?? "/backgroundcategorii.webp"}
-                alt={cat.name}
+                src={category.imageUrl ?? "/backgroundcategorii.webp"}
+                alt=""
                 fill
-                sizes="(min-width: 1024px) 33vw, 50vw"
+                sizes={isWide(i) ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
                 className="motion-image object-cover group-hover:scale-[1.015]"
-                style={
-                  cat.imageUrl
-                    ? undefined
-                    : { objectPosition: `${(i * 20) % 100}% center` }
-                }
               />
-              <div className="absolute inset-0 bg-gradient-to-t from-[var(--color-primary-dark)] via-[color:color-mix(in_srgb,var(--color-primary)_40%,transparent)] to-transparent" />
-              <div className="relative z-10 w-full p-4 text-center sm:p-5">
-                <h3 className="font-display text-xl uppercase tracking-wide text-white sm:text-2xl lg:text-3xl">
-                  {cat.name}
-                </h3>
-              </div>
+              <PhotoLabel>{category.name}</PhotoLabel>
             </Link>
-          ))}
-        </div>
-      </div>
+          </li>
+        ))}
+      </ul>
     </section>
   );
 }

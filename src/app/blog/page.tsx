@@ -1,8 +1,11 @@
 import Link from "next/link";
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { BlogCard } from "@/components/blog/blog-card";
-import { getPublishedBlogPosts } from "@/lib/db/queries";
+import { BlogCard, BlogCover } from "@/components/blog/blog-card";
+import { BlogGridSkeleton } from "@/components/blog/blog-skeleton";
+import { EmptyState, PageHeader } from "@/components/ui/page-header";
+import { getPublishedBlogPosts, type BlogPostCard } from "@/lib/db/queries";
+import { formatDate } from "@/lib/format";
 import { canonical, openGraph, twitter } from "@/lib/seo";
 
 export const metadata: Metadata = {
@@ -23,109 +26,70 @@ export const metadata: Metadata = {
   },
 };
 
-function BlogPostsFallback() {
+/** The newest post gets the room, the rest follow in a grid. */
+function LeadPost({ post }: { post: BlogPostCard }) {
+  return (
+    <article className="group relative mb-8 grid items-center gap-3 sm:mb-12 sm:gap-5 lg:mb-16 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
+      <BlogCover
+        url={post.coverImageUrl}
+        alt=""
+        priority
+        sizes="(min-width: 1024px) 760px, 100vw"
+        className="relative aspect-[4/3] rounded-2xl lg:aspect-[3/2]"
+      />
+      <div>
+        <p className="text-[15px] text-[var(--color-text-muted)]">
+          {formatDate(post.publishedAt ?? post.createdAt)}
+        </p>
+        <h2 className="font-display mt-1 text-[1.75rem] uppercase sm:mt-2 sm:text-5xl leading-[1] [overflow-wrap:anywhere] lg:text-6xl">
+          <Link
+            href={`/blog/${post.slug}`}
+            className="after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
+          >
+            {post.title}
+          </Link>
+        </h2>
+        {post.excerpt && (
+          <p className="mt-2.5 line-clamp-3 sm:mt-4 sm:line-clamp-4 text-[15px] sm:text-[17px] leading-relaxed [overflow-wrap:anywhere]">
+            {post.excerpt}
+          </p>
+        )}
+      </div>
+    </article>
+  );
+}
+
+async function BlogPostsSection() {
+  let posts: BlogPostCard[] = [];
+  try {
+    posts = await getPublishedBlogPosts(24);
+  } catch {
+    // DB unreachable: render the empty state.
+  }
+  const [lead, ...rest] = posts;
+  if (!lead) return <EmptyState title="Primele articole vin în curând" />;
+
   return (
     <>
-      <div className="mb-10 overflow-hidden rounded-3xl bg-white shadow-sm ring-1 ring-black/5 lg:grid lg:grid-cols-5">
-        <div className="aspect-[16/10] animate-pulse bg-[var(--color-primary)]/10 lg:col-span-3 lg:aspect-auto" />
-        <div className="flex flex-col gap-4 p-6 sm:p-10 lg:col-span-2">
-          <div className="h-3 w-32 animate-pulse rounded bg-[var(--color-primary)]/10" />
-          <div className="h-9 w-4/5 animate-pulse rounded bg-[var(--color-primary)]/10" />
-          <div className="h-4 w-full animate-pulse rounded bg-[var(--color-primary)]/10" />
-          <div className="h-4 w-3/4 animate-pulse rounded bg-[var(--color-primary)]/10" />
-        </div>
-      </div>
-      <div className="grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-        {Array.from({ length: 6 }).map((_, i) => (
-          <div
-            key={i}
-            className="overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5"
-          >
-            <div className="aspect-[16/10] animate-pulse bg-[var(--color-primary)]/10" />
-            <div className="space-y-3 p-5">
-              <div className="h-3 w-28 animate-pulse rounded bg-[var(--color-primary)]/10" />
-              <div className="h-6 w-4/5 animate-pulse rounded bg-[var(--color-primary)]/10" />
-              <div className="h-4 w-full animate-pulse rounded bg-[var(--color-primary)]/10" />
-              <div className="h-4 w-3/5 animate-pulse rounded bg-[var(--color-primary)]/10" />
-            </div>
-          </div>
+      <LeadPost post={lead} />
+      <div className="grid gap-x-5 gap-y-5 sm:gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+        {rest.map((post) => (
+          <BlogCard key={post.id} post={post} />
         ))}
       </div>
     </>
   );
 }
 
-async function BlogPostsSection() {
-  let posts: Awaited<ReturnType<typeof getPublishedBlogPosts>> = [];
-  try {
-    posts = await getPublishedBlogPosts(24);
-  } catch {
-    // DB unreachable — render empty state.
-  }
-
-  const [featured, ...rest] = posts;
-
-  if (posts.length === 0) {
-    return (
-      <div className="rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
-        <p className="font-display text-xl uppercase tracking-wide">
-          În curând
-        </p>
-        <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-          Pregătim primele articole.
-        </p>
-      </div>
-    );
-  }
-
-  return (
-    <>
-      <p className="mb-4 text-right text-sm text-[var(--color-text-muted)]">
-        {posts.length} {posts.length === 1 ? "articol" : "articole"}
-      </p>
-      {featured && (
-        <div className="mb-10">
-          <BlogCard post={featured} variant="featured" />
-        </div>
-      )}
-      {rest.length > 0 && (
-        <div className="motion-reveal-list grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {rest.map((post) => (
-            <BlogCard key={post.id} post={post} />
-          ))}
-        </div>
-      )}
-    </>
-  );
-}
-
 export default function BlogIndexPage() {
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-4 text-xs text-[var(--color-text-muted)]">
-          <Link href="/" className="hover:text-[var(--color-primary)]">
-            Acasă
-          </Link>
-          <span className="mx-2">/</span>
-          <span>Blog</span>
-        </nav>
-
-        <header className="mb-10 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-              Blog
-            </h1>
-            <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-              Capturi, competiții și ghiduri despre nadă.
-            </p>
-          </div>
-        </header>
-
-        <Suspense fallback={<BlogPostsFallback />}>
-          <BlogPostsSection />
-        </Suspense>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-24 lg:px-6 lg:pb-32">
+      <PageHeader crumbs={[{ label: "Blog" }]} title="Blog">
+        Partide, concursuri și ce am învățat despre nadă.
+      </PageHeader>
+      <Suspense fallback={<BlogGridSkeleton count={6} />}>
+        <BlogPostsSection />
+      </Suspense>
     </div>
   );
 }

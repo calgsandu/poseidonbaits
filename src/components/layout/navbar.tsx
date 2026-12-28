@@ -116,7 +116,8 @@ function MobileCatItem({
         </Link>
         <button
           type="button"
-          aria-label={expanded ? "Restrânge" : "Extinde"}
+          aria-label={`${expanded ? "Restrânge" : "Extinde"} ${cat.name}`}
+          aria-expanded={expanded}
           onClick={() => setExpanded((v) => !v)}
           className="motion-press flex h-10 w-10 shrink-0 items-center justify-center rounded-r-md hover:bg-[var(--color-surface)]"
         >
@@ -215,6 +216,7 @@ export function Navbar({
             name="q"
             type="search"
             placeholder="Caută un produs..."
+            aria-label="Caută un produs"
             onFocus={() => setSearchFocused(true)}
             onBlur={() => setSearchFocused(false)}
             className={`navbar-search-input w-full min-w-0 bg-transparent text-sm focus:outline-none ${

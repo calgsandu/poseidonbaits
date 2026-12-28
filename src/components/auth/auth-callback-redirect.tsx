@@ -1,6 +1,7 @@
 "use client";
 
 import { AuthUIContext } from "@neondatabase/auth/react";
+import { Notice } from "@/components/ui/notice";
 import { LoaderCircle } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useCallback, useContext, useEffect, useRef, useState } from "react";
@@ -43,13 +44,13 @@ export function AuthCallbackRedirect({ redirectTo }: { redirectTo: string }) {
   }, [completeRedirect, isRestoring, persistClient]);
 
   if (error) {
-    return <p className="text-sm text-rose-600">{error}</p>;
+    return <Notice kind="error">{error}</Notice>;
   }
 
   return (
-    <div className="flex items-center gap-3 text-sm font-semibold text-[var(--color-primary)]">
-      <LoaderCircle className="h-4 w-4 animate-spin" />
-      <span>Se autentifică...</span>
+    <div className="flex items-center gap-3 text-[15px] sm:text-[17px]">
+      <LoaderCircle aria-hidden className="h-5 w-5 animate-spin" />
+      Durează o clipă.
     </div>
   );
 }

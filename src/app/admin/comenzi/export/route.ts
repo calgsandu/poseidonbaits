@@ -3,6 +3,7 @@ import ExcelJS from "exceljs";
 import { and, asc, eq, inArray, sql as dsql, type SQL } from "drizzle-orm";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
+import { ORDER_STATUS } from "@/lib/order-status";
 import { formatVariantInfo } from "@/lib/variant-info";
 import {
   neonAuthUsers,
@@ -16,16 +17,6 @@ export const dynamic = "force-dynamic";
 
 const TZ = "Europe/Chisinau";
 const DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
-
-const STATUS_LABEL: Record<string, string> = {
-  pending: "În așteptare",
-  confirmed: "Confirmată",
-  processing: "Procesare",
-  shipped: "Expediată",
-  delivered: "Livrată",
-  cancelled: "Anulată",
-  refunded: "Rambursată",
-};
 
 function addDaysISO(iso: string, delta: number): string {
   const [y, m, d] = iso.split("-").map(Number);
@@ -165,7 +156,7 @@ export async function GET(req: Request) {
     summary.addRow({
       orderNumber: o.orderNumber,
       date: formatDate(o.createdAt),
-      status: STATUS_LABEL[o.status] ?? o.status,
+      status: ORDER_STATUS[o.status].label,
       client: o.userName ?? o.shippingName,
       email: o.userEmail ?? o.guestEmail ?? "",
       phone: o.shippingPhone,
@@ -214,7 +205,7 @@ export async function GET(req: Request) {
   const statusColors: Record<string, string> = {
     "În așteptare": "FFFFF4CE",
     "Confirmată": "FFDCEEFB",
-    "Procesare": "FFDCEEFB",
+    "În procesare": "FFDCEEFB",
     "Expediată": "FFDCEEFB",
     "Livrată": "FFD4EDDA",
     "Anulată": "FFE6E6E6",
@@ -287,7 +278,7 @@ export async function GET(req: Request) {
         itemsSheet.addRow({
           orderNumber: o.orderNumber,
           date: formatDate(o.createdAt),
-          status: STATUS_LABEL[o.status] ?? o.status,
+          status: ORDER_STATUS[o.status].label,
           client: o.userName ?? o.shippingName,
           city: o.shippingCity,
           product: it.productName,

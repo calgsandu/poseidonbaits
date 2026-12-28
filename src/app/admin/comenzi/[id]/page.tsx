@@ -1,28 +1,32 @@
-import { requireAdmin } from "@/lib/auth/helpers";
-import { asc, desc, eq } from "drizzle-orm";
+import { and, asc, desc, eq } from "drizzle-orm";
+import { Phone } from "lucide-react";
 import { notFound } from "next/navigation";
+import { z } from "zod";
+import { OrderNextStep } from "@/components/admin/order-next-step";
+import { OrderStatusForm } from "@/components/admin/order-status-form";
+import { Card } from "@/components/admin/ui";
+import {
+  OrderTotals,
+  OrderTrack,
+  ProductThumb,
+  StatusBadge,
+} from "@/components/shop/order-parts";
+import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
-import { formatVariantInfo } from "@/lib/variant-info";
 import {
   neonAuthUsers,
   orderItems,
   orderStatusHistory,
   orders,
+  productImages,
 } from "@/lib/db/schema";
-import { Badge, Card, PageHeader } from "@/components/admin/ui";
-import { OrderStatusSelect } from "@/components/admin/order-status-select";
+import { formatDateTime, formatPrice } from "@/lib/format";
+import { ORDER_STATUS, type OrderStatus } from "@/lib/order-status";
+import { formatVariantInfo } from "@/lib/variant-info";
 
 export const dynamic = "force-dynamic";
 
-const STATUS_LABEL: Record<string, string> = {
-  pending: "În așteptare",
-  confirmed: "Confirmată",
-  processing: "În procesare",
-  shipped: "Expediată",
-  delivered: "Livrată",
-  cancelled: "Anulată",
-  refunded: "Rambursată",
-};
+const statusName = (status: string) => ORDER_STATUS[status as OrderStatus]?.label ?? status;
 
 export default async function AdminOrderDetailPage({
   params,
@@ -31,27 +35,31 @@ export default async function AdminOrderDetailPage({
 }) {
   await requireAdmin();
   const { id } = await params;
+  if (!z.uuid().safeParse(id).success) notFound();
 
-  const [order] = await db
-    .select({
-      order: orders,
-      userName: neonAuthUsers.name,
-      userEmail: neonAuthUsers.email,
-    })
+  const [row] = await db
+    .select({ order: orders, userEmail: neonAuthUsers.email })
     .from(orders)
     .leftJoin(neonAuthUsers, eq(orders.userId, neonAuthUsers.id))
     .where(eq(orders.id, id))
     .limit(1);
-  if (!order) notFound();
-
-  const o = order.order;
+  if (!row) notFound();
+  const o = row.order;
+  const email = row.userEmail ?? o.guestEmail;
 
   const [items, history] = await Promise.all([
     db
-      .select()
+      .selectDistinctOn([orderItems.id], { item: orderItems, imageUrl: productImages.url })
       .from(orderItems)
+      .leftJoin(
+        productImages,
+        and(
+          eq(productImages.productId, orderItems.productId),
+          eq(productImages.isPrimary, true),
+        ),
+      )
       .where(eq(orderItems.orderId, o.id))
-      .orderBy(asc(orderItems.createdAt)),
+      .orderBy(orderItems.id, asc(productImages.sortOrder)),
     db
       .select()
       .from(orderStatusHistory)
@@ -59,171 +67,139 @@ export default async function AdminOrderDetailPage({
       .orderBy(desc(orderStatusHistory.createdAt)),
   ]);
 
+  const heading = "font-display mb-4 text-3xl uppercase leading-none";
+
   return (
     <div>
-      <PageHeader
-        title={`Comanda ${o.orderNumber}`}
-        description={`Plasată pe ${new Date(o.createdAt).toLocaleString("ro-RO")}`}
-      />
+      <div className="mb-8 flex flex-wrap items-end justify-between gap-x-8 gap-y-4">
+        <div>
+          <h1 className="font-display text-[2.75rem] uppercase leading-none lg:text-6xl">
+            {o.shippingName}
+          </h1>
+          <p className="mt-2 text-[16px] text-[var(--color-text-muted)]">
+            {o.orderNumber}, {formatDateTime(o.createdAt)}
+          </p>
+        </div>
+        <a href={`tel:${o.shippingPhone.replace(/[^+\d]/g, "")}`} className="btn btn-line bg-white">
+          <Phone aria-hidden className="h-5 w-5" />
+          {o.shippingPhone}
+        </a>
+      </div>
 
-      <div className="grid gap-6 lg:grid-cols-3">
-        <div className="space-y-6 lg:col-span-2">
-          <Card>
-            <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-              Produse
-            </h2>
-            <div className="mt-4 space-y-3">
-              {items.length === 0 && (
-                <p className="text-sm text-[var(--color-text-muted)]">
-                  Nicio linie de comandă.
+      <Card className="mb-6">
+        <div className="mx-auto max-w-3xl">
+          <OrderTrack status={o.status} />
+          {o.status === "cancelled" || o.status === "refunded" ? (
+            <StatusBadge status={o.status} />
+          ) : null}
+        </div>
+        <div className="mt-6 text-center empty:hidden">
+          <OrderNextStep
+            key={o.status}
+            orderId={o.id}
+            status={o.status}
+            className="btn btn-neon h-14 px-8 text-[17px]"
+          />
+        </div>
+      </Card>
+
+      <div className="grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <Card>
+          <h2 className={heading}>De pus în colet</h2>
+          <ul className="grid gap-4">
+            {items.map(({ item, imageUrl }) => (
+              <li key={item.id} className="flex items-center gap-4">
+                <ProductThumb imageUrl={imageUrl} />
+                <div className="min-w-0 flex-1 leading-snug">
+                  <p className="text-[17px] font-bold">
+                    {item.quantity} × {item.productName}
+                  </p>
+                  {item.variantInfo ? (
+                    <p className="text-[15px]">{formatVariantInfo(item.variantInfo)}</p>
+                  ) : null}
+                </div>
+                <p className="shrink-0 font-semibold">
+                  {formatPrice(Number(item.totalPrice))} lei
                 </p>
-              )}
-              {items.map((it) => (
-                <div
-                  key={it.id}
-                  className="flex flex-col gap-2 rounded-xl border border-black/5 bg-[var(--color-surface)]/60 p-3 sm:flex-row sm:items-center sm:justify-between"
-                >
-                  <div className="min-w-0">
-                    <p className="font-semibold">{it.productName}</p>
-                    {it.variantInfo ? (
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        {formatVariantInfo(it.variantInfo)}
-                      </p>
-                    ) : null}
-                  </div>
-                  <div className="flex items-center justify-between gap-4 sm:justify-end">
-                    <span className="text-sm text-[var(--color-text-muted)]">
-                      {it.quantity} × {Number(it.unitPrice).toFixed(2)} lei
-                    </span>
-                    <span className="font-semibold">
-                      {Number(it.totalPrice).toFixed(2)} lei
-                    </span>
-                  </div>
-                </div>
-              ))}
-            </div>
-
-            <dl className="mt-6 space-y-2 border-t border-black/5 pt-4 text-sm">
-              <div className="flex justify-between">
-                <dt className="text-[var(--color-text-muted)]">Subtotal</dt>
-                <dd className="font-semibold">
-                  {Number(o.subtotal).toFixed(2)} {o.currency}
-                </dd>
-              </div>
-              <div className="flex justify-between">
-                <dt className="text-[var(--color-text-muted)]">Livrare</dt>
-                <dd className="font-semibold">
-                  {Number(o.shippingCost).toFixed(2)} {o.currency}
-                </dd>
-              </div>
-              {Number(o.discountAmount) > 0 && (
-                <div className="flex justify-between">
-                  <dt className="text-[var(--color-text-muted)]">Discount</dt>
-                  <dd className="font-semibold">
-                    −{Number(o.discountAmount).toFixed(2)} {o.currency}
-                  </dd>
-                </div>
-              )}
-              <div className="flex justify-between text-base">
-                <dt className="font-bold">Total</dt>
-                <dd className="font-bold">
-                  {Number(o.total).toFixed(2)} {o.currency}
-                </dd>
-              </div>
-            </dl>
-          </Card>
-
-          <Card>
-            <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-              Adresă livrare
-            </h2>
-            <div className="mt-3 space-y-1 text-sm">
-              <p className="font-semibold">{o.shippingName}</p>
-              <p className="text-[var(--color-text-muted)]">{o.shippingPhone}</p>
-              <p>{o.shippingStreet}</p>
-              <p>
-                {o.shippingCity}
-                {o.shippingRegion ? `, ${o.shippingRegion}` : ""}
-                {o.shippingPostalCode ? ` ${o.shippingPostalCode}` : ""}
+              </li>
+            ))}
+          </ul>
+          <div className="mt-6 border-t border-[var(--color-line)] pt-5">
+            {Number(o.discountAmount) > 0 && (
+              <p className="mb-2 flex justify-between text-[16px]">
+                Reducere
+                <span>-{formatPrice(Number(o.discountAmount))} lei</span>
               </p>
-              <p>{o.shippingCountry}</p>
-            </div>
-            {o.notes && (
-              <div className="mt-4 rounded-xl bg-[var(--color-surface)]/60 p-3 text-sm">
-                <p className="text-xs font-semibold uppercase tracking-wider text-[var(--color-primary-light)]">
-                  Notă client
-                </p>
-                <p className="mt-1">{o.notes}</p>
-              </div>
             )}
-          </Card>
+            <OrderTotals
+              subtotal={Number(o.subtotal)}
+              shippingCost={Number(o.shippingCost)}
+              total={Number(o.total)}
+            />
+          </div>
+        </Card>
 
+        <div className="grid gap-6">
+          {o.notes && (
+            <div className="rounded-2xl bg-amber-100 p-5 text-amber-950 sm:p-6">
+              <h2 className="text-[15px] font-bold">Clientul a scris</h2>
+              <p className="mt-1 whitespace-pre-wrap break-words text-[17px]">{o.notes}</p>
+            </div>
+          )}
           <Card>
-            <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-              Istoric status
-            </h2>
-            <ol className="mt-4 space-y-3">
-              {history.length === 0 && (
-                <p className="text-sm text-[var(--color-text-muted)]">
-                  Fără modificări încă.
-                </p>
-              )}
-              {history.map((h) => (
-                <li
-                  key={h.id}
-                  className="flex flex-col gap-1 rounded-xl border border-black/5 p-3 text-sm"
-                >
-                  <div className="flex items-center justify-between gap-3">
-                    <span className="font-semibold">
-                      {STATUS_LABEL[h.oldStatus ?? ""] ?? h.oldStatus ?? "—"} →{" "}
-                      {STATUS_LABEL[h.newStatus] ?? h.newStatus}
-                    </span>
-                    <span className="text-xs text-[var(--color-text-muted)]">
-                      {new Date(h.createdAt).toLocaleString("ro-RO")}
-                    </span>
-                  </div>
-                  {h.note && (
-                    <p className="text-[var(--color-text-muted)]">{h.note}</p>
-                  )}
-                </li>
-              ))}
-            </ol>
+            <h2 className={heading}>Unde ajunge</h2>
+            <address className="text-[17px] not-italic leading-relaxed">
+              {o.shippingStreet}
+              <br />
+              {[o.shippingCity, o.shippingRegion].filter(Boolean).join(", ")}
+              <br />
+              {[o.shippingPostalCode, o.shippingCountry].filter(Boolean).join(" ")}
+            </address>
+            {email && (
+              <p className="mt-3 break-all text-[16px]">
+                <a href={`mailto:${email}`} className="underline underline-offset-4">
+                  {email}
+                </a>
+              </p>
+            )}
+            <p className="mt-1 text-[15px] text-[var(--color-text-muted)]">
+              {o.userId ? "Are cont pe site." : "A comandat fără cont."}
+            </p>
           </Card>
         </div>
+      </div>
 
-        <aside className="space-y-6">
-          <Card>
-            <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-              Client
-            </h2>
-            <div className="mt-3 space-y-1 text-sm">
-              <p className="font-semibold">
-                {order.userName ?? o.shippingName}
-              </p>
-              <p className="text-[var(--color-text-muted)]">
-                {order.userEmail ?? o.guestEmail ?? "—"}
-              </p>
-              <p className="mt-2">
-                <Badge tone={o.userId ? "info" : "default"}>
-                  {o.userId ? "Cont înregistrat" : "Guest checkout"}
-                </Badge>
-              </p>
-            </div>
-          </Card>
-
-          <Card>
-            <h2 className="font-display text-xl uppercase tracking-[0.05em]">
-              Actualizare
-            </h2>
-            <div className="mt-4">
-              <OrderStatusSelect
-                orderId={o.id}
-                currentStatus={o.status}
-                initialAdminNotes={o.adminNotes ?? ""}
-              />
-            </div>
-          </Card>
-        </aside>
+      <div className="mt-6 grid items-start gap-6 lg:grid-cols-[1.5fr_1fr]">
+        <Card>
+          <h2 className={heading}>Schimbă altceva</h2>
+          <OrderStatusForm
+            orderId={o.id}
+            currentStatus={o.status}
+            initialAdminNotes={o.adminNotes ?? ""}
+          />
+        </Card>
+        <Card>
+          <h2 className={heading}>Ce s-a întâmplat</h2>
+          <ol className="grid gap-4 text-[16px]">
+            {history.map((h) => (
+              <li key={h.id} className="leading-snug">
+                <span className="font-semibold">{statusName(h.newStatus)}</span>
+                <span className="block text-[15px] text-[var(--color-text-muted)]">
+                  {formatDateTime(h.createdAt)}
+                </span>
+                {h.note && <span className="mt-1 block break-words">{h.note}</span>}
+              </li>
+            ))}
+            {!history.some((h) => !h.oldStatus) && (
+              <li className="leading-snug">
+                <span className="font-semibold">Comandă primită</span>
+                <span className="block text-[15px] text-[var(--color-text-muted)]">
+                  {formatDateTime(o.createdAt)}
+                </span>
+              </li>
+            )}
+          </ol>
+        </Card>
       </div>
     </div>
   );

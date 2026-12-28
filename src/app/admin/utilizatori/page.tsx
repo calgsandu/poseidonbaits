@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { db } from "@/lib/db";
 import {
@@ -87,16 +88,11 @@ export default async function AdminUsersPage({
     <div>
       <PageHeader
         title="Utilizatori"
-        description={
-          canEditRoles
-            ? "Gestionează conturile și rolurile utilizatorilor."
-            : "Vizualizează utilizatorii înregistrați."
-        }
       />
 
       <FiltersBar
         basePath="/admin/utilizatori"
-        searchPlaceholder="Caută după nume sau email..."
+        searchPlaceholder="Nume sau email"
         selects={[
           {
             key: "role",
@@ -109,11 +105,11 @@ export default async function AdminUsersPage({
         ]}
       />
 
-      <Card className="p-0!">
+      <Card className="overflow-hidden p-0!">
         <div className="hidden overflow-x-auto md:block">
-          <table className="min-w-full divide-y divide-black/5 text-sm">
+          <table className="min-w-full divide-y divide-[var(--color-line)] text-[15px]">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              <tr className="text-left text-[14px] text-[var(--color-text-muted)]">
                 <th className="px-5 py-3 font-semibold">Nume</th>
                 <th className="px-5 py-3 font-semibold">Email</th>
                 <th className="px-5 py-3 font-semibold">Telefon</th>
@@ -121,12 +117,12 @@ export default async function AdminUsersPage({
                 <th className="px-5 py-3 text-right font-semibold">Rol</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-[var(--color-line)]">
               {rows.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]"
+                    className="px-5 py-8 text-center text-[15px] text-[var(--color-text-muted)]"
                   >
                     Niciun utilizator găsit.
                   </td>
@@ -146,7 +142,7 @@ export default async function AdminUsersPage({
                       {u.phone ?? "—"}
                     </td>
                     <td className="px-5 py-3 text-[var(--color-text-muted)]">
-                      {new Date(u.createdAt).toLocaleDateString("ro-RO")}
+                      {formatDate(u.createdAt)}
                     </td>
                     <td className="px-5 py-3 text-right">
                       {canEditRoles && !isSelf && (role !== "super_admin" || isSuperAdmin) ? (
@@ -166,9 +162,9 @@ export default async function AdminUsersPage({
           </table>
         </div>
 
-        <div className="divide-y divide-black/5 md:hidden">
+        <div className="divide-y divide-[var(--color-line)] md:hidden">
           {rows.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]">
+            <p className="px-5 py-8 text-center text-[15px] text-[var(--color-text-muted)]">
               Niciun utilizator găsit.
             </p>
           )}
@@ -181,7 +177,7 @@ export default async function AdminUsersPage({
                 <div className="flex items-start justify-between gap-3">
                   <div className="min-w-0">
                     <p className="font-semibold">{u.name}</p>
-                    <p className="truncate text-sm text-[var(--color-text-muted)]">
+                    <p className="truncate text-[15px] text-[var(--color-text-muted)]">
                       {u.email}
                     </p>
                   </div>
@@ -189,9 +185,8 @@ export default async function AdminUsersPage({
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                   ) : null}
                 </div>
-                <p className="text-xs text-[var(--color-text-muted)]">
-                  {u.phone ? `📞 ${u.phone} · ` : ""}
-                  Din {new Date(u.createdAt).toLocaleDateString("ro-RO")}
+                <p className="text-[14px] text-[var(--color-text-muted)]">
+                  {u.phone ? `${u.phone}, ` : ""}din {formatDate(u.createdAt)}
                 </p>
                 {canEditRoles && !isSelf && (role !== "super_admin" || isSuperAdmin) && (
                   <UserRoleSelect

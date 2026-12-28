@@ -18,7 +18,7 @@ import {
   ProductVariants,
   type ExistingVariant,
 } from "@/components/admin/product-variants";
-import { Card, PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -190,38 +190,36 @@ export default async function EditProductPage({
 
   return (
     <div className="space-y-6">
-      <PageHeader title={product.name} description="Editează produsul și variantele." />
+      <PageHeader title={product.name} />
 
-      <Card>
-        <ProductForm
-          mode="edit"
-          id={product.id}
-          categories={cats}
-          images={images}
-          imageOptionTypes={imageOptionTypes}
-          hasVariants={variants.some((v) => v.isActive)}
-          initialValues={{
-            name: product.name,
-            slug: product.slug,
-            description: product.description ?? "",
-            categoryId: product.categoryId ?? "",
-            basePrice: Number(product.basePrice),
-            compareAtPrice: product.compareAtPrice
-              ? Number(product.compareAtPrice)
-              : "",
-            weight: product.weight ?? "",
-            isActive: product.isActive,
-            isFeatured: product.isFeatured,
-            isNew: product.isNew,
-            isPromotion: product.isPromotion,
-            promotionLabel: product.promotionLabel ?? "",
-            promotionDescription: product.promotionDescription ?? "",
-            sortOrder: product.sortOrder,
-            seoTitle: product.seoTitle ?? "",
-            seoDescription: product.seoDescription ?? "",
-          }}
-        />
-      </Card>
+      <ProductForm
+        mode="edit"
+        id={product.id}
+        categories={cats}
+        images={images}
+        imageOptionTypes={imageOptionTypes}
+        hasVariants={variants.some((v) => v.isActive)}
+        initialValues={{
+          name: product.name,
+          slug: product.slug,
+          description: product.description ?? "",
+          categoryId: product.categoryId ?? "",
+          basePrice: Number(product.basePrice),
+          compareAtPrice: product.compareAtPrice
+            ? Number(product.compareAtPrice)
+            : "",
+          weight: product.weight ?? "",
+          isActive: product.isActive,
+          isFeatured: product.isFeatured,
+          isNew: product.isNew,
+          isPromotion: product.isPromotion,
+          promotionLabel: product.promotionLabel ?? "",
+          promotionDescription: product.promotionDescription ?? "",
+          sortOrder: product.sortOrder,
+          seoTitle: product.seoTitle ?? "",
+          seoDescription: product.seoDescription ?? "",
+        }}
+      />
 
       <ProductVariants
         productId={product.id}

@@ -1,6 +1,7 @@
 "use client";
 
-import { X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
+import Link from "next/link";
 import { useEffect, useState } from "react";
 import {
   COOKIE_CONSENT_EVENT,
@@ -70,104 +71,77 @@ export function CookieConsentBanner() {
     setOpen(false);
   };
 
+  const choices = [
+    {
+      key: "analytics",
+      label: "Analitice",
+      text: "Ne arată ce pagini sunt folosite.",
+    },
+    {
+      key: "marketing",
+      label: "Marketing",
+      text: "Pentru campanii și reclame.",
+    },
+  ] as const;
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-[80] px-3 pb-3 sm:px-4 sm:pb-4">
-      <div className="mx-auto max-w-5xl rounded-2xl border border-white/10 bg-[var(--color-primary-dark)] p-4 text-white shadow-2xl shadow-black/40 sm:p-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <h2 className="font-display text-xl uppercase tracking-wide">
-              Preferinte cookie
-            </h2>
-            <p className="mt-2 text-sm leading-6 text-white/75">
-              Cele necesare tin cosul si sesiunea. Restul, doar cu acordul tau.
-            </p>
-          </div>
-          <button
-            type="button"
-            aria-label="Inchide"
-            className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-white/10 hover:bg-white/20"
-            onClick={rejectOptional}
-          >
-            <X className="h-4 w-4" />
-          </button>
-        </div>
+    <section
+      aria-label="Preferințe cookie"
+      className="fixed inset-x-2 bottom-2 z-[80] rounded-2xl bg-[var(--color-primary-dark)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl shadow-black/40 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[25rem]"
+    >
+      <p className="text-[15px] leading-snug">
+        Cookie-urile necesare țin coșul și contul. Restul, doar dacă ești de
+        acord.{" "}
+        <Link href="/politica-cookies" className="underline underline-offset-4">
+          Detalii
+        </Link>
+      </p>
 
-        {customizing && (
-          <div className="mt-4 grid gap-3 sm:grid-cols-2">
-            <label className="flex items-start gap-3 rounded-xl bg-white/10 p-3">
-              <input type="checkbox" checked disabled className="mt-1" />
-              <span>
-                <span className="block text-sm font-bold">Strict necesare</span>
-                <span className="block text-xs leading-5 text-white/65">
-                  Sesiune, securitate, cos si preferinta de consimtamant.
-                </span>
-              </span>
-            </label>
-            <label className="flex items-start gap-3 rounded-xl bg-white/10 p-3">
+      {customizing && (
+        <div className="mt-3 grid gap-1">
+          {choices.map(({ key, label, text }) => (
+            <label key={key} className="flex min-h-11 cursor-pointer items-center gap-3">
               <input
                 type="checkbox"
-                checked={options.analytics}
+                checked={options[key]}
                 onChange={(event) =>
-                  setOptions((prev) => ({
-                    ...prev,
-                    analytics: event.target.checked,
-                  }))
+                  setOptions((prev) => ({ ...prev, [key]: event.target.checked }))
                 }
-                className="mt-1"
+                className="h-5 w-5 shrink-0 accent-[var(--color-neon)]"
               />
-              <span>
-                <span className="block text-sm font-bold">Analitice</span>
-                <span className="block text-xs leading-5 text-white/65">
-                  Masurarea traficului si imbunatatirea magazinului.
-                </span>
+              <span className="text-sm leading-snug">
+                <b>{label}.</b> <span className="text-white/75">{text}</span>
               </span>
             </label>
-            <label className="flex items-start gap-3 rounded-xl bg-white/10 p-3">
-              <input
-                type="checkbox"
-                checked={options.marketing}
-                onChange={(event) =>
-                  setOptions((prev) => ({
-                    ...prev,
-                    marketing: event.target.checked,
-                  }))
-                }
-                className="mt-1"
-              />
-              <span>
-                <span className="block text-sm font-bold">Marketing</span>
-                <span className="block text-xs leading-5 text-white/65">
-                  Campanii, remarketing sau integrari publicitare viitoare.
-                </span>
-              </span>
-            </label>
-          </div>
+          ))}
+        </div>
+      )}
+
+      {/* Refusing is as easy and as visible as accepting. */}
+      <div className="mt-3 flex gap-2">
+        {customizing ? (
+          <button type="button" className="btn flex-1 bg-white text-[var(--color-primary)]" onClick={saveCustom}>
+            Salvează
+          </button>
+        ) : (
+          <>
+            <button type="button" className="btn flex-1 bg-white px-3 text-[var(--color-primary)]" onClick={rejectOptional}>
+              Doar necesare
+            </button>
+            <button type="button" className="btn flex-1 bg-white px-3 text-[var(--color-primary)]" onClick={acceptAll}>
+              Accept toate
+            </button>
+            <button
+              type="button"
+              aria-label="Alege cookie-urile"
+              className="btn btn-line w-12 shrink-0 px-0"
+              onClick={() => setCustomizing(true)}
+            >
+              <SlidersHorizontal className="h-5 w-5" />
+            </button>
+          </>
         )}
-
-        <div className="mt-4 flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-end">
-          <button
-            type="button"
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold text-white hover:bg-white/10"
-            onClick={rejectOptional}
-          >
-            Respinge optionale
-          </button>
-          <button
-            type="button"
-            className="rounded-full border border-white/20 px-5 py-2 text-sm font-bold text-white hover:bg-white/10"
-            onClick={() => setCustomizing((value) => !value)}
-          >
-            Setari
-          </button>
-          <button
-            type="button"
-            className="rounded-full bg-[var(--color-neon)] px-5 py-2 text-sm font-bold text-[var(--color-primary)] hover:brightness-95"
-            onClick={customizing ? saveCustom : acceptAll}
-          >
-            {customizing ? "Salveaza" : "Accepta toate"}
-          </button>
-        </div>
       </div>
-    </div>
+    </section>
   );
 }

@@ -59,6 +59,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
     <div ref={wrapperRef} className="relative hidden lg:block">
       <button
         type="button"
+        aria-label="Contul meu"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
@@ -144,6 +145,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
                   }
                   // Hard navigation: clean anonymous reload, never throws into
                   // a React error boundary.
+                  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
                   window.location.assign("/autentificare?loggedOut=1");
                 })
               }

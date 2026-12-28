@@ -1,121 +1,79 @@
 import Image from "next/image";
 import Link from "next/link";
 import type { BlogPostCard } from "@/lib/db/queries";
+import { formatDate } from "@/lib/format";
 
-const PLACEHOLDER = "/backgroundcategorii.webp";
-
-function formatDate(d: Date | null) {
-  const when = d ?? new Date();
-  return when.toLocaleDateString("ro-RO", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-  });
-}
-
-// Uploaded photos show whole, whatever their shape; the stock background fills.
-function coverFit(url: string | null) {
-  return url?.startsWith("http") ? "object-contain" : "object-cover";
-}
-
-type Variant = "default" | "featured";
-
-export function BlogCard({
-  post,
-  variant = "default",
+/** A post without its own photo gets our logo, not a stock picture. */
+export function BlogCover({
+  url,
+  alt,
+  sizes,
+  priority = false,
+  className = "",
 }: {
-  post: BlogPostCard;
-  variant?: Variant;
+  url: string | null;
+  alt: string;
+  sizes: string;
+  priority?: boolean;
+  className?: string;
 }) {
-  const href = `/blog/${post.slug}`;
-  if (variant === "featured") {
+  if (!url?.startsWith("http")) {
     return (
-      <article className="motion-card group relative overflow-hidden rounded-3xl bg-[var(--color-primary-dark)] text-white shadow-xl lg:grid lg:grid-cols-5">
-        <Link
-          href={href}
-          className="relative block aspect-[16/10] overflow-hidden lg:col-span-3 lg:aspect-auto lg:min-h-[30rem]"
-        >
-          <Image
-            src={post.coverImageUrl ?? PLACEHOLDER}
-            alt={post.title}
-            fill
-            sizes="(min-width: 1024px) 60vw, 100vw"
-            className={`motion-image group-hover:scale-[1.015] ${coverFit(post.coverImageUrl)}`}
-            priority
-          />
-        </Link>
-        <div className="flex flex-col justify-center gap-4 p-6 sm:p-10 lg:col-span-2">
-          <h2 className="font-display text-3xl uppercase leading-tight tracking-wide break-words sm:text-4xl [overflow-wrap:anywhere]">
-            <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
-              {post.title}
-            </Link>
-          </h2>
-          <div className="flex flex-wrap items-center gap-2 text-xs text-[var(--color-secondary)]">
-            <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
-            {post.tags.slice(0, 2).map((t) => (
-              <span
-                key={t.slug}
-                className="rounded-full bg-white/10 px-2.5 py-0.5 text-[10px] font-bold text-white"
-              >
-                {t.name}
-              </span>
-            ))}
-          </div>
-          {post.excerpt && (
-            <p className="text-sm leading-relaxed text-white/80 break-words sm:text-base [overflow-wrap:anywhere]">
-              {post.excerpt}
-            </p>
-          )}
-          <Link
-            href={href}
-            className="motion-press inline-flex w-fit items-center gap-2 rounded-full bg-[var(--color-secondary)] px-5 py-2.5 text-xs font-bold text-[var(--color-primary)] hover:bg-white"
-          >
-            Citește articolul
-          </Link>
-        </div>
-      </article>
+      <span
+        className={`flex items-center justify-center bg-[var(--color-surface)] ${className}`}
+      >
+        <Image
+          src="/logo.webp"
+          alt=""
+          width={240}
+          height={293}
+          className="h-1/2 w-auto"
+        />
+      </span>
     );
   }
-
   return (
-    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 ring-black/5 hover:shadow-xl">
-      <Link href={href} className="relative block aspect-[16/10] overflow-hidden bg-[var(--color-primary)]/5">
-        <Image
-          src={post.coverImageUrl ?? PLACEHOLDER}
-          alt={post.title}
-          fill
-          sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-          className={`motion-image group-hover:scale-[1.015] ${coverFit(post.coverImageUrl)}`}
-        />
-      </Link>
-      <div className="flex flex-1 flex-col gap-3 p-5">
-        <h3 className="font-display text-xl uppercase leading-tight tracking-wide line-clamp-2 break-words [overflow-wrap:anywhere]">
-          <Link href={href} className="motion-press hover:text-[var(--color-secondary)]">
+    <span
+      className={`block overflow-hidden bg-[var(--color-surface)] ${className}`}
+    >
+      <Image
+        src={url}
+        alt={alt}
+        fill
+        sizes={sizes}
+        priority={priority}
+        className="motion-image object-cover group-hover:scale-[1.02]"
+      />
+    </span>
+  );
+}
+
+export function BlogCard({ post }: { post: BlogPostCard }) {
+  return (
+    <article className="group relative grid grid-cols-[8rem_1fr] items-center gap-x-4 sm:block">
+      <BlogCover
+        url={post.coverImageUrl}
+        alt=""
+        sizes="(min-width: 640px) 33vw, 8rem"
+        className="relative aspect-[4/3] rounded-xl sm:rounded-2xl"
+      />
+      <div>
+        <h3 className="font-display text-xl uppercase sm:mt-4 sm:text-[1.7rem] leading-[1] [overflow-wrap:anywhere] line-clamp-3">
+          <Link
+            href={`/blog/${post.slug}`}
+            className="after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
+          >
             {post.title}
           </Link>
         </h3>
-        <div className="flex flex-wrap items-center gap-2 text-[11px] text-[var(--color-text-muted)]">
-          <span>{formatDate(post.publishedAt ?? post.createdAt)}</span>
-          {post.tags.slice(0, 2).map((t) => (
-            <span
-              key={t.slug}
-              className="rounded-full bg-[var(--color-surface)] px-2 py-0.5 text-[10px] font-bold text-[var(--color-primary)]"
-            >
-              {t.name}
-            </span>
-          ))}
-        </div>
         {post.excerpt && (
-          <p className="text-sm leading-relaxed text-[var(--color-text-muted)] line-clamp-3 break-words [overflow-wrap:anywhere]">
+          <p className="mt-2 line-clamp-2 text-[15px] max-sm:hidden leading-relaxed text-[var(--color-primary)]/80 [overflow-wrap:anywhere]">
             {post.excerpt}
           </p>
         )}
-        <Link
-          href={href}
-          className="motion-press mt-auto text-xs font-bold text-[var(--color-primary)] hover:text-[var(--color-secondary)]"
-        >
-          Citește mai mult
-        </Link>
+        <p className="mt-1.5 text-[13px] text-[var(--color-text-muted)] sm:mt-2 sm:text-sm">
+          {formatDate(post.publishedAt ?? post.createdAt)}
+        </p>
       </div>
     </article>
   );

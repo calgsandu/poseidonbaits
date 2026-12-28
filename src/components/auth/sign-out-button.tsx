@@ -22,6 +22,7 @@ export function SignOutButton({
       }
       // Hard navigation guarantees a clean, fully reloaded anonymous state and
       // can never throw into a React error boundary (unlike router.refresh).
+      // eslint-disable-next-line @next/next/no-location-assign-relative-destination
       window.location.assign("/autentificare?loggedOut=1");
     });
   };
@@ -31,10 +32,7 @@ export function SignOutButton({
       type="button"
       onClick={handleSignOut}
       disabled={isPending}
-      className={
-        className ??
-        "motion-press inline-flex items-center gap-2 rounded-xl border border-rose-200 bg-white px-4 py-2.5 text-sm font-semibold text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-60"
-      }
+      className={className ?? "btn btn-line"}
     >
       <LogOut className="h-4 w-4" />
       {isPending ? "Se închide..." : label}

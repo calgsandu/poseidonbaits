@@ -18,7 +18,7 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (totalPages <= 1) {
     return (
-      <div className="flex items-center justify-between border-t border-black/5 px-5 py-3 text-xs text-[var(--color-text-muted)]">
+      <div className="flex items-center justify-between border-t border-[var(--color-line)] px-5 py-3 text-[15px] text-[var(--color-text-muted)]">
         <span>
           {total} {total === 1 ? "rezultat" : "rezultate"}
         </span>
@@ -45,10 +45,10 @@ export function Pagination({
   const disabledClass =
     "pointer-events-none opacity-40 cursor-not-allowed";
   const linkClass =
-    "inline-flex h-8 items-center rounded-full border border-black/10 bg-white px-3 text-xs font-semibold text-[var(--color-primary)] transition hover:bg-[var(--color-surface)]";
+    "btn btn-line";
 
   return (
-    <div className="flex flex-col items-center justify-between gap-2 border-t border-black/5 px-5 py-3 text-xs text-[var(--color-text-muted)] sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-2 border-t border-[var(--color-line)] px-5 py-3 text-[15px] text-[var(--color-text-muted)] sm:flex-row">
       <span>
         {from}–{to} din {total}
       </span>
@@ -57,16 +57,16 @@ export function Pagination({
           href={buildHref(prev)}
           className={`${linkClass} ${page === 1 ? disabledClass : ""}`}
         >
-          ← Anterior
+          Înapoi
         </Link>
-        <span className="text-xs font-semibold text-[var(--color-primary)]">
-          Pagina {page} / {totalPages}
+        <span className="text-[15px] font-semibold text-[var(--color-primary)]">
+          Pagina {page} din {totalPages}
         </span>
         <Link
           href={buildHref(next)}
           className={`${linkClass} ${page === totalPages ? disabledClass : ""}`}
         >
-          Următor →
+          Înainte
         </Link>
       </div>
     </div>

@@ -24,6 +24,7 @@ export type CartItem = {
 type CartState = {
   items: CartItem[];
   lastAddedAt: number;
+  lastAddedKey: string | null;
   addItem: (item: Omit<CartItem, "key" | "quantity"> & { quantity?: number }) => void;
   removeItem: (key: string) => void;
   setQuantity: (key: string, quantity: number) => void;
@@ -80,6 +81,7 @@ export const useCartStore = create<CartState>()(
     (set) => ({
       items: [],
       lastAddedAt: 0,
+      lastAddedKey: null,
       addItem: (input) => {
         if (
           !isValidUuid(input.productId) ||
@@ -95,6 +97,7 @@ export const useCartStore = create<CartState>()(
           if (existing) {
             return {
               lastAddedAt: Date.now(),
+              lastAddedKey: key,
               items: state.items.map((i) =>
                 i.key === key
                   ? {
@@ -108,6 +111,7 @@ export const useCartStore = create<CartState>()(
           }
           return {
             lastAddedAt: Date.now(),
+            lastAddedKey: key,
             items: [
               ...state.items,
               {

@@ -4,6 +4,8 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { requestPasswordReset } from "@/actions/auth";
+import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/text-field";
 import {
   forgotPasswordSchema,
   type ForgotPasswordInput,
@@ -49,47 +51,27 @@ export function ForgotPasswordForm() {
 
   return (
     <div>
-      {success ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+      {success && (
+        <Notice kind="success" className="mb-5">
           {success}
-        </div>
-      ) : null}
-
-      {formError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        </Notice>
+      )}
+      {formError && (
+        <Notice kind="error" className="mb-5">
           {formError}
-        </div>
-      ) : null}
-
-      <form className="space-y-4" onSubmit={onSubmit} noValidate>
-        <div>
-          <label
-            htmlFor="forgot-email"
-            className="mb-1.5 block text-sm font-medium"
-          >
-            Email
-          </label>
-          <input
-            id="forgot-email"
-            type="email"
-            autoComplete="email"
-            placeholder="nume@exemplu.md"
-            {...register("email")}
-            className="h-11 w-full rounded-xl border border-black/10 bg-white px-4 text-sm outline-none transition focus:border-[var(--color-primary-light)] focus:ring-2 focus:ring-sky-100"
-          />
-          {errors.email ? (
-            <p className="mt-1.5 text-sm text-rose-600">
-              {errors.email.message}
-            </p>
-          ) : null}
-        </div>
-
-        <button
-          type="submit"
-          disabled={disabled}
-          className="h-11 w-full rounded-xl bg-[var(--color-primary)] text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)] disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {disabled ? "Se trimite..." : "Trimite link de resetare"}
+        </Notice>
+      )}
+      <form className="grid gap-5" onSubmit={onSubmit} noValidate>
+        <TextField
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
+        <button type="submit" disabled={disabled} className="btn btn-primary h-12 w-full text-base sm:h-14 sm:text-[17px]">
+          {disabled ? "Se trimite..." : "Trimite linkul"}
         </button>
       </form>
     </div>

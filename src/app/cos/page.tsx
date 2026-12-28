@@ -1,4 +1,5 @@
 import { CartView } from "@/components/shop/cart-view";
+import { PageHeader } from "@/components/ui/page-header";
 import { getShippingRates } from "@/lib/db/queries";
 import { noIndexMetadata } from "@/lib/seo";
 
@@ -11,16 +12,9 @@ export default async function CartPage() {
   const shipping = await getShippingRates();
 
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-          Coș de cumpărături
-        </h1>
-
-        <div className="mt-8">
-          <CartView shipping={shipping} />
-        </div>
-      </div>
+    <div className="mx-auto max-w-7xl px-4 pb-24 lg:px-6 lg:pb-32">
+      <PageHeader crumbs={[{ label: "Coș" }]} title="Coșul tău" />
+      <CartView shipping={shipping} />
     </div>
   );
 }
