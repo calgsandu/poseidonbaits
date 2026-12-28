@@ -26,7 +26,11 @@ export function SiteChrome({
   const pathname = usePathname();
 
   if (pathname.startsWith("/admin")) {
-    return <>{children}</>;
+    return (
+      <div className="min-h-screen bg-white text-[var(--color-primary)]">
+        {children}
+      </div>
+    );
   }
 
   return (

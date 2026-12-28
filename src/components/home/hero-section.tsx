@@ -15,7 +15,7 @@ export function HeroSection() {
         className="group relative aspect-[5/6] overflow-hidden rounded-2xl bg-[var(--color-primary)] sm:aspect-[16/10] lg:col-span-3 lg:aspect-auto lg:min-h-[480px]"
       >
         {/* The photo ends above the words, so they never cover a product. */}
-        <div className="absolute inset-x-0 top-0 h-[64%] lg:h-[71%]">
+        <div className="absolute inset-x-0 top-0 h-[64%] sm:h-[71%]">
           <Image
             src="/hero1.webp"
             alt=""
@@ -26,9 +26,9 @@ export function HeroSection() {
           />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--color-primary)] to-transparent" />
         </div>
-        <div className="absolute inset-x-0 bottom-0 p-5 sm:p-8 lg:flex lg:items-end lg:justify-between lg:gap-6">
+        <div className="absolute inset-x-0 bottom-0 p-5 sm:flex sm:items-end sm:justify-between sm:gap-6 sm:p-8">
           <div>
-            <h1 className="font-display text-[2.6rem] uppercase leading-[0.95] tracking-[0.02em] text-white [text-wrap:balance] sm:text-6xl lg:text-5xl">
+            <h1 className="font-display text-[2.6rem] uppercase leading-[0.95] tracking-[0.02em] text-white [text-wrap:balance] sm:text-5xl">
               Produse de cea mai înaltă calitate
             </h1>
             <p className="mt-3 text-base text-white/90 sm:text-lg">

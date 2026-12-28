@@ -252,11 +252,11 @@ export function ProductDetail({
 
   return (
     <>
-      <div className="grid gap-7 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
+      <div className="grid gap-7 md:grid-cols-[1.08fr_1fr] lg:gap-14">
         <div>
           <div
             ref={galleryRef}
-            className="relative -mx-4 aspect-square max-h-[78svh] overflow-hidden bg-[var(--color-surface)] sm:mx-auto sm:w-full sm:rounded-2xl lg:max-h-none"
+            className="relative -mx-4 aspect-square max-h-[78svh] overflow-hidden bg-[var(--color-surface)] sm:mx-auto sm:w-full sm:rounded-2xl md:max-h-none"
             role="group"
             aria-label="Pozele produsului"
             tabIndex={gallery.length > 1 ? 0 : undefined}

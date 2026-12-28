@@ -16,8 +16,7 @@ export default function NotFound() {
         </>
       }
     >
-      A fost mutată sau adresa e greșită. Verifică adresa ori caută produsul sus,
-      în bara de căutare.
+      A fost mutată sau adresa e greșită.
     </MessagePage>
   );
 }

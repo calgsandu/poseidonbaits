@@ -1193,12 +1193,13 @@ export async function getRelatedProducts(
     .leftJoin(anyImage, eq(anyImage.productId, products.id))
     .where(
       and(
-        eq(products.categoryId, categoryId),
         eq(products.isActive, true),
         sql`${products.id} <> ${excludeProductId}`,
       ),
     )
     .orderBy(
+      // Same category first; small categories are filled up from the others.
+      sql`${products.categoryId} is distinct from ${categoryId}`,
       desc(products.isFeatured),
       asc(products.sortOrder),
       asc(products.name),
