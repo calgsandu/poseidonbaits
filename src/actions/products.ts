@@ -1,8 +1,9 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { PRODUCTS_CACHE_TAG } from "@/lib/db/queries";
 import {
   productVariantOptions,
   productVariants,
@@ -77,6 +78,8 @@ export async function createProduct(
       .values(normalize(parsed.data))
       .returning({ id: products.id });
     revalidatePath("/admin/produse");
+    revalidatePath("/");
+    updateTag(PRODUCTS_CACHE_TAG);
     return { ok: true, id: row.id, message: "Produs creat." };
   } catch (error) {
     console.error(error);
@@ -109,6 +112,8 @@ export async function updateProduct(
       .set({ ...normalize(parsed.data), updatedAt: new Date() })
       .where(eq(products.id, id));
     revalidatePath("/admin/produse");
+    revalidatePath("/");
+    updateTag(PRODUCTS_CACHE_TAG);
     return { ok: true, message: "Produs actualizat." };
   } catch (error) {
     console.error(error);
@@ -127,6 +132,8 @@ export async function deleteProduct(
   try {
     await db.delete(products).where(eq(products.id, id));
     revalidatePath("/admin/produse");
+    revalidatePath("/");
+    updateTag(PRODUCTS_CACHE_TAG);
     return { ok: true, message: "Produs șters." };
   } catch (error) {
     console.error(error);
@@ -192,6 +199,8 @@ export async function createVariant(
     }
 
     revalidatePath(`/admin/produse/${data.productId}`);
+    revalidatePath("/");
+    updateTag(PRODUCTS_CACHE_TAG);
     return { ok: true, message: "Variantă creată." };
   } catch (error) {
     console.error(error);
@@ -232,6 +241,8 @@ export async function updateVariantBasics(
         updatedAt: new Date(),
       })
       .where(eq(productVariants.id, variantId));
+    revalidatePath("/");
+    updateTag(PRODUCTS_CACHE_TAG);
     return { ok: true, message: "Variantă actualizată." };
   } catch (error) {
     console.error(error);
@@ -253,5 +264,7 @@ export async function deleteVariant(
     .where(eq(productVariantOptions.variantId, variantId));
   await db.delete(productVariants).where(eq(productVariants.id, variantId));
   revalidatePath(`/admin/produse/${productId}`);
+  revalidatePath("/");
+  updateTag(PRODUCTS_CACHE_TAG);
   return { ok: true, message: "Variantă ștearsă." };
 }

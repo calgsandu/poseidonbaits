@@ -1,8 +1,9 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { CATCHES_CACHE_TAG } from "@/lib/db/queries";
 import { catchesGallery } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
@@ -45,6 +46,8 @@ export async function createCatch(values: CatchFormInput): Promise<Result> {
       .returning({ id: catchesGallery.id });
     revalidatePath("/admin/galerie");
     revalidatePath("/capturi");
+    revalidatePath("/");
+    updateTag(CATCHES_CACHE_TAG);
     return { ok: true, id: row.id, message: "Captură adăugată." };
   } catch (error) {
     console.error(error);
@@ -72,6 +75,8 @@ export async function updateCatch(
       .where(eq(catchesGallery.id, id));
     revalidatePath("/admin/galerie");
     revalidatePath("/capturi");
+    revalidatePath("/");
+    updateTag(CATCHES_CACHE_TAG);
     return { ok: true, message: "Captură actualizată." };
   } catch (error) {
     console.error(error);
@@ -89,6 +94,8 @@ export async function deleteCatch(id: string): Promise<Result> {
     await db.delete(catchesGallery).where(eq(catchesGallery.id, id));
     revalidatePath("/admin/galerie");
     revalidatePath("/capturi");
+    revalidatePath("/");
+    updateTag(CATCHES_CACHE_TAG);
     return { ok: true, message: "Captură ștearsă." };
   } catch (error) {
     console.error(error);

@@ -49,14 +49,16 @@ const contentSecurityPolicy = [
   .join("; ");
 
 // @font-face lives inside the stylesheet, so the browser would only discover
-// these after the CSS parses. A Link header starts them with the document.
-const fontPreloadHeader = [
-  "/fonts/gothic-a1-400-latin.woff2",
-  "/fonts/gothic-a1-400-latin-ext.woff2",
-  "/fonts/bebas-neue-400-latin.woff2",
-]
-  .map((href) => `<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`)
-  .join(", ");
+// these after the CSS parses. A Link header starts them with the document, and
+// preconnect opens the TLS handshake to Cloudinary before the first <img> tags.
+const linkPreloadHeader = [
+  "<https://res.cloudinary.com>; rel=preconnect; crossorigin",
+  ...[
+    "/fonts/gothic-a1-400-latin.woff2",
+    "/fonts/gothic-a1-400-latin-ext.woff2",
+    "/fonts/bebas-neue-400-latin.woff2",
+  ].map((href) => `<${href}>; rel=preload; as=font; type="font/woff2"; crossorigin`),
+].join(", ");
 
 const nextConfig: NextConfig = {
   // AGENTS.md is ours: don't let `next dev` write into it.
@@ -89,12 +91,30 @@ const nextConfig: NextConfig = {
             key: "Content-Security-Policy",
             value: contentSecurityPolicy.replace(/\s{2,}/g, " ").trim(),
           },
-          { key: "Link", value: fontPreloadHeader },
+          { key: "Link", value: linkPreloadHeader },
           { key: "Permissions-Policy", value: "camera=(), microphone=(), geolocation=()" },
           { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
           { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
           { key: "X-Content-Type-Options", value: "nosniff" },
           { key: "X-Frame-Options", value: "DENY" },
+        ],
+      },
+      {
+        source: "/:asset(hero1|hero2|hero3|backgroundcategorii|logo|logosecundar).webp",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
+        ],
+      },
+      {
+        source: "/fonts/:path*",
+        headers: [
+          {
+            key: "Cache-Control",
+            value: "public, max-age=31536000, immutable",
+          },
         ],
       },
     ];
@@ -103,8 +123,8 @@ const nextConfig: NextConfig = {
     loader: "custom",
     loaderFile: "./src/lib/cloudinary-loader.ts",
     formats: ["image/avif", "image/webp"],
-    deviceSizes: [360, 480, 640, 828, 1080, 1280, 1600, 1920],
-    imageSizes: [64, 96, 128, 192, 256, 384],
+    deviceSizes: [480, 768, 1080, 1440],
+    imageSizes: [96, 192, 320],
     minimumCacheTTL: 60 * 60 * 24 * 365,
     remotePatterns: [
       {

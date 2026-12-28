@@ -26,7 +26,14 @@ function uploadBuffer(buffer: Buffer, folder: string) {
       {
         folder,
         resource_type: "image",
-        transformation: [{ quality: "auto", fetch_format: "auto" }],
+        transformation: [
+          { width: 1600, height: 1600, crop: "limit", quality: "auto:good", fetch_format: "webp" },
+        ],
+        eager: [
+          { raw_transformation: "f_webp,q_auto:good,c_limit,w_480" },
+          { raw_transformation: "f_webp,q_auto:good,c_limit,w_1080" },
+        ],
+        eager_async: true,
       },
       (error, result) => {
         if (error) return reject(error);

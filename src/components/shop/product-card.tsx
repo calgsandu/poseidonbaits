@@ -13,7 +13,13 @@ import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
-export function ProductCard({ product }: { product: ProductCardData }) {
+export function ProductCard({
+  product,
+  priority = false,
+}: {
+  product: ProductCardData;
+  priority?: boolean;
+}) {
   const addToCart = useCartStore((s) => s.addItem);
   const toggleWishlist = useWishlistStore((s) => s.toggle);
   const isWishlisted = useWishlistStore((s) =>
@@ -116,7 +122,8 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             src={product.image}
             alt={product.name}
             fill
-            sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+            preload={priority}
+            sizes="(min-width: 1024px) 300px, (min-width: 640px) 33vw, 50vw"
             className="motion-image object-cover group-hover:scale-[1.015]"
           />
         </Link>

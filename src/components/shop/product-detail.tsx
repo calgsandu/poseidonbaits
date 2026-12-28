@@ -226,7 +226,11 @@ export function ProductDetail({
 
       for (const image of gallery) {
         const preloader = new window.Image();
-        preloader.src = cloudinaryLoader({ src: image.url, width });
+        preloader.src = cloudinaryLoader({
+          src: image.url,
+          width,
+          quality: 75,
+        });
       }
     };
 
@@ -272,13 +276,12 @@ export function ProductDetail({
             }}
           >
             <Image
-              key={currentImage?.url ?? PLACEHOLDER}
               src={currentImage?.url ?? PLACEHOLDER}
               alt={currentImage?.alt ?? product.name}
               fill
-              sizes="(min-width: 1024px) 50vw, 100vw"
+              sizes="(min-width: 1280px) 640px, (min-width: 768px) 52vw, 100vw"
               className="object-cover"
-              priority
+              preload
             />
             <button
               type="button"

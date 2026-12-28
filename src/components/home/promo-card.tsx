@@ -56,7 +56,7 @@ export function PromoCard({ product }: { product: PromotionProduct }) {
             src={product.imageUrl ?? "/hero1.webp"}
             alt=""
             fill
-            sizes="(min-width: 1024px) 50vw, 100vw"
+            sizes="(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw"
             className="object-cover mix-blend-multiply"
           />
         </Link>

@@ -1,8 +1,9 @@
 "use server";
 
 import { eq } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, updateTag } from "next/cache";
 import { db } from "@/lib/db";
+import { BLOG_CACHE_TAG } from "@/lib/db/queries";
 import { blogPosts } from "@/lib/db/schema";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
@@ -56,6 +57,8 @@ export async function createBlogPost(
       .returning({ id: blogPosts.id });
     revalidatePath("/admin/blog");
     revalidatePath("/blog");
+    revalidatePath("/");
+    updateTag(BLOG_CACHE_TAG);
     return { ok: true, id: row.id, message: "Articol creat." };
   } catch (error) {
     console.error(error);
@@ -102,6 +105,8 @@ export async function updateBlogPost(
       .where(eq(blogPosts.id, id));
     revalidatePath("/admin/blog");
     revalidatePath("/blog");
+    revalidatePath("/");
+    updateTag(BLOG_CACHE_TAG);
     return { ok: true, message: "Articol actualizat." };
   } catch (error) {
     console.error(error);
@@ -121,6 +126,8 @@ export async function deleteBlogPost(
     await db.delete(blogPosts).where(eq(blogPosts.id, id));
     revalidatePath("/admin/blog");
     revalidatePath("/blog");
+    revalidatePath("/");
+    updateTag(BLOG_CACHE_TAG);
     return { ok: true, message: "Articol șters." };
   } catch (error) {
     console.error(error);

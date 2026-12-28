@@ -1,4 +1,5 @@
 import { requireAdmin } from "@/lib/auth/helpers";
+import Image from "next/image";
 import Link from "next/link";
 import { and, count, desc, eq, ilike, or, type SQL } from "drizzle-orm";
 import { Plus } from "lucide-react";
@@ -101,12 +102,13 @@ export default async function AdminGalleryPage({
                 href={`/admin/galerie/${c.id}`}
                 className="group relative overflow-hidden rounded-2xl bg-[var(--color-surface)]"
               >
-                <div className="aspect-square w-full overflow-hidden">
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                <div className="relative aspect-square w-full overflow-hidden">
+                  <Image
                     src={c.imageUrl}
                     alt={c.fishType ?? "Captură"}
-                    className="motion-image h-full w-full object-cover group-hover:scale-[1.015]"
+                    fill
+                    sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
+                    className="motion-image object-cover group-hover:scale-[1.015]"
                   />
                 </div>
                 <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-3 pb-3 pt-10 text-[15px] text-white">

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { ImageUploader } from "@/components/admin/image-uploader";
 import { Field, FormSection, inputClass } from "@/components/admin/ui";
 import type { AboutExtras } from "@/lib/about-page";
+import cloudinaryLoader from "@/lib/cloudinary-loader";
 
 export function move<T>(list: T[], from: number, to: number): T[] {
   const next = [...list];
@@ -91,8 +92,10 @@ export function AboutExtrasFields({
           <div key={i} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img
-              src={photo.url}
+              src={cloudinaryLoader({ src: photo.url, width: 320 })}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-20 w-20 shrink-0 rounded-xl object-cover ring-1 ring-[var(--color-primary)]/10"
             />
             <input
@@ -207,8 +210,10 @@ export function AboutExtrasFields({
                   <div className="flex items-center gap-3">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
-                      src={entry.photoUrl}
+                      src={cloudinaryLoader({ src: entry.photoUrl, width: 320 })}
                       alt=""
+                      loading="lazy"
+                      decoding="async"
                       className="h-20 w-28 shrink-0 rounded-xl object-cover ring-1 ring-[var(--color-primary)]/10"
                     />
                     <button

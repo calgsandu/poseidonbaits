@@ -69,8 +69,12 @@ export function ProductResults({
   return (
     <>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
-        {items.map((p) => (
-          <ProductCard key={p.id} product={toCardData(p, fallbackCategory)} />
+        {items.map((p, index) => (
+          <ProductCard
+            key={p.id}
+            product={toCardData(p, fallbackCategory)}
+            priority={index < 4}
+          />
         ))}
       </div>
       {totalPages > 1 && (

@@ -21,7 +21,7 @@ export function HeroSection() {
             alt=""
             fill
             preload
-            sizes="(min-width: 1024px) 60vw, 100vw"
+            sizes="(min-width: 1280px) 740px, (min-width: 1024px) 60vw, 100vw"
             className="object-cover"
           />
           <div className="absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-[var(--color-primary)] to-transparent" />
@@ -53,7 +53,8 @@ export function HeroSection() {
               src={image}
               alt=""
               fill
-              sizes="(min-width: 1024px) 40vw, 50vw"
+              preload
+              sizes="(min-width: 1280px) 490px, (min-width: 1024px) 40vw, 50vw"
               className="motion-image object-cover group-hover:scale-[1.015]"
             />
             <PhotoLabel>{title}</PhotoLabel>

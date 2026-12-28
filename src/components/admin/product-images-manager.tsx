@@ -8,6 +8,7 @@ import {
   Trash2,
   UploadCloud,
 } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
 import { FieldLabel } from "@/components/admin/ui";
@@ -284,11 +285,12 @@ export function ProductImagesManager({
               <GripVertical className="h-4 w-4" />
             </button>
             <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-[var(--color-surface)]">
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
+              <Image
                 src={img.url}
                 alt={img.altText ?? ""}
-                className="h-full w-full object-cover"
+                fill
+                sizes="64px"
+                className="object-cover"
               />
             </div>
             <div className="flex min-w-0 flex-1 flex-col">

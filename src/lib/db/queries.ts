@@ -27,6 +27,9 @@ import {
 } from "./schema";
 
 export const CATEGORIES_CACHE_TAG = "categories";
+export const PRODUCTS_CACHE_TAG = "products";
+export const CATCHES_CACHE_TAG = "catches";
+export const BLOG_CACHE_TAG = "blog";
 
 export type VisibleCategory = {
   id: number;
@@ -916,8 +919,8 @@ export async function getProductBySlug(
   };
 }
 
-export async function getFeaturedProducts(
-  limit = 8,
+async function fetchFeaturedProducts(
+  limit: number,
 ): Promise<CategoryProductCard[]> {
   const price = listPrice();
   const primaryImage = db
@@ -1008,12 +1011,25 @@ export async function getFeaturedProducts(
   });
 }
 
+const cachedFeaturedProducts = unstable_cache(
+  fetchFeaturedProducts,
+  ["featured-products"],
+  { tags: [PRODUCTS_CACHE_TAG, CATEGORIES_CACHE_TAG], revalidate: 300 },
+);
+
+export async function getFeaturedProducts(
+  limit = 8,
+): Promise<CategoryProductCard[]> {
+  const rows = await cachedFeaturedProducts(limit);
+  return rows.map((r) => ({ ...r, createdAt: new Date(r.createdAt) }));
+}
+
 export type PromotionProduct = CategoryProductCard & {
   description: string | null;
   promotionDescription: string | null;
 };
 
-export async function getFirstPromotionProduct(): Promise<PromotionProduct | null> {
+async function fetchFirstPromotionProduct(): Promise<PromotionProduct | null> {
   const price = listPrice();
   const primaryImage = db
     .select({
@@ -1112,6 +1128,17 @@ export async function getFirstPromotionProduct(): Promise<PromotionProduct | nul
   };
 }
 
+const cachedFirstPromotionProduct = unstable_cache(
+  fetchFirstPromotionProduct,
+  ["first-promotion-product"],
+  { tags: [PRODUCTS_CACHE_TAG, CATEGORIES_CACHE_TAG], revalidate: 300 },
+);
+
+export async function getFirstPromotionProduct(): Promise<PromotionProduct | null> {
+  const row = await cachedFirstPromotionProduct();
+  return row ? { ...row, createdAt: new Date(row.createdAt) } : null;
+}
+
 const galleryCatchColumns = {
   id: catchesGallery.id,
   imageUrl: catchesGallery.imageUrl,
@@ -1128,13 +1155,20 @@ export type GalleryCatch = Pick<
   keyof typeof galleryCatchColumns
 >;
 
+const cachedFeaturedCatches = unstable_cache(
+  async (limit: number): Promise<GalleryCatch[]> =>
+    db
+      .select(galleryCatchColumns)
+      .from(catchesGallery)
+      .where(eq(catchesGallery.isFeatured, true))
+      .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt))
+      .limit(limit),
+  ["featured-catches"],
+  { tags: [CATCHES_CACHE_TAG], revalidate: 300 },
+);
+
 export async function getFeaturedCatches(limit = 3): Promise<GalleryCatch[]> {
-  return db
-    .select(galleryCatchColumns)
-    .from(catchesGallery)
-    .where(eq(catchesGallery.isFeatured, true))
-    .orderBy(asc(catchesGallery.sortOrder), desc(catchesGallery.createdAt))
-    .limit(limit);
+  return cachedFeaturedCatches(limit);
 }
 
 // ponytail: no pagination, add it once the gallery passes ~100 photos.
@@ -1269,24 +1303,37 @@ async function attachTagsToPosts<T extends { id: string }>(posts: T[]) {
   return map;
 }
 
-export async function getPublishedBlogPosts(limit = 24): Promise<BlogPostCard[]> {
-  const rows = await db
-    .select({
-      id: blogPosts.id,
-      slug: blogPosts.slug,
-      title: blogPosts.title,
-      excerpt: blogPosts.excerpt,
-      coverImageUrl: blogPosts.coverImageUrl,
-      publishedAt: blogPosts.publishedAt,
-      createdAt: blogPosts.createdAt,
-    })
-    .from(blogPosts)
-    .where(eq(blogPosts.status, "published"))
-    .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
-    .limit(limit);
+const cachedPublishedBlogPosts = unstable_cache(
+  async (limit: number): Promise<BlogPostCard[]> => {
+    const rows = await db
+      .select({
+        id: blogPosts.id,
+        slug: blogPosts.slug,
+        title: blogPosts.title,
+        excerpt: blogPosts.excerpt,
+        coverImageUrl: blogPosts.coverImageUrl,
+        publishedAt: blogPosts.publishedAt,
+        createdAt: blogPosts.createdAt,
+      })
+      .from(blogPosts)
+      .where(eq(blogPosts.status, "published"))
+      .orderBy(desc(blogPosts.publishedAt), desc(blogPosts.createdAt))
+      .limit(limit);
 
-  const tagMap = await attachTagsToPosts(rows);
-  return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
+    const tagMap = await attachTagsToPosts(rows);
+    return rows.map((r) => ({ ...r, tags: tagMap.get(r.id) ?? [] }));
+  },
+  ["published-blog-posts"],
+  { tags: [BLOG_CACHE_TAG], revalidate: 300 },
+);
+
+export async function getPublishedBlogPosts(limit = 24): Promise<BlogPostCard[]> {
+  const rows = await cachedPublishedBlogPosts(limit);
+  return rows.map((r) => ({
+    ...r,
+    publishedAt: r.publishedAt ? new Date(r.publishedAt) : null,
+    createdAt: new Date(r.createdAt),
+  }));
 }
 
 export async function getBlogPostBySlug(

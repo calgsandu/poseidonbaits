@@ -2,6 +2,7 @@
 
 import { ImageIcon, Loader2, UploadCloud, X } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
+import cloudinaryLoader from "@/lib/cloudinary-loader";
 
 const MAX_IMAGE_SIZE = 5 * 1024 * 1024;
 const ALLOWED_IMAGE_TYPES = new Set([
@@ -169,8 +170,10 @@ export function ImageUploader({
           {previewUrl ? (
             // eslint-disable-next-line @next/next/no-img-element
             <img
-              src={previewUrl}
+              src={cloudinaryLoader({ src: previewUrl, width: 480 })}
               alt=""
+              loading="lazy"
+              decoding="async"
               className="h-full w-full object-contain"
             />
           ) : (

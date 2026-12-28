@@ -1,10 +1,11 @@
 import { v2 as cloudinary } from "cloudinary";
 import { and, asc, desc, eq, inArray } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { db } from "@/lib/db";
+import { PRODUCTS_CACHE_TAG } from "@/lib/db/queries";
 import {
   categoryOptionTypes,
   productImageOptionValues,
@@ -45,6 +46,8 @@ function revalidateProduct(productId: string, productSlug: string) {
   revalidatePath(`/admin/produse/${productId}`);
   revalidatePath("/magazin");
   revalidatePath(`/magazin/${productSlug}`);
+  revalidatePath("/");
+  revalidateTag(PRODUCTS_CACHE_TAG, "max");
 }
 
 export async function PATCH(

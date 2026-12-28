@@ -35,7 +35,11 @@ export function CategoryShowcase({ categories }: { categories: VisibleCategory[]
                 src={category.imageUrl ?? "/backgroundcategorii.webp"}
                 alt=""
                 fill
-                sizes={isWide(i) ? "(min-width: 1024px) 50vw, 100vw" : "(min-width: 1024px) 25vw, 50vw"}
+                sizes={
+                  isWide(i)
+                    ? "(min-width: 1280px) 620px, (min-width: 1024px) 50vw, 100vw"
+                    : "(min-width: 1280px) 300px, (min-width: 1024px) 25vw, 50vw"
+                }
                 className="motion-image object-cover group-hover:scale-[1.015]"
               />
               <PhotoLabel>{category.name}</PhotoLabel>

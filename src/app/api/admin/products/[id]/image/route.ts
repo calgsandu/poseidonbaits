@@ -1,6 +1,6 @@
 import { v2 as cloudinary, type UploadApiResponse } from "cloudinary";
 import { and, desc, eq, ne } from "drizzle-orm";
-import { revalidatePath } from "next/cache";
+import { revalidatePath, revalidateTag } from "next/cache";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/helpers";
 import {
@@ -9,6 +9,7 @@ import {
   type CloudinaryAsset,
 } from "@/lib/bg-removal";
 import { db } from "@/lib/db";
+import { PRODUCTS_CACHE_TAG } from "@/lib/db/queries";
 import { productImages, products } from "@/lib/db/schema";
 import { readImageField } from "@/lib/image-upload";
 import { rateLimitResponse, requireRateLimit } from "@/lib/rate-limit";
@@ -32,8 +33,24 @@ function uploadImage(buffer: Buffer, publicId: string, removeBackground: boolean
         public_id: publicId,
         overwrite: true,
         resource_type: "image",
-        transformation: [{ quality: "auto", fetch_format: "auto" }],
-        ...(removeBackground ? { background_removal: "cloudinary_ai" } : {}),
+        transformation: [
+          {
+            width: 1600,
+            height: 1600,
+            crop: "limit",
+            quality: "auto:good",
+            ...(removeBackground ? {} : { fetch_format: "webp" }),
+          },
+        ],
+        ...(removeBackground
+          ? { background_removal: "cloudinary_ai" }
+          : {
+              eager: [
+                { raw_transformation: "f_webp,q_auto:good,c_limit,w_480" },
+                { raw_transformation: "f_webp,q_auto:good,c_limit,w_1080" },
+              ],
+              eager_async: true,
+            }),
       },
       (error, result) => {
         if (error) {
@@ -167,6 +184,8 @@ export async function POST(
   revalidatePath(`/admin/produse/${product.id}`);
   revalidatePath("/magazin");
   revalidatePath(`/magazin/${product.slug}`);
+  revalidatePath("/");
+  revalidateTag(PRODUCTS_CACHE_TAG, "max");
 
   return NextResponse.json({
     image: {
