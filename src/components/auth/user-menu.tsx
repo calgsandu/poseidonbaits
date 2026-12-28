@@ -7,8 +7,10 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import { authClient } from "@/lib/auth/client";
 import { getUserDisplayName, getUserInitials } from "@/lib/auth/user-display";
+import { useHydrated } from "@/lib/stores/use-hydrated";
 
 export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
+  const hydrated = useHydrated();
   const { data: session, isPending } = authClient.useSession();
   const [isSigningOut, startTransition] = useTransition();
   const [open, setOpen] = useState(false);
@@ -33,7 +35,9 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
     };
   }, [open]);
 
-  if (isPending) {
+  // The session can arrive before React attaches to the page. Show what the
+  // server sent until then, or React throws the page away and draws it again.
+  if (!hydrated || isPending) {
     return (
       <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/8 lg:flex">
         <LoaderCircle className="h-4 w-4 animate-spin" />
