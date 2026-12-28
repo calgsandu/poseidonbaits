@@ -86,7 +86,7 @@ export function PageUpdatesPopup({ notices }: { notices: PageNotice[] }) {
       </ul>
       <button
         type="button"
-        className="mt-3 w-full rounded-full bg-[var(--color-neon)] px-5 py-2 text-sm font-bold text-[var(--color-primary)] hover:brightness-95"
+        className="mt-3 w-full rounded-full bg-white px-5 py-2 text-sm font-bold text-[var(--color-primary)] hover:brightness-95"
         onClick={() => dismiss(unseen)}
       >
         Am înțeles

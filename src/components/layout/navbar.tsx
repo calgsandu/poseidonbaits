@@ -236,7 +236,7 @@ export function Navbar({
                 href={SITE.phoneHref}
                 className="flex items-center gap-2 whitespace-nowrap hover:text-[var(--color-neon)]"
               >
-                <Phone aria-hidden className="h-4 w-4 text-[var(--color-neon)]" />
+                <Phone aria-hidden className="h-4 w-4" />
                 {SITE.phone}
               </a>
               <Link href="/capturi" className="hover:text-[var(--color-neon)]">
@@ -311,7 +311,7 @@ export function Navbar({
           <div className="flex items-center justify-between">
             <Link
               href="/magazin"
-              className="btn btn-neon min-h-10 text-sm"
+              className="btn btn-primary min-h-10 text-sm"
             >
               Tot magazinul
             </Link>
@@ -345,7 +345,7 @@ export function Navbar({
             {user ? (
               <div className="rounded-2xl bg-[var(--color-surface)] p-2">
                 <Link href="/cont" className="flex items-center gap-3 rounded-xl p-2">
-                  <span className="font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-neon)] text-xl">
+                  <span className="font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-xl text-white">
                     {getUserInitials(user.name, user.email)}
                   </span>
                   <span className="min-w-0">
@@ -374,7 +374,7 @@ export function Navbar({
                 <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold text-rose-700" />
               </div>
             ) : (
-              <Link href="/autentificare" className="btn btn-neon w-full">
+              <Link href="/autentificare" className="btn btn-primary w-full">
                 <User aria-hidden className="h-[18px] w-[18px]" />
                 Intră în cont
               </Link>

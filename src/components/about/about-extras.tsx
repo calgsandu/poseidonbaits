@@ -64,7 +64,7 @@ export function Timeline({
             key={i}
             className="grid gap-x-8 gap-y-3 border-b border-[var(--color-line)] py-6 sm:grid-cols-[8rem_1fr] lg:py-8"
           >
-            <p className="font-display h-fit w-fit rounded-full bg-[var(--color-neon)] px-4 pb-1.5 pt-2 text-3xl leading-none">
+            <p className="font-display h-fit w-fit text-4xl leading-none">
               {entry.year}
             </p>
             <div>

@@ -98,7 +98,7 @@ export function LoginForm({
             Ai uitat parola?
           </Link>
         </div>
-        <button type="submit" disabled={disabled} className="btn btn-neon h-14 w-full text-[17px]">
+        <button type="submit" disabled={disabled} className="btn btn-primary h-14 w-full text-[17px]">
           {disabled ? "Intrăm în cont..." : "Intră în cont"}
         </button>
       </form>

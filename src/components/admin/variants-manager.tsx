@@ -133,7 +133,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
             type="button"
             onClick={onAddType}
             disabled={pending}
-            className="btn btn-neon shrink-0"
+            className="btn btn-primary shrink-0"
           >
             <Plus className="h-4 w-4" /> Adaugă
           </button>
@@ -255,7 +255,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
                       type="button"
                       onClick={() => onSaveAssoc(c.id)}
                       disabled={pending}
-                      className="btn btn-neon"
+                      className="btn btn-primary"
                     >
                       Salvează
                     </button>

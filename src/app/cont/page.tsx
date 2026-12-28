@@ -28,7 +28,7 @@ export default async function AccountPage() {
     <div className="mx-auto max-w-7xl px-4 pb-24 lg:px-6 lg:pb-32">
       <PageHeader crumbs={[{ label: "Contul meu" }]} title={`Salut, ${firstName}`} />
       <div className="flex flex-wrap gap-3">
-        <Link href="/cont/comenzi" className="btn btn-neon">
+        <Link href="/cont/comenzi" className="btn btn-primary">
           <Package aria-hidden className="h-5 w-5" />
           Comenzile mele
         </Link>

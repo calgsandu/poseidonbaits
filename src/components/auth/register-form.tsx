@@ -108,7 +108,7 @@ export function RegisterForm({
           error={errors.confirmPassword?.message}
           {...register("confirmPassword")}
         />
-        <button type="submit" disabled={disabled} className="btn btn-neon h-14 w-full text-[17px]">
+        <button type="submit" disabled={disabled} className="btn btn-primary h-14 w-full text-[17px]">
           {disabled ? "Facem contul..." : "Fă-ți cont"}
         </button>
       </form>

@@ -7,7 +7,7 @@ export default function NotFound() {
       title="Pagina nu există"
       action={
         <>
-          <Link href="/magazin" className="btn btn-neon">
+          <Link href="/magazin" className="btn btn-primary">
             Mergi la magazin
           </Link>
           <Link href="/" className="btn btn-line">

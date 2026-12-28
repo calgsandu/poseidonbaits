@@ -26,7 +26,7 @@ const PAGE_ACTIONS: Partial<Record<SitePageSlug, React.ReactNode>> = {
   contact: (
     <a
       href={SITE.phoneHref}
-      className="motion-press block rounded-2xl bg-[var(--color-neon)] px-6 py-7 hover:bg-[#a6d41c] sm:px-8"
+      className="motion-press block rounded-2xl bg-[var(--color-surface)] px-6 py-7 hover:bg-[var(--color-line)] sm:px-8"
     >
       <span className="flex items-center gap-2 text-[16px] font-bold">
         <Phone aria-hidden className="h-5 w-5" />

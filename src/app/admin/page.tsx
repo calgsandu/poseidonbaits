@@ -136,9 +136,7 @@ export default async function AdminTodayPage() {
                 <li key={status}>
                   <Link
                     href={`/admin/comenzi?status=${status}`}
-                    className={`block h-full rounded-2xl px-5 pb-5 pt-4 transition-shadow hover:shadow-[0_6px_24px_rgb(2_55_87/0.12)] ${
-                      status === "pending" && n > 0 ? "bg-[var(--color-neon)]" : "bg-white"
-                    }`}
+                    className="block h-full rounded-2xl bg-white px-5 pb-5 pt-4 transition-shadow hover:shadow-[0_6px_24px_rgb(2_55_87/0.12)]"
                   >
                     <span
                       className={`font-display block text-6xl leading-none ${
@@ -147,7 +145,15 @@ export default async function AdminTodayPage() {
                     >
                       {n}
                     </span>
-                    <span className="mt-1 block text-[15px] leading-snug sm:text-[16px]">{step.waiting}</span>
+                    <span
+                      className={`mt-1 inline-block text-[15px] leading-snug sm:text-[16px] ${
+                        status === "pending" && n > 0
+                          ? "-ml-1 rounded-full bg-[var(--color-neon)] px-3 py-0.5 font-bold"
+                          : ""
+                      }`}
+                    >
+                      {step.waiting}
+                    </span>
                   </Link>
                 </li>
               )

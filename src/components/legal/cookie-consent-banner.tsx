@@ -120,7 +120,7 @@ export function CookieConsentBanner() {
       {/* Refusing is as easy and as visible as accepting. */}
       <div className="mt-3 flex gap-2">
         {customizing ? (
-          <button type="button" className="btn btn-neon flex-1" onClick={saveCustom}>
+          <button type="button" className="btn flex-1 bg-white text-[var(--color-primary)]" onClick={saveCustom}>
             Salvează
           </button>
         ) : (
@@ -128,7 +128,7 @@ export function CookieConsentBanner() {
             <button type="button" className="btn flex-1 bg-white px-3 text-[var(--color-primary)]" onClick={rejectOptional}>
               Doar necesare
             </button>
-            <button type="button" className="btn btn-neon flex-1 px-3" onClick={acceptAll}>
+            <button type="button" className="btn flex-1 bg-white px-3 text-[var(--color-primary)]" onClick={acceptAll}>
               Accept toate
             </button>
             <button

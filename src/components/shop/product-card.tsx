@@ -181,7 +181,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 onClick={onAddToCart}
                 disabled={adding}
                 aria-label={`Adaugă ${product.name} în coș`}
-                className={`btn mt-3 w-full px-2 text-[14px] sm:text-[15px] ${added ? "btn-neon" : "btn-primary hover:!bg-[var(--color-neon)] hover:!text-[var(--color-primary)]"}`}
+                className={`btn mt-3 w-full px-2 text-[14px] sm:text-[15px] ${added ? "btn-neon" : "btn-primary"}`}
               >
                 {added ? (
                   <Check className="bite h-[18px] w-[18px]" />

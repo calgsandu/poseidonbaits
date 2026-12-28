@@ -34,7 +34,7 @@ export default async function AccountOrdersPage() {
         <EmptyState
           title="Încă nu ai comandat nimic"
           action={
-            <Link href="/magazin" className="btn btn-neon">
+            <Link href="/magazin" className="btn btn-primary">
               Alege nada
             </Link>
           }

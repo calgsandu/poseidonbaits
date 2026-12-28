@@ -113,7 +113,7 @@ export function AddressForm({
           {message.text}
         </Notice>
       )}
-      <button type="submit" disabled={disabled} className="btn btn-neon justify-self-start">
+      <button type="submit" disabled={disabled} className="btn btn-primary justify-self-start">
         {disabled ? "Se salvează..." : "Salvează adresa"}
       </button>
     </form>

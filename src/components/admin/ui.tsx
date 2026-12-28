@@ -76,7 +76,7 @@ export function PrimaryLink({
   ...props
 }: ComponentProps<typeof Link>) {
   return (
-    <Link {...props} className="btn btn-neon">
+    <Link {...props} className="btn btn-primary">
       {children}
     </Link>
   );
@@ -201,7 +201,7 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`btn btn-neon ${className}`}
+      className={`btn btn-primary ${className}`}
     >
       {children}
     </button>

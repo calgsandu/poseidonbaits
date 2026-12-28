@@ -163,7 +163,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                   href={subcatHref(sub.slug)}
                   scroll={false}
                   aria-current={active ? "true" : undefined}
-                  className={`btn min-h-10 px-4 ${active ? "btn-neon" : "btn-line"}`}
+                  className={`btn min-h-10 px-4 ${active ? "btn-primary" : "btn-line"}`}
                 >
                   {sub.name}
                 </Link>

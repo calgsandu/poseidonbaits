@@ -573,6 +573,7 @@ html:has(.sheet[open]) {
   .btn-primary:hover:not(:disabled) {
     background: var(--color-primary-hover);
   }
+  /* Only for the step that moves an order forward. Anything else is navy or a line. */
   .btn-neon {
     background: var(--color-neon);
     color: var(--color-primary-dark);
@@ -647,9 +648,9 @@ html:has(.sheet[open]) {
     border-color: var(--color-primary);
   }
   .chip:is([aria-pressed="true"], [aria-current="page"], :has(:checked)) {
-    border-color: var(--color-neon);
-    background: var(--color-neon);
-    color: var(--color-primary);
+    border-color: var(--color-primary);
+    background: var(--color-primary);
+    color: var(--color-white);
     font-weight: 700;
   }
   .chip:has(:focus-visible) {

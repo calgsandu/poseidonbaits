@@ -38,7 +38,7 @@ export function CartToast() {
               {count === 1 ? "1 produs" : `${count} produse`} în coș, {formatPrice(subtotal)} lei
             </span>
           </span>
-          <Link href="/cos" className="btn btn-neon min-h-11 shrink-0 px-4">
+          <Link href="/cos" className="btn btn-primary min-h-11 shrink-0 px-4">
             Vezi coșul
           </Link>
         </div>

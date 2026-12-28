@@ -129,7 +129,7 @@ export function useCatchViewer(catches: CatchPhoto[]) {
               type="button"
               aria-label={label}
               onClick={() => step(by)}
-              className={`${roundButton} bg-[var(--color-neon)] text-[var(--color-primary)] hover:brightness-95`}
+              className={`${roundButton} bg-white text-[var(--color-primary)] hover:brightness-95`}
             >
               <Icon className="h-6 w-6" />
             </button>

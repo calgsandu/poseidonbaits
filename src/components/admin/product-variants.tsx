@@ -171,7 +171,7 @@ export function ProductVariants({
               type="button"
               onClick={onAdd}
               disabled={pending}
-              className="btn btn-neon w-full"
+              className="btn btn-primary w-full"
             >
               Adaugă variantă
             </button>
@@ -276,7 +276,7 @@ function VariantRow({
           type="button"
           disabled={pending}
           onClick={() => onSave({ price, stock, isActive, sku: sku || null })}
-          className="btn btn-neon col-span-2 md:col-span-5 md:justify-self-end"
+          className="btn btn-primary col-span-2 md:col-span-5 md:justify-self-end"
         >
           Salvează varianta
         </button>

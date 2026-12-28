@@ -61,7 +61,7 @@ export function ProductResults({
       <EmptyState
         title="Niciun produs găsit"
         action={
-          <Link href={resetHref} className="btn btn-neon">
+          <Link href={resetHref} className="btn btn-primary">
             Arată toate produsele
           </Link>
         }
@@ -86,7 +86,7 @@ export function ProductResults({
               href={pageHref(n)}
               aria-label={`Pagina ${n}`}
               aria-current={n === page ? "page" : undefined}
-              className={`btn min-w-12 px-3 ${n === page ? "btn-neon" : "btn-line"}`}
+              className={`btn min-w-12 px-3 ${n === page ? "btn-primary" : "btn-line"}`}
             >
               {n}
             </Link>

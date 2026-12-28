@@ -418,7 +418,7 @@ export function ProductDetail({
                 </button>
               </div>
             ) : (
-              <a href={SITE.phoneHref} className="btn btn-neon h-14 w-full text-[17px]">
+              <a href={SITE.phoneHref} className="btn btn-primary h-14 w-full text-[17px]">
                 <Phone aria-hidden className="h-5 w-5" />
                 Sună pentru preț: {SITE.phone}
               </a>

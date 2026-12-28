@@ -80,7 +80,7 @@ export function CheckoutView({
       <EmptyState
         title="Încă nu ai nimic în coș"
         action={
-          <Link href="/magazin" className="btn btn-neon">
+          <Link href="/magazin" className="btn btn-primary">
             Alege nada
           </Link>
         }

@@ -82,7 +82,7 @@ export function Footer({
             {SITE.phone}
           </a>
           <p className="mt-2 flex items-center gap-1.5 text-[15px]">
-            <MapPin aria-hidden className="h-4 w-4 text-[var(--color-neon)]" />
+            <MapPin aria-hidden className="h-4 w-4" />
             {SITE.address}
           </p>
           {pages.length > 0 && (

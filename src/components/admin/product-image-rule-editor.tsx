@@ -179,7 +179,7 @@ export function ProductImageRuleEditor({
               type="button"
               onClick={saveRule}
               disabled={disabled || saving}
-              className="btn btn-neon"
+              className="btn btn-primary"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Salvează asocierea

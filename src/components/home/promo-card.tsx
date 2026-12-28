@@ -41,7 +41,7 @@ export function PromoCard({ product }: { product: PromotionProduct }) {
                 )}
               </p>
             )}
-            <Link href={`/magazin/${product.slug}`} className="btn btn-neon px-7">
+            <Link href={`/magazin/${product.slug}`} className="btn btn-primary px-7">
               Comandă acum
             </Link>
           </div>

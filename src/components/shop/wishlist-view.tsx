@@ -20,7 +20,7 @@ export function WishlistView() {
       <EmptyState
         title="Încă nu ai favorite"
         action={
-          <Link href="/magazin" className="btn btn-neon">
+          <Link href="/magazin" className="btn btn-primary">
             Vezi magazinul
           </Link>
         }

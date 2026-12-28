@@ -70,7 +70,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             onError={() => setImageBroken(true)}
           />
         ) : (
-          <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-neon)] pt-0.5 text-base leading-none text-[var(--color-primary)]">
+          <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] pt-0.5 text-base leading-none text-white">
             {initials}
           </span>
         )}

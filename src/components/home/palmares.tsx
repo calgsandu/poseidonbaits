@@ -16,7 +16,7 @@ export function Palmares({ timeline }: { timeline: TimelineEntry[] }) {
             key={`${entry.year}-${entry.title}`}
             className="w-64 shrink-0 snap-start pr-7 lg:w-auto lg:min-w-44 lg:flex-1 lg:shrink lg:pr-5"
           >
-            <p className="font-display w-fit rounded-full bg-[var(--color-neon)] px-4 pb-1.5 pt-2 text-3xl leading-none">
+            <p className="font-display w-fit text-4xl leading-none">
               {entry.year}
             </p>
             <p className="mt-3 font-bold leading-snug">{entry.title}</p>

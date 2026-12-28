@@ -47,7 +47,7 @@ export function SalesChart({ data }: { data: DailyPoint[] }) {
               className="group relative flex flex-1 items-end justify-center px-px"
             >
               <span
-                className="w-full max-w-6 rounded-t-[4px] bg-[var(--color-primary)] group-hover:bg-[var(--color-neon)] group-focus:bg-[var(--color-primary)]"
+                className="w-full max-w-6 rounded-t-[4px] bg-[var(--color-primary)] group-hover:bg-[var(--color-primary-light)] group-focus:bg-[var(--color-primary)]"
                 style={{ height: `${(d.total / top) * 100}%` }}
               />
               <span

@@ -13,7 +13,7 @@ function WaitingCount({ count, className = "" }: { count: number; className?: st
   if (count === 0) return null;
   return (
     <span
-      className={`flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--color-primary)] px-1.5 text-[13px] font-bold text-white ${className}`}
+      className={`flex h-6 min-w-6 items-center justify-center rounded-full bg-[var(--color-neon)] px-1.5 text-[13px] font-bold text-[var(--color-primary-dark)] ${className}`}
     >
       {count}
       <span className="sr-only"> de confirmat</span>
@@ -37,7 +37,7 @@ function MenuContent({ userName, waiting, onNavigate }: Props & { onNavigate?: (
                   aria-current={active ? "page" : undefined}
                   className={`flex min-h-12 items-center gap-3 rounded-xl px-3 text-[16px] ${
                     active
-                      ? "bg-[var(--color-neon)] font-bold"
+                      ? "bg-[var(--color-primary)] font-bold text-white"
                       : "hover:bg-[var(--color-surface)]"
                   }`}
                 >
@@ -115,7 +115,7 @@ export function AdminBottomBar(props: Props) {
                 >
                   <span
                     className={`flex h-8 w-14 items-center justify-center rounded-full ${
-                      active ? "bg-[var(--color-neon)]" : ""
+                      active ? "bg-[var(--color-primary)] text-white" : ""
                     }`}
                   >
                     <Icon aria-hidden className="h-6 w-6" />
