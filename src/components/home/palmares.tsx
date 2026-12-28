@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useState } from "react";
 import { SectionHead } from "@/components/ui/section-head";
-import type { TimelineEntry } from "@/lib/about-page";
+import type { AboutPhoto, TimelineEntry } from "@/lib/about-page";
 
 /** "Locul 1, Cupa Sportex": the place as a tag. A win on one sector keeps saying so. */
 function ResultLine({ line }: { line: string }) {
@@ -19,67 +19,73 @@ function ResultLine({ line }: { line: string }) {
   );
 }
 
-/** The "Despre noi" timeline: pick a year, see what happened. */
+/**
+ * The "Despre noi" timeline: pick a year, see what happened. Every word and
+ * photo comes from the admin; nothing is written here.
+ */
 export function Palmares({
   timeline,
-  photoUrl = "/hero3.webp",
+  cover,
 }: {
   timeline: TimelineEntry[];
-  photoUrl?: string;
+  /** For the years without a photo of their own. */
+  cover?: AboutPhoto;
 }) {
-  // Opens on the year with the most to say.
-  const [selected, setSelected] = useState(() =>
-    timeline.reduce((best, e, i) => (e.text.length > timeline[best].text.length ? i : best), 0),
-  );
+  // Opens on a year with a photo, then on the one with the most results.
+  const [selected, setSelected] = useState(() => {
+    const scores = timeline.map(
+      (entry) => entry.text.split("\n").length + (entry.photoUrl ? 1000 : 0),
+    );
+    return scores.lastIndexOf(Math.max(...scores));
+  });
   if (timeline.length === 0) return null;
+
+  const hasPhotos = Boolean(cover) || timeline.some((entry) => entry.photoUrl);
+  const current = timeline[selected];
+  const photo = current.photoUrl ?? cover?.url;
 
   return (
     <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
       <SectionHead title="Povestea noastră" href="/despre-noi" action="Citește tot" />
-      <div className="grid overflow-hidden rounded-2xl bg-[var(--color-surface)] lg:grid-cols-2">
-        <div className="relative aspect-[2/1] lg:aspect-auto">
-          <Image
-            src={photoUrl}
-            alt="Podium la o competiție de pescuit"
-            fill
-            sizes="(min-width: 1024px) 616px, 100vw"
-            className="object-cover object-[58%_50%]"
-          />
-        </div>
-
+      <div
+        className={`grid overflow-hidden rounded-2xl bg-[var(--color-surface)] ${hasPhotos ? "lg:min-h-[28rem] lg:grid-cols-2" : ""}`}
+      >
         <div className="flex min-w-0 flex-col p-4 sm:p-8 lg:p-10">
-          {/* The shop's own words, from the "Despre noi" page. */}
-          <p className="text-[15px] leading-relaxed sm:text-lg">
-            Nu pornim de la promisiuni frumoase, ci de la ce am verificat cu undița în mână.
-          </p>
-
           {/* Every year sits in the same cell, so the card keeps its height. */}
-          <div className="mt-5 grid sm:mt-8" aria-live="polite">
+          <div className="my-auto grid" aria-live="polite">
             {timeline.map((entry, i) => (
               <div
                 key={i}
                 className={`col-start-1 row-start-1 transition-[opacity,translate] duration-300 ease-out motion-reduce:transition-none ${
-                  i === selected ? "" : "invisible translate-y-3 opacity-0"
-                }`}
+                  hasPhotos ? "" : "sm:flex sm:items-center sm:gap-10 lg:gap-16"
+                } ${i === selected ? "" : "invisible translate-y-3 opacity-0"}`}
               >
-                <p className="font-display text-[5.5rem] leading-[0.8] tracking-tight sm:text-[9rem] lg:text-[11rem]">
+                <p
+                  className={`font-display shrink-0 text-[5.5rem] leading-[0.8] tracking-tight sm:text-[9rem] ${
+                    hasPhotos ? "lg:text-[11rem]" : "lg:text-[14rem]"
+                  }`}
+                >
                   {entry.year}
                 </p>
-                <h3 className="font-display mt-3 text-2xl uppercase leading-none tracking-[0.025em] sm:mt-5 sm:text-4xl">
-                  {entry.title}
-                </h3>
-                {entry.text && (
-                  <ul className="mt-3 space-y-1.5 text-sm sm:mt-4 sm:space-y-2 sm:text-base">
-                    {entry.text.split("\n").map((line, n) => (
-                      <ResultLine key={n} line={line} />
-                    ))}
-                  </ul>
-                )}
+                <div className={`mt-4 space-y-3 sm:space-y-4 ${hasPhotos ? "sm:mt-6" : "sm:mt-0"}`}>
+                  {entry.title && (
+                    <h3 className="font-display text-2xl uppercase leading-none tracking-[0.025em] sm:text-4xl">
+                      {entry.title}
+                    </h3>
+                  )}
+                  {entry.text && (
+                    <ul className="max-w-xl space-y-1.5 text-sm leading-relaxed sm:space-y-2.5 sm:text-[17px]">
+                      {entry.text.split("\n").map((line, n) => (
+                        <ResultLine key={n} line={line} />
+                      ))}
+                    </ul>
+                  )}
+                </div>
               </div>
             ))}
           </div>
 
-          <fieldset className="-mx-4 mt-auto overflow-x-auto px-4 pt-5 sm:-mx-2 sm:px-2 sm:pt-8">
+          <fieldset className="-mx-4 overflow-x-auto px-4 pt-5 sm:-mx-2 sm:px-2 sm:pt-8">
             <legend className="sr-only">Alege anul</legend>
             <div className="relative flex min-w-max justify-between before:absolute before:inset-x-3 before:bottom-[9px] before:h-0.5 before:bg-[#a9bfd0]">
               {timeline.map((entry, i) => (
@@ -101,6 +107,20 @@ export function Palmares({
             </div>
           </fieldset>
         </div>
+
+        {/* Last, so the years stay in place when one of them has no photo. */}
+        {photo && (
+          <div className="relative aspect-[3/2] lg:aspect-auto lg:min-h-[28rem]">
+            <Image
+              key={photo}
+              src={photo}
+              alt={current.photoUrl ? `${current.year} ${current.title}`.trim() : (cover?.caption ?? "")}
+              fill
+              sizes="(min-width: 1024px) 616px, 100vw"
+              className="object-cover"
+            />
+          </div>
+        )}
       </div>
     </section>
   );

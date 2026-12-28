@@ -48,7 +48,7 @@ async function Categories() {
 
 async function Results() {
   const about = await orNull(getAboutExtras());
-  return about && <Palmares timeline={about.timeline} photoUrl={about.photos[0]?.url} />;
+  return about && <Palmares timeline={about.timeline} cover={about.photos[0]} />;
 }
 
 async function LatestPosts() {
