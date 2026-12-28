@@ -31,7 +31,7 @@ export function ListingSkeleton() {
   return (
     <div className="pb-16 lg:pb-20">
       <div className="mx-auto max-w-7xl px-4 pt-5 lg:px-6 lg:pt-8">
-        <SkeletonBox className="h-24 lg:h-52" />
+        <SkeletonBox className="h-24 lg:h-28" />
       </div>
       <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
         <SkeletonBox className="h-12 lg:h-96" />

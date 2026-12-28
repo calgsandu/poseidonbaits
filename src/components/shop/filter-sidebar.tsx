@@ -152,7 +152,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
       onChange={(e) =>
         updateParam("sort", e.target.value === "featured" ? null : e.target.value)
       }
-      className="field w-full"
+      className="field w-full lg:min-h-10 lg:py-1.5 lg:text-[15px]"
     >
       <option value="featured">Recomandate</option>
       <option value="price-asc">Cele mai ieftine</option>
@@ -190,7 +190,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
           <ul className="flex flex-wrap gap-2">
             {f.values.map((v) => (
               <li key={v.id}>
-                <label className="chip">
+                <label className="chip min-h-9 px-3 py-1 text-sm">
                   <input
                     type="checkbox"
                     checked={selectedByType[f.typeId]?.has(v.id) ?? false}
@@ -262,7 +262,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
         <button
           type="button"
           onClick={() => sheet.current?.showModal()}
-          className="btn btn-line min-h-12 flex-1 px-3"
+          className="btn btn-line flex-1 px-3"
         >
           <SlidersHorizontal aria-hidden className="h-[18px] w-[18px]" />
           Filtre

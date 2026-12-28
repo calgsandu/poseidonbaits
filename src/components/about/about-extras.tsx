@@ -68,9 +68,11 @@ export function Timeline({
               {entry.year}
             </p>
             <div>
-              <h3 className="text-[17px] font-bold leading-snug sm:text-xl">{entry.title}</h3>
+              {entry.title && (
+                <h3 className="mb-1.5 text-[17px] font-bold leading-snug sm:text-xl">{entry.title}</h3>
+              )}
               {entry.text && (
-                <p className="mt-1.5 max-w-2xl whitespace-pre-line text-[15px] sm:text-[17px] leading-relaxed text-[var(--color-primary)]/80">
+                <p className="max-w-2xl whitespace-pre-line text-[15px] sm:text-[17px] leading-relaxed text-[var(--color-primary)]/80">
                   {entry.text}
                 </p>
               )}

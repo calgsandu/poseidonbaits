@@ -85,7 +85,7 @@ export function AboutExtrasFields({
     <>
       <FormSection
         title="Poze"
-        description="Prima poză apare lângă text, celelalte sub text."
+        description="Prima poză apare lângă text și în „Povestea noastră” de pe prima pagină, la anii fără poza lor. Celelalte apar sub text."
       >
         {photos.map((photo, i) => (
           <div key={i} className="flex flex-wrap items-center gap-3 sm:flex-nowrap">
@@ -130,7 +130,7 @@ export function AboutExtrasFields({
 
       <FormSection
         title="Cronologie"
-        description="Momentele apar pe site în ordinea de aici. Fără momente, secțiunea nu se vede."
+        description="Momentele apar aici și în „Povestea noastră” de pe prima pagină, în ordinea de mai jos. Fără momente, secțiunea nu se vede."
       >
         <Field label="Titlul secțiunii" htmlFor="timelineTitle">
           <input
@@ -179,10 +179,9 @@ export function AboutExtrasFields({
                     onChange={(e) => setEntry({ year: e.target.value })}
                   />
                 </Field>
-                <Field label="Titlu" htmlFor={`title-${i}`} required>
+                <Field label="Titlu (opțional)" htmlFor={`title-${i}`}>
                   <input
                     id={`title-${i}`}
-                    required
                     maxLength={150}
                     className={inputClass}
                     value={entry.title}
@@ -200,6 +199,34 @@ export function AboutExtrasFields({
                   onChange={(e) => setEntry({ text: e.target.value })}
                 />
               </Field>
+              <div>
+                <p className="mb-2 text-[15px] font-semibold">
+                  Poza anului pe prima pagină (opțional)
+                </p>
+                {entry.photoUrl ? (
+                  <div className="flex items-center gap-3">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img
+                      src={entry.photoUrl}
+                      alt=""
+                      className="h-20 w-28 shrink-0 rounded-xl object-cover ring-1 ring-[var(--color-primary)]/10"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setEntry({ photoUrl: undefined })}
+                      className="inline-flex h-10 items-center gap-2 rounded-full px-3 text-[15px] font-semibold text-rose-600 hover:bg-rose-50"
+                    >
+                      <Trash2 className="h-4 w-4" />
+                      Scoate poza
+                    </button>
+                  </div>
+                ) : (
+                  <ImageUploader
+                    aspect="auto"
+                    onUploaded={({ url }) => setEntry({ photoUrl: url })}
+                  />
+                )}
+              </div>
             </div>
           );
         })}

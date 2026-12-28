@@ -95,7 +95,6 @@ export default async function ShopPage({ searchParams }: PageProps) {
       <ShopHeader
         crumbs={[{ label: "Magazin" }]}
         title={search ? `„${search}”` : "Magazin"}
-        imageUrl="/backgroundcategorii.webp"
         text={
           search ? (
             <>
