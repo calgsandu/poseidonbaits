@@ -8,7 +8,7 @@ export function Palmares({ timeline }: { timeline: TimelineEntry[] }) {
   return (
     <section className="mt-14 bg-[var(--color-surface)] py-12 lg:mt-20 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
-        <SectionHead title="Rezultate de concurs" href="/despre-noi" action="Povestea noastră" />
+        <SectionHead title="Povestea noastră" href="/despre-noi" action="Citește tot" />
       </div>
       <ol className="scrollbar-none mx-auto flex max-w-7xl snap-x scroll-pl-4 overflow-x-auto overscroll-x-contain px-4 lg:scroll-pl-6 lg:px-6">
         {timeline.map((entry) => (
