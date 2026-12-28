@@ -20,6 +20,8 @@ const statusSchema = z.enum(orderStatusEnum.enumValues);
 const updateSchema = z.object({
   orderId: z.string().uuid(),
   status: statusSchema,
+  /** The status the admin was looking at. Refused when it changed meanwhile. */
+  from: statusSchema.optional(),
   note: z.string().trim().max(1000).optional(),
   adminNotes: z.string().trim().max(2000).optional(),
 });
@@ -39,7 +41,7 @@ export async function updateOrderStatus(
     return { ok: false, message: "Date invalide." };
   }
 
-  const { orderId, status, note, adminNotes } = parsed.data;
+  const { orderId, status, from, note, adminNotes } = parsed.data;
 
   try {
     const stockChange = await withTransaction(async (tx) => {
@@ -51,13 +53,15 @@ export async function updateOrderStatus(
         .limit(1)
         .for("update");
       if (!existing) throw new Error("ORDER_NOT_FOUND");
+      if (from && existing.status !== from) throw new Error("ORDER_CHANGED");
 
       const statusChanged = existing.status !== status;
       await tx
         .update(orders)
         .set({
           status,
-          adminNotes: adminNotes ? adminNotes : null,
+          // Left out = the notes stay as they are; empty = they are cleared.
+          ...(adminNotes !== undefined && { adminNotes: adminNotes || null }),
           ...(statusChanged && {
             completedAt:
               status === "delivered" || status === "refunded"
@@ -110,6 +114,7 @@ export async function updateOrderStatus(
       return change;
     });
 
+    revalidatePath("/admin");
     revalidatePath("/admin/comenzi");
     revalidatePath(`/admin/comenzi/${orderId}`);
     return {
@@ -122,6 +127,12 @@ export async function updateOrderStatus(
   } catch (error) {
     if (error instanceof Error && error.message === "ORDER_NOT_FOUND") {
       return { ok: false, message: "Comandă inexistentă." };
+    }
+    if (error instanceof Error && error.message === "ORDER_CHANGED") {
+      return {
+        ok: false,
+        message: "Altcineva a schimbat comanda între timp. Reîncarcă pagina.",
+      };
     }
     if (error instanceof Error && error.message === "STOCK_TOO_LOW") {
       return {

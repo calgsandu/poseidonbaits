@@ -178,7 +178,7 @@ export function CatchForm({ mode, id, initialValues }: Props) {
             </Field>
             <Checkbox
               id="isFeatured"
-              label="Afișare pe homepage"
+              label="Afișare pe prima pagină"
               description="Apare în galeria de capturi de pe pagina principală."
               checked={values.isFeatured ?? false}
               onChange={(e) => setField("isFeatured", e.target.checked)}
@@ -186,7 +186,7 @@ export function CatchForm({ mode, id, initialValues }: Props) {
           </FormSection>
 
           {error && (
-            <p className="rounded-lg bg-rose-50 px-3 py-2 text-xs text-rose-700">
+            <p className="rounded-lg bg-rose-50 px-3 py-2 text-[14px] text-rose-700">
               {error}
             </p>
           )}

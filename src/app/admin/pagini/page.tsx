@@ -15,9 +15,8 @@ export default async function AdminSitePagesPage() {
     <div>
       <PageHeader
         title="Pagini"
-        description="Textele paginilor de pe site. Alege una ca să o modifici."
       />
-      <ul className="divide-y divide-[var(--color-primary)]/8 overflow-hidden rounded-2xl border border-[var(--color-primary)]/10 bg-white">
+      <ul className="divide-y divide-[#dfe8ee] overflow-hidden rounded-2xl border border-[var(--color-primary)]/10 bg-white">
         {SITE_PAGES.map(({ slug, title }) => {
           const date = updatedAt.get(pageKey(slug));
           return (
@@ -27,8 +26,8 @@ export default async function AdminSitePagesPage() {
                 className="flex items-center justify-between gap-3 px-5 py-4 transition hover:bg-[var(--color-surface)] sm:px-6"
               >
                 <span>
-                  <span className="block text-sm font-semibold">{title}</span>
-                  <span className="mt-0.5 block text-xs text-[var(--color-text-muted)]">
+                  <span className="block text-[15px] font-semibold">{title}</span>
+                  <span className="mt-0.5 block text-[14px] text-[var(--color-text-muted)]">
                     {date
                       ? `Modificată pe ${date.toLocaleString("ro-RO", {
                           dateStyle: "medium",

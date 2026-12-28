@@ -7,11 +7,18 @@ import {
   ChevronLeft,
   ChevronRight,
   Heart,
-  Minus,
-  Plus,
+  Phone,
   ShoppingCart,
+  Truck,
 } from "lucide-react";
+import Link from "next/link";
+import { BaitDrawing } from "@/components/shop/bait-drawing";
+import { QuantityStepper } from "@/components/shop/quantity-stepper";
+import { Wave } from "@/components/ui/wave";
+import { getAroma } from "@/lib/aroma";
+import { getBaitBehavior } from "@/lib/bait-behavior";
 import cloudinaryLoader from "@/lib/cloudinary-loader";
+import { SITE } from "@/lib/constants";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
 import {
   filterImagesBySelection,
@@ -24,6 +31,8 @@ import {
   pickVariant,
 } from "@/lib/variant-selection";
 import { getUnitPrice } from "@/lib/cart";
+import { formatPrice } from "@/lib/format";
+import type { ShippingRates } from "@/lib/shipping";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
@@ -35,18 +44,14 @@ type Props = {
   /** Rendered on the server, where the HTML is sanitized. */
   description?: ReactNode;
   initialVariantId?: string;
+  shipping: ShippingRates;
 };
-
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat("ro-MD", {
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
-  }).format(value);
-}
 
 export function ProductDetail({
   product,
   description,
   initialVariantId,
+  shipping,
 }: Props) {
   // The selection is always a real variant, so there is no dead-end combination
   // the customer would have to deselect their way out of.
@@ -196,6 +201,24 @@ export function ProductDetail({
     );
   };
 
+  const aroma = getAroma(product.name);
+  const behavior = getBaitBehavior(product.category?.slug);
+
+  // On phones the button scrolls away; a small bar takes over until it is back.
+  const buyRef = useRef<HTMLDivElement>(null);
+  const [showBar, setShowBar] = useState(false);
+  useEffect(() => {
+    if (!buyRef.current) return;
+    // The endless bottom margin keeps a button below the fold "in view", so the
+    // observer also fires when the page jumps right past it.
+    const observer = new IntersectionObserver(
+      ([entry]) => setShowBar(!entry!.isIntersecting),
+      { rootMargin: "0px 0px 99999px 0px" },
+    );
+    observer.observe(buyRef.current);
+    return () => observer.disconnect();
+  }, []);
+
   // Switching images swaps the src of a live <img>, and the browser keeps
   // painting the previous frame until the new file lands. Warming the siblings
   // at the width the browser already picked makes every switch a cache hit.
@@ -217,253 +240,279 @@ export function ProductDetail({
     return () => window.clearTimeout(timeoutId);
   }, [gallery]);
 
+  const isFavorite = hydrated && isWishlisted;
+  const badge = isDiscounted ? null : (promoBadge ?? (product.isNew ? "Nou" : null));
+  const buyLabel = soldOut ? (
+    "Stoc epuizat"
+  ) : added ? (
+    <>
+      <Check aria-hidden className="bite h-5 w-5" />
+      Adăugat în coș
+    </>
+  ) : (
+    <>
+      <ShoppingCart aria-hidden className="h-5 w-5" />
+      Adaugă în coș
+    </>
+  );
+  const buyClass = `btn ${added ? "btn-neon" : "btn-primary"}`;
+
   return (
-    <div className="grid gap-8 lg:grid-cols-2 lg:gap-12">
-      <div className="flex flex-col gap-4">
-        <div
-          ref={galleryRef}
-          className="relative aspect-[4/5] max-h-[70svh] overflow-hidden rounded-2xl bg-[var(--color-surface)] ring-1 ring-black/5 focus:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-secondary)] sm:aspect-[5/4] md:aspect-[6/5] lg:aspect-square lg:max-h-none"
-          role="group"
-          aria-label="Galerie produs"
-          tabIndex={gallery.length > 1 ? 0 : undefined}
-          onKeyDown={(event) => {
-            if (event.key === "ArrowLeft") {
-              event.preventDefault();
-              navigateImage(-1);
-            }
-            if (event.key === "ArrowRight") {
-              event.preventDefault();
-              navigateImage(1);
-            }
-          }}
-        >
-          <Image
-            key={currentImage?.url ?? PLACEHOLDER}
-            src={currentImage?.url ?? PLACEHOLDER}
-            alt={currentImage?.alt ?? product.name}
-            fill
-            sizes="(min-width: 1024px) 50vw, (min-width: 768px) 90vw, 100vw"
-            className="object-cover"
-            priority
-          />
-          <button
-            type="button"
-            aria-label={
-              hydrated && isWishlisted
-                ? "Elimină de la favorite"
-                : "Adaugă la favorite"
-            }
-            aria-pressed={hydrated && isWishlisted}
-            onClick={onToggleWishlist}
-            className={`motion-press absolute right-4 top-4 z-10 flex h-12 w-12 items-center justify-center rounded-full border bg-white/95 shadow-sm ${
-              hydrated && isWishlisted
-                ? "border-rose-400 text-rose-500"
-                : "border-black/10 text-[var(--color-primary)] hover:border-rose-400 hover:text-rose-500"
-            }`}
+    <>
+      <div className="grid gap-7 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
+        <div>
+          <div
+            ref={galleryRef}
+            className="relative -mx-4 aspect-square max-h-[78svh] overflow-hidden sm:mx-auto sm:w-full sm:rounded-2xl lg:max-h-none"
+            style={{ backgroundColor: aroma.tint }}
+            role="group"
+            aria-label="Pozele produsului"
+            tabIndex={gallery.length > 1 ? 0 : undefined}
+            onKeyDown={(event) => {
+              if (event.key === "ArrowLeft") {
+                event.preventDefault();
+                navigateImage(-1);
+              }
+              if (event.key === "ArrowRight") {
+                event.preventDefault();
+                navigateImage(1);
+              }
+            }}
           >
-            <Heart
-              className={`h-5 w-5 ${
-                hydrated && isWishlisted ? "fill-rose-500" : ""
-              }`}
+            <Image
+              key={currentImage?.url ?? PLACEHOLDER}
+              src={currentImage?.url ?? PLACEHOLDER}
+              alt={currentImage?.alt ?? product.name}
+              fill
+              sizes="(min-width: 1024px) 50vw, 100vw"
+              className="object-cover mix-blend-multiply"
+              priority
             />
-          </button>
-          <div className="absolute left-4 top-4 flex flex-col items-start gap-2">
+            <button
+              type="button"
+              aria-label={isFavorite ? "Elimină de la favorite" : "Adaugă la favorite"}
+              aria-pressed={isFavorite}
+              onClick={onToggleWishlist}
+              className={`motion-press absolute right-4 top-4 flex h-12 w-12 items-center justify-center rounded-full bg-white/95 hover:text-rose-600 ${
+                isFavorite ? "text-rose-600" : ""
+              }`}
+            >
+              <Heart className={`h-[22px] w-[22px] ${isFavorite ? "fill-rose-600" : ""}`} />
+            </button>
             {isDiscounted && (
-              <span className="rounded-r-md bg-rose-600 px-4 py-2 text-sm font-black text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)]">
-                Reducere -{discountPercent}%
+              <span className="font-display absolute left-0 top-5 rounded-r-xl bg-rose-700 px-4 pb-1 pt-1.5 text-4xl leading-none text-white">
+                -{discountPercent}%
               </span>
             )}
-            {promoBadge && (
-              <span className="rounded-full bg-rose-500 px-4 py-1.5 text-[13px] font-bold text-white shadow-sm">
-                {promoBadge}
+            {badge && (
+              <span className="absolute left-4 top-4 rounded-lg bg-[var(--color-neon)] px-3 py-1.5 text-sm font-bold text-[var(--color-primary-dark)]">
+                {badge}
               </span>
             )}
-            {product.isNew && !isDiscounted && (
-              <span className="rounded-full bg-[var(--color-neon)] px-2.5 py-0.5 text-[10px] font-bold text-[var(--color-primary)] shadow-sm">
-                Nou
-              </span>
+            {gallery.length > 1 && (
+              <div className="absolute bottom-4 right-4 flex gap-2">
+                <button
+                  type="button"
+                  aria-label="Poza dinainte"
+                  onClick={() => navigateImage(-1)}
+                  className="motion-press flex h-12 w-12 items-center justify-center rounded-full bg-white/95"
+                >
+                  <ChevronLeft className="h-6 w-6" />
+                </button>
+                <button
+                  type="button"
+                  aria-label="Poza următoare"
+                  onClick={() => navigateImage(1)}
+                  className="motion-press flex h-12 w-12 items-center justify-center rounded-full bg-white/95"
+                >
+                  <ChevronRight className="h-6 w-6" />
+                </button>
+              </div>
             )}
           </div>
           {gallery.length > 1 && (
-            <>
-              <button
-                type="button"
-                aria-label="Imaginea precedentă"
-                onClick={() => navigateImage(-1)}
-                className="motion-press absolute left-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[var(--color-primary)] shadow-md backdrop-blur-sm hover:bg-white sm:left-4 sm:h-12 sm:w-12"
-              >
-                <ChevronLeft className="h-6 w-6" />
-              </button>
-              <button
-                type="button"
-                aria-label="Imaginea următoare"
-                onClick={() => navigateImage(1)}
-                className="motion-press absolute right-3 top-1/2 z-10 flex h-11 w-11 -translate-y-1/2 items-center justify-center rounded-full border border-white/60 bg-white/90 text-[var(--color-primary)] shadow-md backdrop-blur-sm hover:bg-white sm:right-4 sm:h-12 sm:w-12"
-              >
-                <ChevronRight className="h-6 w-6" />
-              </button>
-            </>
-          )}
-        </div>
-        {gallery.length > 1 && (
-          <div className="flex flex-wrap justify-center gap-3">
-            {gallery.map((img, i) => (
-              <button
-                key={img.url + i}
-                type="button"
-                onClick={() => setActiveImage(i)}
-                aria-label={`Imaginea ${i + 1}`}
-                className={`motion-press relative h-20 w-20 overflow-hidden rounded-xl ring-2 ${
-                  i === activeIndex
-                    ? "ring-[var(--color-secondary)]"
-                    : "ring-black/10 hover:ring-black/30"
-                }`}
-              >
-                <Image
-                  src={img.url}
-                  alt={img.alt}
-                  fill
-                  sizes="80px"
-                  className="object-cover"
-                />
-              </button>
-            ))}
-          </div>
-        )}
-      </div>
-
-      <div className="flex flex-col gap-6">
-        <div>
-          <h1 className="font-display text-3xl uppercase leading-tight tracking-wide text-[var(--color-primary)] sm:text-4xl">
-            {product.name}
-          </h1>
-          {product.weight && (
-            <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-              {product.weight}
-            </p>
+            <div className="scrollbar-none -mx-4 mt-3 flex gap-2 overflow-x-auto px-4 py-1 sm:mx-0 sm:flex-wrap sm:px-1">
+              {gallery.map((img, i) => (
+                <button
+                  key={img.url + i}
+                  type="button"
+                  onClick={() => setActiveImage(i)}
+                  aria-label={`Poza ${i + 1}`}
+                  aria-current={i === activeIndex ? "true" : undefined}
+                  className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-xl outline-2 outline-offset-2 outline-transparent aria-[current]:outline-[var(--color-primary)] sm:h-20 sm:w-20"
+                  style={{ backgroundColor: aroma.tint }}
+                >
+                  <Image
+                    src={img.url}
+                    alt=""
+                    fill
+                    sizes="80px"
+                    className="object-cover mix-blend-multiply"
+                  />
+                </button>
+              ))}
+            </div>
           )}
         </div>
 
-        <div className="flex flex-wrap items-end gap-3">
+        <div className="flex flex-col gap-6 lg:pt-2">
           <div>
-            <span
-              className={`font-display block text-4xl ${
-                isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
-              }`}
-            >
-              {formatPrice(price)} lei
-            </span>
+            {product.category && (
+              <Link
+                href={`/categorie/${product.category.slug}`}
+                className="text-[15px] font-semibold text-[var(--water-top)] underline-offset-4 hover:underline"
+              >
+                {product.category.name}
+              </Link>
+            )}
+            <h1 className="page-title mt-1 [overflow-wrap:anywhere]">{product.name}</h1>
+            {product.weight && (
+              <p className="mt-2 text-[17px] text-[var(--color-text-muted)]">
+                {product.weight}
+              </p>
+            )}
           </div>
-          {isDiscounted ? (
-            <span className="pb-1 text-lg text-[var(--color-text-muted)] line-through">
-              {formatPrice(comparePrice)} lei
-            </span>
-          ) : null}
-          {!isDiscounted && comparePrice && comparePrice > price ? (
-            <span className="text-lg text-[var(--color-text-muted)] line-through">
-              {formatPrice(comparePrice)} lei
-            </span>
-          ) : null}
-        </div>
 
-        {product.optionTypes.map((t) => {
-          const currentValueId = selected[t.typeId];
-          return (
-            <div key={t.typeId}>
-              <div className="mb-2 flex items-center justify-between">
-                <h3 className="text-sm font-semibold text-[var(--color-primary)]">
-                  {t.typeName}
-                </h3>
-                {currentValueId !== null && currentValueId !== undefined && (
-                  <span className="text-sm text-[var(--color-primary)]">
-                    {t.values.find((v) => v.id === currentValueId)?.value}
-                  </span>
-                )}
-              </div>
+          <p className="flex flex-wrap items-baseline gap-x-3" aria-live="polite">
+            <span
+              className={`font-display text-6xl leading-none ${isDiscounted ? "text-rose-700" : ""}`}
+            >
+              {price > 0 ? `${formatPrice(price)} lei` : "Preț la cerere"}
+            </span>
+            {isDiscounted && (
+              <s className="text-xl text-[var(--color-text-muted)]">
+                {formatPrice(comparePrice)} lei
+              </s>
+            )}
+          </p>
+
+          {product.optionTypes.map((t) => (
+            <div key={t.typeId} role="group" aria-label={t.typeName}>
+              <p className="mb-2 text-[15px] font-bold">{t.typeName}</p>
               <div className="flex flex-wrap gap-2">
                 {t.values.map((v) => {
-                  const isSelected = currentValueId === v.id;
+                  const available = variants.some(
+                    (x) =>
+                      x.stock > 0 &&
+                      x.options.some((o) => o.typeId === t.typeId && o.valueId === v.id),
+                  );
                   return (
                     <button
                       key={v.id}
                       type="button"
-                      aria-pressed={isSelected}
+                      aria-pressed={selected[t.typeId] === v.id}
                       onClick={() => selectValue(t.typeId, v.id)}
-                      className={`motion-press rounded-full border px-4 py-2 text-sm font-semibold ${
-                        isSelected
-                          ? "border-[var(--color-primary)] bg-[var(--color-primary)] text-white"
-                          : "border-black/10 bg-white text-[var(--color-primary)] hover:border-[var(--color-primary)]"
-                      }`}
+                      className={`chip ${available ? "" : "line-through opacity-60"}`}
                     >
                       {v.value}
+                      {!available && <span className="sr-only"> (epuizat)</span>}
                     </button>
                   );
                 })}
               </div>
             </div>
-          );
-        })}
+          ))}
 
-        <div className="flex flex-wrap items-center gap-3">
-          <div className="flex items-center rounded-full border border-black/10 bg-white">
-            <button
-              type="button"
-              aria-label="Scade cantitate"
-              onClick={() => setQuantity((q) => Math.max(1, q - 1))}
-              className="motion-press flex h-10 w-10 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
-            >
-              <Minus className="h-4 w-4" />
-            </button>
-            <span className="min-w-[2rem] text-center font-display text-base text-[var(--color-primary)] sm:min-w-[2.5rem] sm:text-lg">
-              {quantity}
-            </span>
-            <button
-              type="button"
-              aria-label="Crește cantitate"
-              onClick={() => setQuantity((q) => Math.min(maxStock, q + 1))}
-              className="motion-press flex h-10 w-10 items-center justify-center text-[var(--color-primary)] hover:text-[var(--color-secondary)] sm:h-12 sm:w-12"
-            >
-              <Plus className="h-4 w-4" />
-            </button>
+          <div ref={buyRef}>
+            {price > 0 ? (
+              <div className="flex gap-3">
+                <QuantityStepper value={quantity} max={maxStock} onChange={setQuantity} />
+                <button
+                  type="button"
+                  disabled={soldOut}
+                  onClick={onAddToCart}
+                  className={`${buyClass} h-14 flex-1 px-3 text-[17px]`}
+                >
+                  {buyLabel}
+                </button>
+              </div>
+            ) : (
+              <a href={SITE.phoneHref} className="btn btn-primary h-14 w-full text-[17px]">
+                <Phone aria-hidden className="h-5 w-5" />
+                Sună pentru preț: {SITE.phone}
+              </a>
+            )}
+            {selectedVariant && maxStock > 0 && maxStock <= 5 && (
+              <p className="mt-2.5 text-[15px] font-bold text-amber-800">
+                {maxStock === 1 ? "Ultima bucată" : `Ultimele ${maxStock} bucăți`} în stoc
+              </p>
+            )}
           </div>
 
-          <button
-            type="button"
-            disabled={soldOut}
-            onClick={onAddToCart}
-            className={`motion-press flex h-10 flex-1 min-w-[12rem] items-center justify-center gap-2 rounded-full px-5 text-xs font-bold disabled:cursor-not-allowed disabled:opacity-50 sm:h-12 sm:min-w-[14rem] sm:px-6 sm:text-sm ${
-              added
-                ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_22px_rgba(210,255,67,0.55)]"
-                : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
-            }`}
-          >
-            {added ? (
-              <>
-                <Check className="h-4 w-4" />
-                Adăugat în coș
-              </>
-            ) : soldOut ? (
-              "Stoc epuizat"
-            ) : (
-              <>
-                <ShoppingCart className="h-4 w-4" />
-                Adaugă în coș
-              </>
-            )}
-          </button>
-
+          <ul className="grid gap-2.5 border-t border-[var(--color-primary)]/12 pt-5 text-[15px]">
+            <li className="flex gap-3">
+              <Truck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[var(--water-top)]" />
+              <span>
+                Livrare {formatPrice(shipping.defaultCost)} lei, gratuită de la{" "}
+                {formatPrice(shipping.freeThreshold)} lei.{" "}
+                <Link href="/livrare" className="underline underline-offset-4">
+                  Cum livrăm
+                </Link>
+              </span>
+            </li>
+            <li className="flex gap-3">
+              <Phone aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[var(--water-top)]" />
+              <span>
+                Nu știi ce să alegi? Sună-ne:{" "}
+                <a href={SITE.phoneHref} className="whitespace-nowrap font-bold">
+                  {SITE.phone}
+                </a>
+              </span>
+            </li>
+          </ul>
         </div>
-
       </div>
 
-      {description && (
-        <div className="border-t border-black/10 pt-6 lg:col-span-2">
-          <h2 className="font-display mb-3 text-lg uppercase tracking-wide text-[var(--color-primary)]">
-            Descriere
-          </h2>
-          {description}
+      {(description || behavior) && (
+        <div
+          className={`mt-12 grid gap-8 lg:mt-16 lg:gap-14 ${
+            description && behavior ? "lg:grid-cols-[minmax(0,1.5fr)_1fr]" : ""
+          }`}
+        >
+          {description && (
+            <section>
+              <h2 className="section-title mb-4">Despre produs</h2>
+              {description}
+            </section>
+          )}
+          {behavior && (
+            <section className="on-water relative self-start overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--water-top)] from-15% to-[var(--water-mid)] pt-14 text-white lg:sticky lg:top-36">
+              <span aria-hidden className="absolute inset-x-0 top-0 h-9 bg-[var(--water-sky)]" />
+              <Wave className="absolute inset-x-0 top-3 h-7 text-[var(--water-top)]" />
+              <BaitDrawing
+                kind={behavior.kind}
+                color={aroma.strong}
+                className="mx-auto w-full max-w-[19rem]"
+              />
+              <div className="lake-bed relative -mt-3 px-5 pb-6 pt-5">
+                <h2 className="font-display text-3xl uppercase leading-none">
+                  {behavior.title}
+                </h2>
+                <p className="mt-2 text-[16px] leading-snug text-white/90">{behavior.text}</p>
+              </div>
+            </section>
+          )}
         </div>
       )}
-    </div>
+
+      {price > 0 && !soldOut && (
+        <div
+          inert={!showBar}
+          className={`fixed inset-x-0 bottom-0 z-30 flex items-center gap-3 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 transition-transform duration-300 lg:hidden ${
+            showBar ? "shadow-[0_-8px_24px_rgba(1,36,59,.14)]" : "translate-y-full"
+          }`}
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm">{selectedVariant?.options.map((o) => o.value).join(", ") || product.name}</span>
+            <span className="font-display block text-3xl leading-none">
+              {formatPrice(price * quantity)} lei
+            </span>
+          </span>
+          <button type="button" onClick={onAddToCart} className={`${buyClass} h-12 px-4`}>
+            {buyLabel}
+          </button>
+        </div>
+      )}
+    </>
   );
 }

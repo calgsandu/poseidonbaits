@@ -6,33 +6,13 @@ import { useRouter } from "next/navigation";
 import { Check, Heart, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { refreshCart } from "@/actions/cart";
+import { getAroma } from "@/lib/aroma";
+import { SITE } from "@/lib/constants";
+import { formatPrice } from "@/lib/format";
+import type { ProductCardData } from "@/lib/product-card-data";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
-
-function formatPrice(value: number): string {
-  return new Intl.NumberFormat("ro-MD", {
-    maximumFractionDigits: Number.isInteger(value) ? 0 : 2,
-  }).format(value);
-}
-
-export type ProductCardData = {
-  id: string;
-  slug: string;
-  name: string;
-  category: string;
-  variantInfo?: string;
-  price: number;
-  /** The photo fits several prices: shown as "de la". */
-  priceFrom?: boolean;
-  compareAtPrice?: number;
-  image: string;
-  isNew?: boolean;
-  discountLabel?: string;
-  weight?: string;
-  /** Opens the product on this variant. */
-  variantId?: string;
-};
 
 export function ProductCard({ product }: { product: ProductCardData }) {
   const addToCart = useCartStore((s) => s.addItem);
@@ -120,110 +100,111 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     addedTimer.current = setTimeout(() => setAdded(false), 5000);
   };
 
+  const aroma = getAroma(product.name);
+  const details = [product.category, product.variantInfo].filter(Boolean).join(", ");
+
   return (
-    <article
-      className={`motion-card motion-card-lift group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 hover:shadow-xl ${
-        isDiscounted
-          ? "ring-2 ring-rose-500/80 shadow-[0_14px_35px_rgba(220,53,69,0.18)]"
-          : "ring-black/5"
-      }`}
-    >
-      <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
+    <article className="product-tile group flex flex-col text-[var(--color-primary)]">
+      <div
+        className="relative aspect-square overflow-hidden rounded-2xl"
+        style={{ backgroundColor: aroma.tint }}
+      >
         <Link
           href={href}
+          tabIndex={-1}
+          aria-hidden
           className="relative block h-full w-full"
         >
+          {/* Multiply lets the aroma colour through the white photo background. */}
           <Image
             src={product.image}
-            alt={product.name}
+            alt=""
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="motion-image object-cover group-hover:scale-[1.015]"
+            className="product-shot object-cover mix-blend-multiply"
           />
         </Link>
         <button
           type="button"
-          aria-label={active ? "Elimină de la favorite" : "Adaugă la favorite"}
+          aria-label={
+            active
+              ? `Elimină ${product.name} de la favorite`
+              : `Adaugă ${product.name} la favorite`
+          }
           aria-pressed={active}
           onClick={onToggle}
-          className={`motion-press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full shadow ${
-            active
-              ? "bg-white text-rose-500"
-              : "bg-white/90 text-[var(--color-primary)] hover:bg-white hover:text-rose-500"
+          className={`motion-press absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 hover:bg-white hover:text-rose-600 ${
+            active ? "text-rose-600" : ""
           }`}
         >
-          <Heart className={`h-4 w-4 ${active ? "fill-rose-500" : ""}`} />
+          <Heart className={`h-[18px] w-[18px] ${active ? "fill-rose-600" : ""}`} />
         </button>
-        {isDiscounted && (
-          <div className="absolute left-0 top-5 z-10 flex items-center gap-2 rounded-r-md bg-rose-600 px-3 py-2 text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)] sm:px-4">
-            <span className="text-[11px] font-bold leading-none">
-              Reducere
-            </span>
-            <span className="font-display text-2xl leading-none tracking-wide">
-              -{discountPercent}%
-            </span>
-          </div>
-        )}
-        <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
-          {promoLabel && (
-            <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold text-white shadow-sm">
-              {promoLabel}
-            </span>
-          )}
-          {product.isNew && !isDiscounted && (
-            <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold text-[var(--color-primary)] shadow-sm">
-              Nou
-            </span>
-          )}
-        </div>
+        {isDiscounted ? (
+          <span className="font-display absolute left-0 top-3 rounded-r-lg bg-rose-700 px-3 pb-0.5 pt-1 text-2xl leading-none text-white">
+            -{discountPercent}%
+          </span>
+        ) : promoLabel || product.isNew ? (
+          <span className="absolute left-2 top-2 rounded-lg bg-[var(--color-neon)] px-2.5 py-1 text-xs font-bold text-[var(--color-primary-dark)]">
+            {promoLabel ?? "Nou"}
+          </span>
+        ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col gap-2 p-4">
-        <h3 className="font-display text-lg uppercase leading-tight tracking-wide line-clamp-2">
-          <Link href={href}>{product.name}</Link>
+      <div className="flex flex-1 flex-col px-0.5 pt-3">
+        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.01em] line-clamp-2 sm:text-[1.4rem]">
+          <Link href={href} className="hover:underline">
+            {product.name}
+          </Link>
         </h3>
-        <p className="text-xs text-[var(--color-text-muted)]">
-          {[product.category, product.variantInfo].filter(Boolean).join(", ")}
-        </p>
+        {details && (
+          <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">{details}</p>
+        )}
 
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <div className="min-w-0">
-            <span
-              className={`font-display block text-2xl ${
-                isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
-              }`}
-            >
-              {product.priceFrom && (
-                <span className="mr-1 font-sans text-xs font-normal normal-case text-[var(--color-text-muted)]">
-                  de la
+        <div className="mt-auto pt-3">
+          {product.price > 0 ? (
+            <>
+              <p className="flex flex-wrap items-baseline gap-x-2">
+                <span
+                  className={`font-display text-[1.7rem] leading-none ${
+                    isDiscounted ? "text-rose-700" : ""
+                  }`}
+                >
+                  {product.priceFrom && (
+                    <span className="mr-1 font-sans text-sm font-normal text-[var(--color-text-muted)]">
+                      de la
+                    </span>
+                  )}
+                  {formatPrice(product.price)} lei
                 </span>
-              )}
-              {formatPrice(product.price)} lei
-            </span>
-            {product.compareAtPrice && product.compareAtPrice > product.price ? (
-              <span className="text-sm text-[var(--color-text-soft)] line-through">
-                {formatPrice(product.compareAtPrice)} lei
-              </span>
-            ) : null}
-          </div>
-
-          <button
-            type="button"
-            onClick={onAddToCart}
-            disabled={adding}
-            aria-label={`Adaugă ${product.name} în coș`}
-            className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm disabled:opacity-60 sm:h-11 sm:w-11 ${
-              added
-                ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
-                : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
-            }`}
-          >
-            {added ? (
-              <Check className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
-            ) : (
-              <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
-            )}
-          </button>
+                {isDiscounted && (
+                  <s className="text-sm text-[var(--color-text-muted)]">
+                    {formatPrice(product.compareAtPrice!)} lei
+                  </s>
+                )}
+              </p>
+              <button
+                type="button"
+                onClick={onAddToCart}
+                disabled={adding}
+                aria-label={`Adaugă ${product.name} în coș`}
+                className={`btn mt-2.5 w-full ${added ? "btn-neon" : "btn-primary"}`}
+              >
+                {added ? (
+                  <Check className="bite h-[18px] w-[18px]" />
+                ) : (
+                  <ShoppingCart className="h-[18px] w-[18px]" />
+                )}
+                {added ? "Adăugat" : "Adaugă în coș"}
+              </button>
+            </>
+          ) : (
+            <>
+              <p className="font-display text-[1.7rem] leading-none">Preț la cerere</p>
+              <a href={SITE.phoneHref} className="btn btn-line mt-2.5 w-full">
+                Sună-ne
+              </a>
+            </>
+          )}
         </div>
       </div>
     </article>

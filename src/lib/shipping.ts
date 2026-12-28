@@ -8,10 +8,6 @@ export const SHIPPING_SETTING_KEYS = {
   freeThreshold: "free_shipping_threshold",
 } as const;
 
-export function isShippingSetting(key: string): boolean {
-  return Object.values<string>(SHIPPING_SETTING_KEYS).includes(key);
-}
-
 /** Null when the value is not a usable price. Number("") is 0, so check it first. */
 export function parseShippingAmount(value: string | undefined): number | null {
   const amount = value?.trim() ? Number(value) : NaN;

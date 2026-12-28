@@ -208,7 +208,7 @@ export function AboutExtrasFields({
           onClick={() =>
             setTimeline((list) => [...list, { year: "", title: "", text: "" }])
           }
-          className="motion-press inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-white px-4 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+          className="motion-press inline-flex h-10 items-center gap-2 rounded-full border border-[var(--color-primary)]/20 bg-white px-4 text-[15px] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
         >
           <Plus className="h-4 w-4" />
           Adaugă un moment

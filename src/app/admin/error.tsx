@@ -35,20 +35,20 @@ export default function AdminError({
       <h1 className="text-xl font-semibold text-[var(--color-primary)]">
         {outdated ? "Site-ul a fost actualizat" : "Eroare în panoul de administrare"}
       </h1>
-      <p className="max-w-md text-sm text-[var(--color-primary)]/70">
+      <p className="max-w-md text-[15px] text-[var(--color-primary)]/70">
         {outdated
           ? "Pagina era deschisă dinainte de actualizare, iar ultima modificare nu s-a salvat. Reîncarcă pagina și încearcă din nou."
           : "Operațiunea nu a putut fi finalizată. Încearcă din nou."}
       </p>
       {error.digest ? (
-        <p className="text-xs text-[var(--color-primary)]/40">
+        <p className="text-[14px] text-[var(--color-primary)]/40">
           Cod referință: {error.digest}
         </p>
       ) : null}
       <button
         type="button"
         onClick={outdated ? () => window.location.reload() : reset}
-        className="rounded-lg bg-[var(--color-primary)] px-4 py-2 text-sm font-semibold text-white transition hover:bg-[var(--color-primary-hover)]"
+        className="btn btn-primary"
       >
         {outdated ? "Reîncarcă pagina" : "Încearcă din nou"}
       </button>

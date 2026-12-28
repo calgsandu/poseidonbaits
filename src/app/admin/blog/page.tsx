@@ -1,3 +1,4 @@
+import { formatDate } from "@/lib/format";
 import { requireAdmin } from "@/lib/auth/helpers";
 import Link from "next/link";
 import { and, count, desc, eq, ilike, type SQL } from "drizzle-orm";
@@ -69,7 +70,6 @@ export default async function AdminBlogPage({
     <div>
       <PageHeader
         title="Blog"
-        description="Articole, ciorne și arhivă."
         action={
           <PrimaryLink href="/admin/blog/nou">
             <Plus className="h-4 w-4" />
@@ -80,7 +80,7 @@ export default async function AdminBlogPage({
 
       <FiltersBar
         basePath="/admin/blog"
-        searchPlaceholder="Caută după titlu..."
+        searchPlaceholder="Caută un articol"
         selects={[
           {
             key: "status",
@@ -94,24 +94,24 @@ export default async function AdminBlogPage({
         ]}
       />
 
-      <Card className="p-0!">
+      <Card className="overflow-hidden p-0!">
         <div className="hidden overflow-x-auto md:block">
-          <table className="min-w-full divide-y divide-black/5 text-sm">
+          <table className="min-w-full divide-y divide-[#dfe8ee] text-[15px]">
             <thead>
-              <tr className="text-left text-xs uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              <tr className="text-left text-[14px] text-[var(--color-text-muted)]">
                 <th className="px-5 py-3 font-semibold">Titlu</th>
-                <th className="px-5 py-3 font-semibold">Status</th>
+                <th className="px-5 py-3 font-semibold">Stare</th>
                 <th className="px-5 py-3 font-semibold">Publicat</th>
                 <th className="px-5 py-3 font-semibold">Actualizat</th>
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-black/5">
+            <tbody className="divide-y divide-[#dfe8ee]">
               {rows.length === 0 && (
                 <tr>
                   <td
                     colSpan={5}
-                    className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]"
+                    className="px-5 py-8 text-center text-[15px] text-[var(--color-text-muted)]"
                   >
                     Niciun articol găsit.
                   </td>
@@ -123,7 +123,7 @@ export default async function AdminBlogPage({
                   <tr key={p.id} className="hover:bg-[var(--color-surface)]/60">
                     <td className="px-5 py-3">
                       <p className="font-semibold">{p.title}</p>
-                      <p className="text-xs text-[var(--color-text-muted)]">
+                      <p className="text-[14px] text-[var(--color-text-muted)]">
                         {p.slug}
                       </p>
                     </td>
@@ -132,11 +132,11 @@ export default async function AdminBlogPage({
                     </td>
                     <td className="px-5 py-3 text-[var(--color-text-muted)]">
                       {p.publishedAt
-                        ? new Date(p.publishedAt).toLocaleDateString("ro-RO")
+                        ? formatDate(p.publishedAt)
                         : "—"}
                     </td>
                     <td className="px-5 py-3 text-[var(--color-text-muted)]">
-                      {new Date(p.updatedAt).toLocaleDateString("ro-RO")}
+                      {formatDate(p.updatedAt)}
                     </td>
                     <td className="px-5 py-3 text-right">
                       <BlogRowActions id={p.id} title={p.title} />
@@ -148,9 +148,9 @@ export default async function AdminBlogPage({
           </table>
         </div>
 
-        <div className="divide-y divide-black/5 md:hidden">
+        <div className="divide-y divide-[#dfe8ee] md:hidden">
           {rows.length === 0 && (
-            <p className="px-5 py-8 text-center text-sm text-[var(--color-text-muted)]">
+            <p className="px-5 py-8 text-center text-[15px] text-[var(--color-text-muted)]">
               Niciun articol găsit.
             </p>
           )}
@@ -164,15 +164,15 @@ export default async function AdminBlogPage({
               >
                 <div className="min-w-0">
                   <p className="font-semibold">{p.title}</p>
-                  <p className="truncate text-xs text-[var(--color-text-muted)]">
+                  <p className="truncate text-[14px] text-[var(--color-text-muted)]">
                     {p.slug}
                   </p>
                   <div className="mt-1.5">
                     <Badge tone={meta.tone}>{meta.label}</Badge>
                   </div>
                 </div>
-                <span className="shrink-0 text-xs text-[var(--color-text-muted)]">
-                  {new Date(p.updatedAt).toLocaleDateString("ro-RO")}
+                <span className="shrink-0 text-[14px] text-[var(--color-text-muted)]">
+                  {formatDate(p.updatedAt)}
                 </span>
               </Link>
             );

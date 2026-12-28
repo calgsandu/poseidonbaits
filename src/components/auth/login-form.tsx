@@ -1,31 +1,30 @@
 "use client";
 
-import { Eye, EyeOff } from "lucide-react";
 import Link from "next/link";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "next/navigation";
 import { useState, useTransition } from "react";
 import { useForm } from "react-hook-form";
 import { signInWithCredentials } from "@/actions/auth";
+import { Notice } from "@/components/ui/notice";
+import { TextField } from "@/components/ui/text-field";
 import { signInSchema, type SignInInput } from "@/lib/validations/auth";
 import { GoogleSignInButton } from "./google-sign-in-button";
+import { PasswordField } from "./password-field";
 
 type LoginFormProps = {
   callbackURL: string;
   notice?: string | null;
   redirectTo: string;
-  variant?: "default" | "inverted";
 };
 
 export function LoginForm({
   callbackURL,
   notice,
   redirectTo,
-  variant = "default",
 }: LoginFormProps) {
   const router = useRouter();
   const [formError, setFormError] = useState<string | null>(null);
-  const [showPassword, setShowPassword] = useState(false);
   const [isPending, startTransition] = useTransition();
   const {
     formState: { errors, isSubmitting },
@@ -61,123 +60,53 @@ export function LoginForm({
   });
 
   const disabled = isPending || isSubmitting;
-  const isInverted = variant === "inverted";
 
   return (
     <div>
-      {notice ? (
-        <div className="mb-4 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+      {notice && (
+        <Notice kind="success" className="mb-5">
           {notice}
-        </div>
-      ) : null}
-
-      {formError ? (
-        <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+        </Notice>
+      )}
+      {formError && (
+        <Notice kind="error" className="mb-5">
           {formError}
-        </div>
-      ) : null}
+        </Notice>
+      )}
 
-      <form className="space-y-4" onSubmit={onSubmit} noValidate>
+      <form className="grid gap-5" onSubmit={onSubmit} noValidate>
         <input type="hidden" value={redirectTo} {...register("redirectTo")} />
-
+        <TextField
+          label="Email"
+          type="email"
+          required
+          autoComplete="email"
+          error={errors.email?.message}
+          {...register("email")}
+        />
         <div>
-          <label
-            htmlFor="login-email"
-            className={`mb-1.5 block text-sm font-medium ${
-              isInverted ? "text-white/90" : ""
-            }`}
-          >
-            Email
-          </label>
-          <input
-            id="login-email"
-            type="email"
-            autoComplete="email"
-            placeholder="nume@exemplu.md"
-            {...register("email")}
-            className={`h-11 w-full rounded-xl px-4 text-sm outline-none transition focus:ring-2 ${
-              isInverted
-                ? "border border-white/15 bg-white text-[var(--color-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-secondary)] focus:ring-cyan-200/40"
-                : "border border-black/10 bg-white focus:border-[var(--color-primary-light)] focus:ring-sky-100"
-            }`}
+          <PasswordField
+            label="Parolă"
+            autoComplete="current-password"
+            error={errors.password?.message}
+            {...register("password")}
           />
-          {errors.email ? (
-            <p className="mt-1.5 text-sm text-rose-600">{errors.email.message}</p>
-          ) : null}
+          <Link
+            href="/resetare-parola"
+            className="mt-1 inline-block py-2 text-[15px] font-semibold underline underline-offset-4"
+          >
+            Ai uitat parola?
+          </Link>
         </div>
-
-        <div>
-          <div className="mb-1.5 flex items-center justify-between">
-            <label
-              htmlFor="login-password"
-              className={`block text-sm font-medium ${isInverted ? "text-white/90" : ""}`}
-            >
-              Parolă
-            </label>
-            <Link
-              href="/resetare-parola"
-              className={`text-xs transition ${
-                isInverted
-                  ? "text-white/72 hover:text-[var(--color-secondary)]"
-                  : "text-[var(--color-primary-light)] hover:text-[var(--color-primary)]"
-              }`}
-            >
-              Ai uitat parola?
-            </Link>
-          </div>
-          <div className="relative">
-            <input
-              id="login-password"
-              type={showPassword ? "text" : "password"}
-              autoComplete="current-password"
-              placeholder="Parola ta"
-              {...register("password")}
-              className={`h-11 w-full rounded-xl px-4 pr-12 text-sm outline-none transition focus:ring-2 ${
-                isInverted
-                  ? "border border-white/15 bg-white text-[var(--color-primary)] placeholder:text-[var(--color-text-muted)] focus:border-[var(--color-secondary)] focus:ring-cyan-200/40"
-                  : "border border-black/10 bg-white focus:border-[var(--color-primary-light)] focus:ring-sky-100"
-              }`}
-            />
-            <button
-              type="button"
-              aria-label={showPassword ? "Ascunde parola" : "Afișează parola"}
-              aria-pressed={showPassword}
-              onClick={() => setShowPassword((current) => !current)}
-              className={`absolute inset-y-0 right-0 flex w-11 items-center justify-center rounded-r-xl transition focus:outline-none focus:ring-2 focus:ring-inset ${
-                isInverted
-                  ? "text-[var(--color-primary)]/70 hover:text-[var(--color-primary)] focus:ring-cyan-200/40"
-                  : "text-[var(--color-text-soft)] hover:text-[var(--color-primary)] focus:ring-sky-100"
-              }`}
-            >
-              {showPassword ? <EyeOff className="size-4.5" /> : <Eye className="size-4.5" />}
-            </button>
-          </div>
-          {errors.password ? (
-            <p className="mt-1.5 text-sm text-rose-600">{errors.password.message}</p>
-          ) : null}
-        </div>
-
-        <button
-          type="submit"
-          disabled={disabled}
-          className={`h-11 w-full rounded-xl text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-60 ${
-            isInverted
-              ? "bg-white text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
-              : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
-          }`}
-        >
-          {disabled ? "Se autentifică..." : "Intră în cont"}
+        <button type="submit" disabled={disabled} className="btn btn-primary h-14 w-full text-[17px]">
+          {disabled ? "Intrăm în cont..." : "Intră în cont"}
         </button>
       </form>
 
-      <div
-        className={`my-5 flex items-center gap-3 text-xs ${
-          isInverted ? "text-white/50" : "text-[var(--color-text-soft)]"
-        }`}
-      >
-        <span className={`h-px flex-1 ${isInverted ? "bg-white/15" : "bg-black/10"}`} />
+      <div className="my-6 flex items-center gap-4 text-[15px] text-[var(--color-text-muted)]">
+        <span className="h-px flex-1 bg-[var(--color-primary)]/15" />
         sau
-        <span className={`h-px flex-1 ${isInverted ? "bg-white/15" : "bg-black/10"}`} />
+        <span className="h-px flex-1 bg-[var(--color-primary)]/15" />
       </div>
 
       <GoogleSignInButton callbackURL={callbackURL} />

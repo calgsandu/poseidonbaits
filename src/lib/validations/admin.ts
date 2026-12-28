@@ -140,10 +140,12 @@ export const sitePageFormSchema = z.object({
 
 export type SitePageFormInput = z.infer<typeof sitePageFormSchema>;
 
-export const settingUpdateSchema = z.object({
-  key: z.string().trim().min(1).max(100),
-  value: z.string().max(5000),
-  type: z.enum(["string", "number", "boolean", "json"]).default("string"),
+export const settingsSchema = z.object({
+  shipping_cost_default: z.string().max(20),
+  free_shipping_threshold: z.string().max(20),
+  social_facebook: z.string().max(300),
+  social_instagram: z.string().max(300),
+  social_whatsapp: z.string().max(300),
 });
 
-export type SettingUpdateInput = z.infer<typeof settingUpdateSchema>;
+export type SettingsInput = z.infer<typeof settingsSchema>;

@@ -4,7 +4,7 @@ import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
 import { categories } from "@/lib/db/schema";
 import { CategoryForm } from "@/components/admin/category-form";
-import { Card, PageHeader } from "@/components/admin/ui";
+import { PageHeader } from "@/components/admin/ui";
 
 export const dynamic = "force-dynamic";
 
@@ -34,26 +34,23 @@ export default async function EditCategoryPage({
     <div>
       <PageHeader
         title={row.name}
-        description="Editează categoria."
       />
-      <Card>
-        <CategoryForm
-          mode="edit"
-          id={row.id}
-          parents={parents}
-          initialValues={{
-            name: row.name,
-            slug: row.slug,
-            description: row.description ?? "",
-            imageUrl: row.imageUrl ?? "",
-            parentId: row.parentId ?? "",
-            sortOrder: row.sortOrder,
-            isVisible: row.isVisible,
-            seoTitle: row.seoTitle ?? "",
-            seoDescription: row.seoDescription ?? "",
-          }}
-        />
-      </Card>
+      <CategoryForm
+        mode="edit"
+        id={row.id}
+        parents={parents}
+        initialValues={{
+          name: row.name,
+          slug: row.slug,
+          description: row.description ?? "",
+          imageUrl: row.imageUrl ?? "",
+          parentId: row.parentId ?? "",
+          sortOrder: row.sortOrder,
+          isVisible: row.isVisible,
+          seoTitle: row.seoTitle ?? "",
+          seoDescription: row.seoDescription ?? "",
+        }}
+      />
     </div>
   );
 }

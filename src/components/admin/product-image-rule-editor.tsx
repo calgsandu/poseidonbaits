@@ -1,7 +1,7 @@
 "use client";
 
 import { Loader2 } from "lucide-react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Select } from "@/components/ui/select";
 
@@ -47,10 +47,12 @@ export function ProductImageRuleEditor({
   const [error, setError] = useState<string | null>(null);
   const [saved, setSaved] = useState(false);
 
-  useEffect(() => {
+  const [synced, setSynced] = useState(optionValues);
+  if (synced !== optionValues) {
+    setSynced(optionValues);
     setEnabled(optionValues.length > 0);
     setSelection(makeSelection(optionValues));
-  }, [optionValues]);
+  }
 
   const summary = useMemo(
     () =>
@@ -63,7 +65,7 @@ export function ProductImageRuleEditor({
           return type && value ? `${type.name}: ${value.value}` : null;
         })
         .filter((label): label is string => Boolean(label))
-        .join(" · "),
+        .join(", "),
     [optionTypes, optionValues],
   );
 
@@ -116,14 +118,14 @@ export function ProductImageRuleEditor({
 
   return (
     <details className="border-t border-black/8 px-3 py-2">
-      <summary className="cursor-pointer text-[11px] font-bold uppercase tracking-wider text-[var(--color-primary)]">
+      <summary className="cursor-pointer text-[14px] font-bold text-[var(--color-primary)]">
         {summary
           ? `Automat: ${summary}`
           : "Schimbare automată după selecție"}
       </summary>
       <div className="mt-3 space-y-3">
         {optionTypes.length === 0 ? (
-          <p className="text-xs text-[var(--color-text-muted)]">
+          <p className="text-[14px] text-[var(--color-text-muted)]">
             Produsul nu are opțiuni disponibile în categoria selectată.
           </p>
         ) : (
@@ -145,7 +147,7 @@ export function ProductImageRuleEditor({
             {enabled && (
               <div className="grid gap-2">
                 {optionTypes.map((type) => (
-                  <label key={type.id} className="grid gap-1 text-xs">
+                  <label key={type.id} className="grid gap-1 text-[14px]">
                     <span className="font-semibold text-[var(--color-primary)]">
                       {type.name}
                     </span>
@@ -177,7 +179,7 @@ export function ProductImageRuleEditor({
               type="button"
               onClick={saveRule}
               disabled={disabled || saving}
-              className="motion-press inline-flex items-center gap-2 rounded-full bg-[var(--color-primary)] px-4 py-2 text-[10px] font-bold uppercase tracking-wider text-white disabled:cursor-not-allowed disabled:opacity-60"
+              className="btn btn-primary"
             >
               {saving && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
               Salvează asocierea
@@ -185,9 +187,9 @@ export function ProductImageRuleEditor({
           </>
         )}
 
-        {error && <p className="text-xs font-medium text-rose-700">{error}</p>}
+        {error && <p className="text-[14px] font-medium text-rose-700">{error}</p>}
         {saved && !error && (
-          <p className="text-xs font-medium text-emerald-700">
+          <p className="text-[14px] font-medium text-emerald-700">
             Asocierea a fost salvată.
           </p>
         )}

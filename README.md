@@ -30,7 +30,7 @@ Online store for Poseidon Baits, a producer of professional carp fishing groundb
 ```bash
 pnpm install
 pnpm db:migrate
-pnpm db:seed   # optional sample data
+pnpm db:seed <database host>   # optional sample data; replaces product photos and variants
 pnpm dev
 ```
 

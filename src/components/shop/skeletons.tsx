@@ -8,24 +8,19 @@ export function SkeletonBox({ className = "" }: { className?: string }) {
 
 export function ProductCardSkeleton() {
   return (
-    <article className="flex flex-col overflow-hidden rounded-2xl bg-white shadow-sm ring-1 ring-black/5">
-      <div className="aspect-square w-full animate-pulse bg-[var(--color-surface)]" />
-      <div className="flex flex-1 flex-col gap-3 p-4">
-        <SkeletonBox className="h-3 w-1/3" />
-        <SkeletonBox className="h-5 w-4/5" />
-        <SkeletonBox className="h-3 w-1/2" />
-        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
-          <SkeletonBox className="h-7 w-20" />
-          <div className="h-9 w-9 animate-pulse rounded-full bg-[color:color-mix(in_srgb,var(--color-primary)_10%,transparent)] sm:h-11 sm:w-11" />
-        </div>
-      </div>
-    </article>
+    <div className="flex flex-col">
+      <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--water-sky)]" />
+      <SkeletonBox className="mt-3 h-6 w-4/5" />
+      <SkeletonBox className="mt-2 h-3 w-1/2" />
+      <SkeletonBox className="mt-4 h-7 w-24" />
+      <SkeletonBox className="mt-2.5 h-[46px] w-full" />
+    </div>
   );
 }
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
+    <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
@@ -33,88 +28,52 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   );
 }
 
-export function ProductDetailSkeleton() {
+export function ListingSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-2">
-      <div className="flex flex-col gap-3">
-        <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--color-surface)]" />
-        <div className="grid grid-cols-4 gap-2">
-          {Array.from({ length: 4 }).map((_, i) => (
-            <div
-              key={i}
-              className="aspect-square animate-pulse rounded-xl bg-[var(--color-surface)]"
-            />
-          ))}
-        </div>
-      </div>
-      <div className="flex flex-col gap-4">
-        <SkeletonBox className="h-3 w-24" />
-        <SkeletonBox className="h-9 w-3/4" />
-        <SkeletonBox className="h-4 w-1/2" />
-        <SkeletonBox className="h-10 w-32" />
-        <div className="flex flex-col gap-2 pt-2">
-          <SkeletonBox className="h-3 w-20" />
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 4 }).map((_, i) => (
-              <SkeletonBox key={i} className="h-9 w-16" />
-            ))}
-          </div>
-        </div>
-        <div className="flex flex-col gap-2 pt-2">
-          <SkeletonBox className="h-3 w-20" />
-          <div className="flex flex-wrap gap-2">
-            {Array.from({ length: 3 }).map((_, i) => (
-              <SkeletonBox key={i} className="h-9 w-20" />
-            ))}
-          </div>
-        </div>
-        <div className="mt-4 flex gap-3">
-          <SkeletonBox className="h-12 w-32" />
-          <SkeletonBox className="h-12 flex-1" />
-        </div>
-        <div className="flex flex-col gap-2 pt-6">
-          <SkeletonBox className="h-3 w-full" />
-          <SkeletonBox className="h-3 w-5/6" />
-          <SkeletonBox className="h-3 w-4/6" />
-        </div>
+    <div className="pb-24">
+      <div className="h-52 bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] lg:h-[21rem]" />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
+        <SkeletonBox className="h-12 lg:h-96" />
+        <ProductGridSkeleton />
       </div>
     </div>
   );
 }
 
-export function CartItemSkeleton() {
+export function ProductDetailSkeleton() {
   return (
-    <article className="flex gap-4 rounded-2xl bg-white p-4 shadow-sm ring-1 ring-black/5">
-      <div className="h-24 w-24 shrink-0 animate-pulse rounded-xl bg-[var(--color-surface)] sm:h-28 sm:w-28" />
-      <div className="flex min-w-0 flex-1 flex-col gap-2">
-        <SkeletonBox className="h-3 w-20" />
-        <SkeletonBox className="h-5 w-3/4" />
-        <SkeletonBox className="h-3 w-1/3" />
-        <div className="mt-auto flex items-center justify-between gap-3 pt-2">
-          <SkeletonBox className="h-9 w-28" />
-          <SkeletonBox className="h-6 w-20" />
-        </div>
+    <div className="grid gap-7 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
+      <div className="-mx-4 aspect-square animate-pulse bg-[var(--water-sky)] sm:mx-0 sm:rounded-2xl" />
+      <div className="flex flex-col gap-5">
+        <SkeletonBox className="h-4 w-24" />
+        <SkeletonBox className="h-16 w-4/5" />
+        <SkeletonBox className="h-14 w-40" />
+        <SkeletonBox className="h-12 w-3/4" />
+        <SkeletonBox className="h-14 w-full" />
       </div>
-    </article>
+    </div>
   );
 }
 
 export function CartViewSkeleton() {
   return (
-    <div className="grid gap-8 lg:grid-cols-[1fr_380px]">
-      <div className="flex flex-col gap-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <CartItemSkeleton key={i} />
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_23rem] lg:gap-14">
+      <div className="grid gap-5">
+        {[0, 1, 2].map((i) => (
+          <SkeletonBox key={i} className="h-28 w-full" />
         ))}
       </div>
-      <aside className="flex flex-col gap-3 rounded-2xl bg-white p-5 shadow-sm ring-1 ring-black/5">
-        <SkeletonBox className="h-5 w-1/2" />
-        <SkeletonBox className="h-4 w-full" />
-        <SkeletonBox className="h-4 w-3/4" />
-        <SkeletonBox className="h-px w-full" />
-        <SkeletonBox className="h-6 w-1/2" />
-        <SkeletonBox className="mt-2 h-12 w-full" />
-      </aside>
+      <SkeletonBox className="h-72" />
+    </div>
+  );
+}
+
+/** Any plain page: a title and whatever comes under it. */
+export function PageSkeleton({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto max-w-7xl px-4 pb-24 pt-14 lg:px-6 lg:pb-32 lg:pt-20">
+      <SkeletonBox className="mb-8 h-14 w-72 max-w-full" />
+      {children}
     </div>
   );
 }

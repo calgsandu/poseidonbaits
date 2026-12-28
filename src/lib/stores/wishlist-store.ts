@@ -55,7 +55,3 @@ export const useWishlistStore = create<WishlistState>()(
 export function useWishlistCount() {
   return useWishlistStore((s) => s.items.length);
 }
-
-export function useIsWishlisted(slug: string) {
-  return useWishlistStore((s) => s.items.some((i) => i.slug === slug));
-}

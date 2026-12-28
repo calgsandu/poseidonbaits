@@ -11,15 +11,11 @@ export const SITE = {
   phone: "0790 41 210",
   phoneHref: "tel:+37379041210",
   address: "Cantemir, Moldova",
-  social: {
-    facebook: "#",
-    instagram: "#",
-    whatsapp: "#",
-  },
 };
 
 export type NavCategory = {
   name: string;
   slug: string;
+  imageUrl?: string | null;
   subcategories?: NavCategory[];
 };

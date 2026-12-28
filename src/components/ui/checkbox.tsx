@@ -87,14 +87,14 @@ export const Checkbox = forwardRef<HTMLInputElement, Props>(function Checkbox(
   return (
     <label
       htmlFor={id}
-      className={`relative inline-flex cursor-pointer items-start gap-2.5 text-sm text-[var(--color-primary)] ${disabled ? "cursor-not-allowed opacity-60" : ""} ${className}`}
+      className={`relative inline-flex cursor-pointer items-start gap-2.5 text-[16px] text-[var(--color-primary)] ${disabled ? "cursor-not-allowed opacity-60" : ""} ${className}`}
     >
       {box}
       {hiddenInput}
       <span className="min-w-0">
-        {label && <span className="block font-medium leading-tight">{label}</span>}
+        {label && <span className="block font-semibold leading-tight">{label}</span>}
         {description && (
-          <span className="mt-0.5 block text-xs leading-snug text-[var(--color-text-muted)]">
+          <span className="mt-0.5 block text-[14px] leading-snug text-[var(--color-text-muted)]">
             {description}
           </span>
         )}

@@ -2,17 +2,10 @@
 
 import { useEffect, useRef, useState } from "react";
 import { Download, FileSpreadsheet } from "lucide-react";
+import { ORDER_STATUS } from "@/lib/order-status";
 import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 
-const STATUSES: { value: string; label: string }[] = [
-  { value: "pending", label: "În așteptare" },
-  { value: "confirmed", label: "Confirmată" },
-  { value: "processing", label: "Procesare" },
-  { value: "shipped", label: "Expediată" },
-  { value: "delivered", label: "Livrată" },
-  { value: "cancelled", label: "Anulată" },
-  { value: "refunded", label: "Rambursată" },
-];
+const STATUSES = Object.entries(ORDER_STATUS).map(([value, { label }]) => ({ value, label }));
 
 function todayISO(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Chisinau" }).format(
@@ -83,22 +76,22 @@ export function OrdersExportButton() {
       <button
         type="button"
         onClick={() => setOpen((v) => !v)}
-        className="motion-press inline-flex h-10 items-center gap-2 rounded-full border border-black/10 bg-white px-4 text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
+        className="btn btn-line"
       >
         <FileSpreadsheet className="h-4 w-4" />
-        Export
+        Descarcă în Excel
       </button>
 
       {popover.shouldRender && (
         <div
           data-state={popover.state}
-          className="motion-popover absolute right-0 top-12 z-20 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-black/5 bg-white p-5 shadow-xl"
+          className="motion-popover absolute left-0 top-14 sm:left-auto sm:right-0 z-20 w-[22rem] max-w-[calc(100vw-2rem)] rounded-2xl border border-black/5 bg-white p-5 shadow-xl"
         >
-          <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-[var(--color-primary-light)]">
-            Export comenzi (Excel)
+          <p className="text-[14px] font-bold">
+            Comenzile în Excel
           </p>
-          <p className="mt-1 text-xs text-[var(--color-text-muted)]">
-            Fișier .xlsx cu 3 foi: comenzi, linii produse și rezumat.
+          <p className="mt-1 text-[14px] text-[var(--color-text-muted)]">
+            Trei foi: comenzile, produsele din ele și totalul pe fiecare produs.
           </p>
 
           <div className="mt-4 flex flex-wrap gap-1.5">
@@ -107,7 +100,7 @@ export function OrdersExportButton() {
                 key={p.label}
                 type="button"
                 onClick={() => applyPreset(p)}
-                className="motion-press rounded-full bg-[var(--color-surface)] px-3 py-1 text-xs font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
+                className="motion-press rounded-full bg-[var(--color-surface)] px-3 py-1 text-[14px] font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary)]/10"
               >
                 {p.label}
               </button>
@@ -116,32 +109,32 @@ export function OrdersExportButton() {
 
           <div className="mt-3 grid grid-cols-2 gap-2">
             <label className="block">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              <span className="text-[14px] font-semibold text-[var(--color-text-muted)]">
                 De la
               </span>
               <input
                 type="date"
                 value={from}
                 onChange={(e) => setFrom(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-[15px]"
               />
             </label>
             <label className="block">
-              <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
+              <span className="text-[14px] font-semibold text-[var(--color-text-muted)]">
                 Până la
               </span>
               <input
                 type="date"
                 value={to}
                 onChange={(e) => setTo(e.target.value)}
-                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-sm"
+                className="mt-1 w-full rounded-lg border border-black/10 bg-white px-2.5 py-2 text-[15px]"
               />
             </label>
           </div>
 
           <div className="mt-4">
-            <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[var(--color-text-muted)]">
-              Status (opțional)
+            <p className="text-[14px] font-semibold text-[var(--color-text-muted)]">
+              Doar cele cu starea
             </p>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {STATUSES.map((s) => {
@@ -164,19 +157,13 @@ export function OrdersExportButton() {
             </div>
           </div>
 
-          <p className="mt-4 rounded-lg bg-[var(--color-surface)] px-3 py-2 text-[11px] leading-relaxed text-[var(--color-text-muted)]">
-            Fișierul include 3 foi: <b>Comenzi</b> (un rând / comandă),{" "}
-            <b>Linii produse</b> (un rând / produs) și{" "}
-            <b>Rezumat produse</b> (pivot pe produs).
-          </p>
-
           <a
             href={buildHref()}
             onClick={() => setOpen(false)}
-            className="motion-press mt-5 inline-flex h-10 w-full items-center justify-center gap-2 rounded-full bg-[var(--color-primary)] px-4 text-sm font-bold uppercase tracking-wider text-white hover:bg-[var(--color-primary-hover)]"
+            className="btn btn-primary mt-5 w-full"
           >
             <Download className="h-4 w-4" />
-            Descarcă XLSX
+            Descarcă fișierul
           </a>
         </div>
       )}

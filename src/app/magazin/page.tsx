@@ -1,8 +1,8 @@
 import Link from "next/link";
 import { parseIdList, parsePage, parsePrice, parseSearch } from "@/lib/search-params";
 import type { Metadata } from "next";
-import { ProductCard, type ProductCardData } from "@/components/shop/product-card";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
+import { ProductResults, ShopHeader } from "@/components/shop/shop-listing";
 import {
   getShopPriceBounds,
   getShopProducts,
@@ -53,11 +53,19 @@ export default async function ShopPage({ searchParams }: PageProps) {
   const sort = parseSort(sp.sort);
   const search = parseSearch(sp.q);
 
-  const [allCategories, priceBounds, result] = await Promise.all([
-    getVisibleCategories(),
+  // Products sit in subcategories, so ticking a parent has to include them.
+  const allCategories = await getVisibleCategories();
+  const withChildren = [
+    ...categoryIds,
+    ...allCategories
+      .filter((c) => c.parentId !== null && categoryIds.includes(c.parentId))
+      .map((c) => c.id),
+  ];
+
+  const [priceBounds, result] = await Promise.all([
     getShopPriceBounds(),
     getShopProducts({
-      categoryIds: categoryIds.length > 0 ? categoryIds : undefined,
+      categoryIds: withChildren.length > 0 ? withChildren : undefined,
       priceMin,
       priceMax,
       search,
@@ -79,114 +87,43 @@ export default async function ShopPage({ searchParams }: PageProps) {
     const p = new URLSearchParams(baseParams);
     if (n > 1) p.set("page", String(n));
     const s = p.toString();
-    return s ? `?${s}` : "";
+    return s ? `/magazin?${s}` : "/magazin";
   };
 
   return (
-    <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
-      <div className="mx-auto max-w-7xl px-4 py-10 lg:px-6 lg:py-14">
-        <nav className="mb-4 text-xs text-[var(--color-text-muted)]">
-          <Link href="/" className="hover:text-[var(--color-primary)]">
-            Acasă
-          </Link>
-          <span className="mx-2">/</span>
-          <span>Magazin</span>
-        </nav>
-
-        <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-          <div>
-            <h1 className="font-display text-4xl uppercase leading-none tracking-wide sm:text-5xl">
-              Magazin
-            </h1>
-            {search ? (
-              <p className="mt-3 text-sm text-[var(--color-text-muted)]">
-                Rezultate pentru{" "}
-                <span className="font-semibold text-[var(--color-primary)]">
-                  “{search}”
-                </span>
-                .{" "}
-                <Link
-                  href="/magazin"
-                  className="font-semibold text-[var(--color-primary)] underline-offset-4 hover:underline"
-                >
-                  Anulează căutarea
-                </Link>
-              </p>
-            ) : null}
-          </div>
-          <p className="text-sm text-[var(--color-text-muted)]">
-            {total} {total === 1 ? "produs" : "produse"}
-          </p>
-        </div>
-
-        <div className="mb-4 flex items-center justify-end gap-3 lg:hidden">
-          <FilterSidebar
-            filters={[]}
-            priceBounds={priceBounds}
-            categories={allCategories}
+    <div className="pb-24">
+      <ShopHeader
+        crumbs={[{ label: "Magazin" }]}
+        title={search ? `„${search}”` : "Magazin"}
+        imageUrl="/backgroundcategorii.webp"
+        text={
+          search ? (
+            <>
+              {total} {total === 1 ? "produs găsit" : "produse găsite"}.{" "}
+              <Link href="/magazin" className="underline underline-offset-4">
+                Arată tot magazinul
+              </Link>
+            </>
+          ) : (
+            "Toată nada noastră, de la pop-up la mixuri pentru PVA. O verificăm cu undița în mână."
+          )
+        }
+      />
+      <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
+        <FilterSidebar
+          filters={[]}
+          priceBounds={priceBounds}
+          categories={allCategories.filter((c) => c.parentId === null)}
+          total={total}
+        />
+        <div>
+          <ProductResults
+            items={items}
+            page={page}
+            totalPages={totalPages}
+            pageHref={pageHref}
+            resetHref="/magazin"
           />
-        </div>
-
-        <div className="flex gap-8">
-          <div className="hidden lg:block">
-            <FilterSidebar
-              filters={[]}
-              priceBounds={priceBounds}
-              categories={allCategories}
-            />
-          </div>
-
-          <div className="flex-1">
-            {items.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-black/10 bg-white py-16 text-center">
-                <p className="font-display text-xl uppercase tracking-wide">
-                  Nu am găsit produse
-                </p>
-                <p className="mt-2 text-sm text-[var(--color-text-muted)]">
-                  Încearcă alte filtre.
-                </p>
-              </div>
-            ) : (
-              <div className="motion-reveal-list grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-3 lg:gap-5 xl:grid-cols-4">
-                {items.map((p) => {
-                  const card: ProductCardData = {
-                    id: p.id,
-                    slug: p.slug,
-                    name: p.name,
-                    category: p.categoryName ?? "",
-                    variantInfo: p.weight ?? undefined,
-                    price: p.basePrice,
-                    priceFrom: p.priceFrom,
-                    compareAtPrice: p.compareAtPrice ?? undefined,
-                    image: p.imageUrl ?? "/backgroundcategorii.webp",
-                    isNew: p.isNew,
-                    discountLabel: p.promotionLabel ?? undefined,
-                    weight: p.weight ?? undefined,
-                  };
-                  return <ProductCard key={p.id} product={card} />;
-                })}
-              </div>
-            )}
-
-            {totalPages > 1 && (
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-2">
-                {Array.from({ length: totalPages }, (_, i) => i + 1).map((n) => (
-                  <Link
-                    key={n}
-                    href={pageHref(n)}
-                    scroll={false}
-                    className={`motion-press rounded-full px-4 py-2 text-sm font-semibold ${
-                      n === page
-                        ? "bg-[var(--color-primary)] text-white"
-                        : "bg-white text-[var(--color-primary)] hover:bg-[var(--color-primary)] hover:text-white"
-                    }`}
-                  >
-                    {n}
-                  </Link>
-                ))}
-              </div>
-            )}
-          </div>
         </div>
       </div>
     </div>

@@ -26,20 +26,20 @@ export default async function ResetPasswordPage({
 
   return (
     <AuthShell
-      title={token ? "Parolă nouă" : "Recuperează parola"}
+      title={token ? "Parolă nouă" : "Ai uitat parola?"}
       subtitle={
         token
           ? "Alege o parolă nouă pentru contul tău."
-          : "Îți trimitem un link de resetare pe email."
+          : "Îți trimitem pe email un link cu care îți pui alta."
       }
       footer={
         <>
           Ți-ai amintit parola?{" "}
           <Link
             href="/autentificare"
-            className="font-semibold text-[var(--color-secondary)] hover:underline"
+            className="font-bold underline underline-offset-4"
           >
-            Autentifică-te
+            Intră în cont
           </Link>
         </>
       }

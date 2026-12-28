@@ -177,7 +177,7 @@ export function ImageUploader({
             <ImageIcon className="h-10 w-10 text-[var(--color-text-muted)]" />
           )}
         </span>
-        <span className="flex items-center gap-2 text-sm font-semibold text-[var(--color-primary)]">
+        <span className="flex items-center gap-2 text-[15px] font-semibold text-[var(--color-primary)]">
           {uploading ? (
             <Loader2 className="h-4 w-4 animate-spin" />
           ) : (
@@ -189,7 +189,7 @@ export function ImageUploader({
               ? "Schimbă imaginea"
               : "Trage, lipește sau apasă"}
         </span>
-        <span className="text-xs text-[var(--color-text-muted)]">
+        <span className="text-[14px] text-[var(--color-text-muted)]">
           {helperText ?? "JPG, PNG sau WEBP, maxim 5MB"}
         </span>
         {previewUrl && onClear && !uploading && (
@@ -228,7 +228,7 @@ export function ImageUploader({
           e.currentTarget.value = "";
         }}
       />
-      {error && <p className="mt-2 text-xs text-rose-600">{error}</p>}
+      {error && <p className="mt-2 text-[14px] text-rose-600">{error}</p>}
     </div>
   );
 }
