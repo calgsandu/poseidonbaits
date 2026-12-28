@@ -9,6 +9,7 @@ import { HeroSection } from "@/components/home/hero-section";
 import { Palmares } from "@/components/home/palmares";
 import { PromoCard } from "@/components/home/promo-card";
 import { withPhotoShapes } from "@/lib/catch-photos";
+import { HomePartnerStores } from "@/components/partners/partner-stores";
 import { ProductGridSkeleton } from "@/components/shop/skeletons";
 import { SectionHead } from "@/components/ui/section-head";
 import {
@@ -18,7 +19,7 @@ import {
   getPublishedBlogPosts,
   getVisibleCategories,
 } from "@/lib/db/queries";
-import { getAboutExtras } from "@/lib/db/site-pages";
+import { getAboutExtras, getPartnerStores } from "@/lib/db/site-pages";
 
 // A section whose data cannot be read is left out; the rest of the page stays.
 const orNull = <T,>(promise: Promise<T>) => promise.catch(() => null);
@@ -49,6 +50,10 @@ async function Categories() {
 async function Results() {
   const about = await orNull(getAboutExtras());
   return about && <Palmares timeline={about.timeline} cover={about.photos[0]} />;
+}
+
+async function Stores() {
+  return <HomePartnerStores stores={(await orNull(getPartnerStores())) ?? []} />;
 }
 
 async function LatestPosts() {
@@ -91,6 +96,9 @@ export default function Home() {
       </Suspense>
       <Suspense>
         <Results />
+      </Suspense>
+      <Suspense>
+        <Stores />
       </Suspense>
       <Suspense>
         <LatestPosts />
