@@ -3,7 +3,7 @@
 import { and, eq, inArray, sql } from "drizzle-orm";
 import { z } from "zod";
 import { db } from "@/lib/db";
-import { wishlistItems } from "@/lib/db/schema";
+import { products, wishlistItems } from "@/lib/db/schema";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { requireRateLimit } from "@/lib/rate-limit";
 
@@ -56,7 +56,17 @@ export async function syncWishlist(
   const userId = currentUser.session.user.id;
   const dedupedByProduct = new Map<string, ServerWishlistItem>();
   for (const item of parsed.data) dedupedByProduct.set(item.productId, item);
-  const desired = Array.from(dedupedByProduct.values());
+  // Browsers keep favourites for products deleted since. One of those would make
+  // the whole insert fail, so only products that still exist are saved.
+  const known =
+    dedupedByProduct.size > 0
+      ? await db
+          .select({ id: products.id })
+          .from(products)
+          .where(inArray(products.id, [...dedupedByProduct.keys()]))
+      : [];
+  const knownIds = new Set(known.map((p) => p.id));
+  const desired = [...dedupedByProduct.values()].filter((i) => knownIds.has(i.productId));
 
   const existing = await db
     .select({ productId: wishlistItems.productId })
