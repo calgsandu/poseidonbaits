@@ -150,7 +150,6 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
           { label: category.name },
         ]}
         title={category.name}
-        imageUrl={category.imageUrl ?? parent?.imageUrl}
         text={category.description}
       >
         {isParent && (
