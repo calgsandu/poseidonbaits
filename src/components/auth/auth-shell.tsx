@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Wave } from "@/components/ui/wave";
 import { getAllCatches } from "@/lib/db/queries";
 
 type AuthShellProps = {
@@ -15,34 +14,33 @@ export async function AuthShell({ children, title, subtitle, footer }: AuthShell
   const [item] = await getAllCatches().catch(() => []);
 
   return (
-    <section className="grid pb-24 lg:min-h-[42rem] lg:grid-cols-2 lg:pb-0">
-      <div className="flex justify-center px-4 pt-10 lg:justify-end lg:px-16 lg:pb-40 lg:pt-24">
-        <div className="w-full max-w-md">
-          <h1 className="page-title">{title}</h1>
-          {subtitle && <p className="mt-3 text-[17px] leading-relaxed">{subtitle}</p>}
-          <div className="mt-7">{children}</div>
-          {footer && <p className="mt-7 text-[16px]">{footer}</p>}
-        </div>
+    <section className="mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-8 lg:grid-cols-2 lg:gap-16 lg:px-6 lg:pb-20 lg:pt-10">
+      <div className="mx-auto w-full max-w-md self-center">
+        <h1 className="page-title">{title}</h1>
+        {subtitle && <p className="mt-3 text-[17px] leading-relaxed">{subtitle}</p>}
+        <div className="mt-7">{children}</div>
+        {footer && <p className="mt-7 text-[16px]">{footer}</p>}
       </div>
 
       {item && (
-        <figure className="relative hidden overflow-hidden bg-[var(--water-mid)] lg:block">
+        <figure className="relative hidden min-h-[40rem] overflow-hidden rounded-2xl bg-[var(--color-surface)] lg:block">
           <Image
             src={item.imageUrl}
             alt={[item.fishType, item.weight].filter(Boolean).join(", ") || "Captură"}
             fill
-            priority
+            preload
             sizes="50vw"
             className="object-cover"
           />
-          <figcaption className="absolute inset-x-0 bottom-0 bg-gradient-to-b from-[var(--water-top)] to-[var(--water-mid)] px-10 pb-28 pt-5 text-white">
-            <Wave className="absolute inset-x-0 -top-8 h-9 text-[var(--water-top)]" />
-            <span className="font-display block text-7xl uppercase leading-none">
-              {item.weight}
-            </span>
-            <span className="mt-1 block text-[16px]">
-              {[item.caughtBy, item.location].filter(Boolean).join(", ")}
-            </span>
+          <figcaption className="absolute bottom-4 left-4 flex items-center gap-2 text-[15px] font-bold">
+            {item.weight && (
+              <span className="font-display rounded-full bg-[var(--color-neon)] px-4 pb-1.5 pt-2 text-2xl uppercase leading-none">
+                {item.weight}
+              </span>
+            )}
+            {item.caughtBy && (
+              <span className="rounded-full bg-white px-4 py-2">{item.caughtBy}</span>
+            )}
           </figcaption>
         </figure>
       )}

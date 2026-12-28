@@ -91,7 +91,7 @@ export default async function ShopPage({ searchParams }: PageProps) {
   };
 
   return (
-    <div className="pb-24">
+    <div className="pb-16 lg:pb-20">
       <ShopHeader
         crumbs={[{ label: "Magazin" }]}
         title={search ? `„${search}”` : "Magazin"}

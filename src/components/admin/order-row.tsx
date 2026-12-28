@@ -7,7 +7,7 @@ import { formatDateTime, formatPrice } from "@/lib/format";
 /** One order in a list. The whole row opens it; the button moves it on. */
 export function OrderRow({ order: o }: { order: AdminOrder }) {
   return (
-    <li className="relative grid items-center gap-x-5 gap-y-3 border-t border-[#dfe8ee] px-5 py-4 first:border-t-0 hover:bg-[var(--water-sky)] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_8.5rem_11rem]">
+    <li className="relative grid items-center gap-x-5 gap-y-3 border-t border-[var(--color-line)] px-5 py-4 first:border-t-0 hover:bg-[var(--color-surface)] sm:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)_8.5rem_11rem]">
       <div className="min-w-0">
         <Link
           href={`/admin/comenzi/${o.id}`}

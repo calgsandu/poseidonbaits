@@ -48,7 +48,7 @@ export default function AdminError({
       <button
         type="button"
         onClick={outdated ? () => window.location.reload() : reset}
-        className="btn btn-primary"
+        className="btn btn-neon"
       >
         {outdated ? "Reîncarcă pagina" : "Încearcă din nou"}
       </button>

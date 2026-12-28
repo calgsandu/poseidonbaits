@@ -14,7 +14,7 @@ export function PageHeader({
   return (
     <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between lg:mb-8">
       <div>
-        <h1 className="font-display text-[2.75rem] uppercase leading-none lg:text-6xl">
+        <h1 className="font-display text-4xl uppercase leading-none sm:text-5xl">
           {title}
         </h1>
         {description ? (
@@ -76,7 +76,7 @@ export function PrimaryLink({
   ...props
 }: ComponentProps<typeof Link>) {
   return (
-    <Link {...props} className="btn btn-primary">
+    <Link {...props} className="btn btn-neon">
       {children}
     </Link>
   );
@@ -201,7 +201,7 @@ export function PrimaryButton({
   return (
     <button
       {...props}
-      className={`btn btn-primary ${className}`}
+      className={`btn btn-neon ${className}`}
     >
       {children}
     </button>

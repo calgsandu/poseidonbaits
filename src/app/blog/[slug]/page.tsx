@@ -101,12 +101,12 @@ export default async function BlogPostPage({ params }: PageProps) {
   if (!post) notFound();
 
   return (
-    <div className="pb-24 lg:pb-32">
+    <div className="pb-16 lg:pb-20">
       <JsonLd data={buildArticleJsonLd(post)} />
       <JsonLd data={buildBlogBreadcrumbJsonLd(post)} />
       <article className="mx-auto max-w-[52rem] px-4 lg:px-6">
         <PageHeader
-          crumbs={[{ label: "Blog", href: "/blog" }, { label: post.title }]}
+          crumbs={[{ label: "Blog", href: "/blog" }]}
           title={post.title}
         >
           {post.excerpt && (

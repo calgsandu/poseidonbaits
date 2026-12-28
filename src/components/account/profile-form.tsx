@@ -114,7 +114,7 @@ export function ProfileForm({
         {...register("email")}
       />
       {message && <Notice kind={message.kind}>{message.text}</Notice>}
-      <button type="submit" disabled={disabled} className="btn btn-primary justify-self-start">
+      <button type="submit" disabled={disabled} className="btn btn-neon justify-self-start">
         {disabled ? "Se salvează..." : "Salvează datele"}
       </button>
     </form>

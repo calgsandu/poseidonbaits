@@ -18,7 +18,7 @@ export function Pagination({
   const totalPages = Math.max(1, Math.ceil(total / pageSize));
   if (totalPages <= 1) {
     return (
-      <div className="flex items-center justify-between border-t border-[#dfe8ee] px-5 py-3 text-[15px] text-[var(--color-text-muted)]">
+      <div className="flex items-center justify-between border-t border-[var(--color-line)] px-5 py-3 text-[15px] text-[var(--color-text-muted)]">
         <span>
           {total} {total === 1 ? "rezultat" : "rezultate"}
         </span>
@@ -48,7 +48,7 @@ export function Pagination({
     "btn btn-line";
 
   return (
-    <div className="flex flex-col items-center justify-between gap-2 border-t border-[#dfe8ee] px-5 py-3 text-[15px] text-[var(--color-text-muted)] sm:flex-row">
+    <div className="flex flex-col items-center justify-between gap-2 border-t border-[var(--color-line)] px-5 py-3 text-[15px] text-[var(--color-text-muted)] sm:flex-row">
       <span>
         {from}–{to} din {total}
       </span>

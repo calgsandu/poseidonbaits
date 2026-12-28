@@ -99,7 +99,7 @@ export default async function AdminGalleryPage({
               <Link
                 key={c.id}
                 href={`/admin/galerie/${c.id}`}
-                className="group relative overflow-hidden rounded-2xl bg-[var(--water-sky)]"
+                className="group relative overflow-hidden rounded-2xl bg-[var(--color-surface)]"
               >
                 <div className="aspect-square w-full overflow-hidden">
                   {/* eslint-disable-next-line @next/next/no-img-element */}

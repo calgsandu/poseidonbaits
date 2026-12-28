@@ -121,7 +121,7 @@ export function ProductVariants({
       }
     >
       {optionTypes.length > 0 && (
-        <div className="grid gap-4 rounded-xl bg-[var(--water-sky)] p-4 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="grid gap-4 rounded-xl bg-[var(--color-surface)] p-4 sm:grid-cols-2 lg:grid-cols-3">
           {optionTypes.map((t) => (
             <Field key={t.id} label={t.name}>
               <Select
@@ -171,7 +171,7 @@ export function ProductVariants({
               type="button"
               onClick={onAdd}
               disabled={pending}
-              className="btn btn-primary w-full"
+              className="btn btn-neon w-full"
             >
               Adaugă variantă
             </button>
@@ -228,7 +228,7 @@ function VariantRow({
     sku !== (v.sku ?? "");
 
   return (
-    <li className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-t border-[#dfe8ee] py-4 first:border-t-0 md:grid-cols-[minmax(0,1.5fr)_7.5rem_7rem_minmax(0,1fr)_auto]">
+    <li className="grid grid-cols-2 items-end gap-x-3 gap-y-3 border-t border-[var(--color-line)] py-4 first:border-t-0 md:grid-cols-[minmax(0,1.5fr)_7.5rem_7rem_minmax(0,1fr)_auto]">
       <p className="col-span-2 self-center text-[16px] font-bold leading-snug md:col-span-1">
         {v.options.map((o) => o.label).join(", ") || "Fără opțiuni"}
       </p>

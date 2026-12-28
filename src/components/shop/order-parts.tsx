@@ -1,23 +1,19 @@
 import Image from "next/image";
 import { Check } from "lucide-react";
-import { getAroma } from "@/lib/aroma";
 import { formatPrice } from "@/lib/format";
 import { ORDER_FLOW, ORDER_STATUS, type OrderStatus } from "@/lib/order-status";
 import { getShippingCost, type ShippingRates } from "@/lib/shipping";
 
 export function ProductThumb({
-  name,
   imageUrl,
   className = "h-16 w-16",
 }: {
-  name: string;
   imageUrl: string | null | undefined;
   className?: string;
 }) {
   return (
     <span
-      className={`relative block shrink-0 overflow-hidden rounded-xl ${className}`}
-      style={{ backgroundColor: getAroma(name).tint }}
+      className={`relative block shrink-0 overflow-hidden rounded-xl bg-white ring-1 ring-[var(--color-line)] ${className}`}
     >
       {imageUrl && (
         <Image
@@ -25,7 +21,7 @@ export function ProductThumb({
           alt=""
           fill
           sizes="128px"
-          className="object-cover mix-blend-multiply"
+          className="object-cover"
         />
       )}
     </span>
@@ -56,9 +52,9 @@ export function FreeShippingBar({
           </>
         )}
       </p>
-      <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-white">
+      <div aria-hidden className="mt-2 h-2.5 overflow-hidden rounded-full bg-[var(--color-line)]">
         <div
-          className="h-full origin-left rounded-full bg-[var(--water-top)] transition-transform duration-500"
+          className="h-full origin-left rounded-full bg-[var(--color-neon)] transition-transform duration-500"
           style={{
             transform: `scaleX(${free ? 1 : subtotal / shipping.freeThreshold})`,
           }}
@@ -98,7 +94,7 @@ export function OrderTotals({
 export function StatusBadge({ status }: { status: OrderStatus }) {
   const { label, badge } = ORDER_STATUS[status];
   return (
-    <span className={`inline-block whitespace-nowrap rounded-lg px-2.5 py-1 text-sm font-bold ${badge}`}>
+    <span className={`inline-block whitespace-nowrap rounded-full px-3 py-1 text-sm font-bold ${badge}`}>
       {label}
     </span>
   );
@@ -129,7 +125,7 @@ export function OrderTrack({ status }: { status: OrderStatus }) {
             {i > 0 && (
               <span
                 aria-hidden
-                className={`absolute right-1/2 top-[13px] h-[3px] w-full ${done ? "bg-[var(--water-top)]" : "bg-[#d3e0e9]"}`}
+                className={`absolute right-1/2 top-[13px] h-[3px] w-full ${done ? "bg-[var(--color-primary)]" : "bg-[var(--color-line)]"}`}
               />
             )}
             <span
@@ -138,8 +134,8 @@ export function OrderTrack({ status }: { status: OrderStatus }) {
                 i === at
                   ? "bg-[var(--color-neon)] text-[var(--color-primary-dark)]"
                   : done
-                    ? "bg-[var(--water-top)] text-white"
-                    : "border-[3px] border-[#d3e0e9] bg-white"
+                    ? "bg-[var(--color-primary)] text-white"
+                    : "border-[3px] border-[var(--color-line)] bg-white"
               }`}
             >
               {done && <Check className="h-4 w-4" strokeWidth={3} />}

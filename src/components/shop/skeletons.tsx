@@ -9,7 +9,7 @@ export function SkeletonBox({ className = "" }: { className?: string }) {
 export function ProductCardSkeleton() {
   return (
     <div className="flex flex-col">
-      <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--water-sky)]" />
+      <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--color-surface)]" />
       <SkeletonBox className="mt-3 h-6 w-4/5" />
       <SkeletonBox className="mt-2 h-3 w-1/2" />
       <SkeletonBox className="mt-4 h-7 w-24" />
@@ -20,7 +20,7 @@ export function ProductCardSkeleton() {
 
 export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+    <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
       {Array.from({ length: count }).map((_, i) => (
         <ProductCardSkeleton key={i} />
       ))}
@@ -30,8 +30,10 @@ export function ProductGridSkeleton({ count = 8 }: { count?: number }) {
 
 export function ListingSkeleton() {
   return (
-    <div className="pb-24">
-      <div className="h-52 bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] lg:h-[21rem]" />
+    <div className="pb-16 lg:pb-20">
+      <div className="mx-auto max-w-7xl px-4 pt-5 lg:px-6 lg:pt-8">
+        <SkeletonBox className="h-24 lg:h-52" />
+      </div>
       <div className="mx-auto grid max-w-7xl gap-6 px-4 pt-6 lg:grid-cols-[14.5rem_minmax(0,1fr)] lg:gap-10 lg:px-6 lg:pt-10">
         <SkeletonBox className="h-12 lg:h-96" />
         <ProductGridSkeleton />
@@ -43,7 +45,7 @@ export function ListingSkeleton() {
 export function ProductDetailSkeleton() {
   return (
     <div className="grid gap-7 lg:grid-cols-[1.08fr_1fr] lg:gap-14">
-      <div className="-mx-4 aspect-square animate-pulse bg-[var(--water-sky)] sm:mx-0 sm:rounded-2xl" />
+      <div className="-mx-4 aspect-square animate-pulse bg-[var(--color-surface)] sm:mx-0 sm:rounded-2xl" />
       <div className="flex flex-col gap-5">
         <SkeletonBox className="h-4 w-24" />
         <SkeletonBox className="h-16 w-4/5" />

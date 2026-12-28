@@ -37,8 +37,8 @@ export function SalesChart({ data }: { data: DailyPoint[] }) {
           <span className="absolute bottom-0 right-0 translate-y-1/2">0</span>
         </div>
         <ul className="relative flex h-48 border-b border-[#a9bfd0]">
-          <li aria-hidden className="absolute inset-x-0 top-0 h-px bg-[#dfe8ee]" />
-          <li aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[#dfe8ee]" />
+          <li aria-hidden className="absolute inset-x-0 top-0 h-px bg-[var(--color-line)]" />
+          <li aria-hidden className="absolute inset-x-0 top-1/2 h-px bg-[var(--color-line)]" />
           {data.map((d, i) => (
             <li
               key={d.date}
@@ -47,7 +47,7 @@ export function SalesChart({ data }: { data: DailyPoint[] }) {
               className="group relative flex flex-1 items-end justify-center px-px"
             >
               <span
-                className="w-full max-w-6 rounded-t-[4px] bg-[var(--water-top)] group-hover:bg-[var(--color-primary)] group-focus:bg-[var(--color-primary)]"
+                className="w-full max-w-6 rounded-t-[4px] bg-[var(--color-primary)] group-hover:bg-[var(--color-neon)] group-focus:bg-[var(--color-primary)]"
                 style={{ height: `${(d.total / top) * 100}%` }}
               />
               <span
@@ -79,7 +79,7 @@ export function SalesChart({ data }: { data: DailyPoint[] }) {
         <table className="mt-1 w-full max-w-sm">
           <tbody>
             {data.toReversed().map((d) => (
-              <tr key={d.date} className="border-t border-[#dfe8ee]">
+              <tr key={d.date} className="border-t border-[var(--color-line)]">
                 <th scope="row" className="py-1.5 text-left font-normal">
                   {fullDay.format(at(d.date))}
                 </th>

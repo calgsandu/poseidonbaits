@@ -31,7 +31,7 @@ export default async function AdminCategoriesPage() {
     return (
       <Link
         href={`/admin/categorii/${c.id}`}
-        className={`flex min-h-14 items-center gap-3 border-t border-[#dfe8ee] pr-4 hover:bg-[var(--water-sky)] sm:pr-5 ${
+        className={`flex min-h-14 items-center gap-3 border-t border-[var(--color-line)] pr-4 hover:bg-[var(--color-surface)] sm:pr-5 ${
           inside ? "pl-10 text-[16px] sm:pl-12" : "pl-5 text-[17px] font-bold"
         }`}
       >

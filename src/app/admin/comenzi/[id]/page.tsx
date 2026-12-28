@@ -109,7 +109,7 @@ export default async function AdminOrderDetailPage({
           <ul className="grid gap-4">
             {items.map(({ item, imageUrl }) => (
               <li key={item.id} className="flex items-center gap-4">
-                <ProductThumb name={item.productName} imageUrl={imageUrl} />
+                <ProductThumb imageUrl={imageUrl} />
                 <div className="min-w-0 flex-1 leading-snug">
                   <p className="text-[17px] font-bold">
                     {item.quantity} × {item.productName}
@@ -124,7 +124,7 @@ export default async function AdminOrderDetailPage({
               </li>
             ))}
           </ul>
-          <div className="mt-6 border-t border-[#dfe8ee] pt-5">
+          <div className="mt-6 border-t border-[var(--color-line)] pt-5">
             {Number(o.discountAmount) > 0 && (
               <p className="mb-2 flex justify-between text-[16px]">
                 Reducere

@@ -73,7 +73,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-[var(--water-sky)] px-5 py-14 text-center">
+    <div className="rounded-2xl bg-[var(--color-surface)] px-5 py-14 text-center">
       <p className="section-title">{title}</p>
       {children && (
         <div className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-[var(--color-primary)]/80">

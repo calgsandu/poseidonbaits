@@ -34,7 +34,7 @@ export default async function AccountOrdersPage() {
         <EmptyState
           title="Încă nu ai comandat nimic"
           action={
-            <Link href="/magazin" className="btn btn-primary">
+            <Link href="/magazin" className="btn btn-neon">
               Alege nada
             </Link>
           }
@@ -68,7 +68,7 @@ export default async function AccountOrdersPage() {
               <ul className="mt-6 grid gap-x-8 gap-y-3 sm:grid-cols-2">
                 {order.items.map((item) => (
                   <li key={item.id} className="flex items-center gap-3">
-                    <ProductThumb name={item.productName} imageUrl={item.imageUrl} />
+                    <ProductThumb imageUrl={item.imageUrl} />
                     <div className="min-w-0 leading-tight">
                       <p className="break-words font-bold">{item.productName}</p>
                       <p className="mt-1 text-[15px] text-[var(--color-text-muted)]">

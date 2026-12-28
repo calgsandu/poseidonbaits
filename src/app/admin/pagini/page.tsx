@@ -16,7 +16,7 @@ export default async function AdminSitePagesPage() {
       <PageHeader
         title="Pagini"
       />
-      <ul className="divide-y divide-[#dfe8ee] overflow-hidden rounded-2xl border border-[var(--color-primary)]/10 bg-white">
+      <ul className="divide-y divide-[var(--color-line)] overflow-hidden rounded-2xl border border-[var(--color-primary)]/10 bg-white">
         {SITE_PAGES.map(({ slug, title }) => {
           const date = updatedAt.get(pageKey(slug));
           return (

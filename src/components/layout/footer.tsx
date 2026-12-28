@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { Facebook, Instagram, MapPin, MessageCircle } from "lucide-react";
-import { Wave } from "@/components/ui/wave";
 import { SITE, type NavCategory } from "@/lib/constants";
 import { SOCIAL_NETWORKS, type SocialLinks } from "@/lib/social-links";
 
@@ -38,7 +37,7 @@ function LinkColumn({
 }) {
   return (
     <nav aria-label={title} className={className}>
-      <h2 className="font-display text-xl uppercase tracking-[0.03em] text-[var(--color-secondary)]">
+      <h2 className="font-display text-xl uppercase tracking-[0.03em] text-white">
         {title}
       </h2>
       <ul className="mt-2 text-[15px]">
@@ -46,7 +45,7 @@ function LinkColumn({
           <li key={link.href} className="break-inside-avoid">
             <Link
               href={link.href}
-              className="inline-block py-1.5 underline-offset-4 hover:text-white hover:underline"
+              className="inline-block py-1.5 hover:text-[var(--color-neon)]"
             >
               {link.label}
             </Link>
@@ -66,13 +65,9 @@ export function Footer({
 }) {
   const pages = SOCIAL_NETWORKS.filter(({ key }) => social[key]);
   return (
-    <footer className="on-water relative bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] to-70% text-white/85">
-      {/* The page ends at the water line. */}
-      <Wave slow className="absolute inset-x-0 bottom-[calc(100%-1px)] h-9 text-[var(--water-top)] opacity-45 sm:h-12" />
-      <Wave className="absolute inset-x-0 bottom-[calc(100%-1px)] h-6 text-[var(--water-mid)] sm:h-9" />
-
-      <div className="mx-auto grid max-w-7xl gap-x-8 gap-y-10 px-4 pb-12 pt-10 sm:grid-cols-2 lg:grid-cols-[1.5fr_1.7fr_1fr_1fr] lg:px-6 lg:pt-14">
-        <div>
+    <footer className="bg-[var(--color-primary)] text-white/85">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 pb-12 pt-12 lg:grid-cols-[1.5fr_1.7fr_1fr_1fr] lg:px-6 lg:pt-14">
+        <div className="col-span-2 sm:col-span-1">
           <Image
             src="/logosecundar.webp"
             alt="Poseidon Baits"
@@ -82,12 +77,12 @@ export function Footer({
           />
           <a
             href={SITE.phoneHref}
-            className="font-display mt-6 block w-fit text-[2.75rem] leading-none text-white hover:text-[var(--color-secondary)]"
+            className="font-display mt-6 block w-fit text-[2.75rem] leading-none text-white hover:text-[var(--color-neon)]"
           >
             {SITE.phone}
           </a>
           <p className="mt-2 flex items-center gap-1.5 text-[15px]">
-            <MapPin aria-hidden className="h-4 w-4 text-[var(--color-secondary)]" />
+            <MapPin aria-hidden className="h-4 w-4 text-[var(--color-neon)]" />
             {SITE.address}
           </p>
           {pages.length > 0 && (
@@ -99,7 +94,7 @@ export function Footer({
                   <a
                     href={social[key]}
                     aria-label={label}
-                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-[var(--color-secondary)] hover:text-[var(--color-primary-dark)]"
+                    className="flex h-11 w-11 items-center justify-center rounded-full bg-white/10 transition-colors hover:bg-[var(--color-neon)] hover:text-[var(--color-primary)]"
                   >
                     <Icon className="h-5 w-5" />
                   </a>
@@ -111,12 +106,12 @@ export function Footer({
         </div>
 
         <LinkColumn
-          title="Nadă"
+          title="Categorii"
           links={categories.map((cat) => ({
             href: `/categorie/${cat.slug}`,
             label: cat.name,
           }))}
-          className="[&_ul]:columns-2 [&_ul]:gap-6"
+          className="col-span-2 sm:col-span-1 [&_ul]:columns-2 [&_ul]:gap-6"
         />
         <LinkColumn title="Poseidon Baits" links={ABOUT_LINKS} />
         <LinkColumn title="Ajutor" links={HELP_LINKS} />

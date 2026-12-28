@@ -1,16 +1,16 @@
 export const dynamic = "force-dynamic";
 
-import Link from "next/link";
-import { cache, Suspense } from "react";
+import { Suspense } from "react";
 import { BlogCard } from "@/components/blog/blog-card";
-import { BaitScene } from "@/components/home/bait-scene";
 import { BestSellers } from "@/components/home/best-sellers";
-import { CatchStrip } from "@/components/home/catch-strip";
-import { CategoryMosaic } from "@/components/home/category-mosaic";
-import { CatchStripFallback, Hero } from "@/components/home/hero";
+import { CatchesGallery } from "@/components/home/catches-gallery";
+import { CategoryShowcase } from "@/components/home/category-showcase";
+import { HeroSection } from "@/components/home/hero-section";
 import { Palmares } from "@/components/home/palmares";
-import { PromoBand } from "@/components/home/promo-band";
+import { PromoCard } from "@/components/home/promo-card";
+import { withPhotoShapes } from "@/lib/catch-photos";
 import { ProductGridSkeleton } from "@/components/shop/skeletons";
+import { SectionHead } from "@/components/ui/section-head";
 import {
   getFeaturedCatches,
   getFeaturedProducts,
@@ -23,17 +23,9 @@ import { getAboutExtras } from "@/lib/db/site-pages";
 // A section whose data cannot be read is left out; the rest of the page stays.
 const orNull = <T,>(promise: Promise<T>) => promise.catch(() => null);
 
-const getRootCategories = cache(async () =>
-  ((await orNull(getVisibleCategories())) ?? []).filter((c) => c.parentId === null),
-);
-
 async function Catches() {
-  const catches = (await orNull(getFeaturedCatches(6))) ?? [];
-  return <CatchStrip catches={catches} />;
-}
-
-async function Baits() {
-  return <BaitScene categories={await getRootCategories()} />;
+  const catches = await orNull(getFeaturedCatches(3).then(withPhotoShapes));
+  return catches && <CatchesGallery catches={catches} />;
 }
 
 async function FeaturedProducts() {
@@ -42,11 +34,12 @@ async function FeaturedProducts() {
 
 async function Promotion() {
   const product = await orNull(getFirstPromotionProduct());
-  return product && <PromoBand product={product} />;
+  return product && <PromoCard product={product} />;
 }
 
 async function Categories() {
-  return <CategoryMosaic categories={await getRootCategories()} />;
+  const categories = (await orNull(getVisibleCategories())) ?? [];
+  return <CategoryShowcase categories={categories.filter((c) => c.parentId === null)} />;
 }
 
 async function Results() {
@@ -60,15 +53,7 @@ async function LatestPosts() {
 
   return (
     <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
-      <div className="mb-6 flex items-end justify-between gap-4">
-        <h2 className="section-title">De pe baltă</h2>
-        <Link
-          href="/blog"
-          className="whitespace-nowrap pb-0.5 text-[15px] font-semibold underline decoration-[var(--color-secondary)] decoration-2 underline-offset-[6px] hover:decoration-[var(--color-primary)]"
-        >
-          Tot blogul
-        </Link>
-      </div>
+      <SectionHead title="Noutăți de pe blog" href="/blog" action="Tot blogul" />
       <div className="grid gap-x-4 gap-y-8 sm:grid-cols-3">
         {posts.map((post) => (
           <BlogCard key={post.id} post={post} />
@@ -80,15 +65,8 @@ async function LatestPosts() {
 
 export default function Home() {
   return (
-    <div className="pb-24 lg:pb-32">
-      <Hero>
-        <Suspense fallback={<CatchStripFallback />}>
-          <Catches />
-        </Suspense>
-      </Hero>
-      <Suspense fallback={<div className="h-[30rem] bg-[var(--water-mid)]" />}>
-        <Baits />
-      </Suspense>
+    <div className="bg-white pb-16 lg:pb-20">
+      <HeroSection />
       <Suspense
         fallback={
           <div className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
@@ -103,6 +81,9 @@ export default function Home() {
       </Suspense>
       <Suspense>
         <Categories />
+      </Suspense>
+      <Suspense>
+        <Catches />
       </Suspense>
       <Suspense>
         <Results />

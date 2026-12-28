@@ -213,7 +213,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
           <div className="relative h-11">
             <div className="absolute inset-x-0 top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--color-primary)]/15" />
             <div
-              className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--color-primary)]"
+              className="absolute top-1/2 h-1.5 -translate-y-1/2 rounded-full bg-[var(--color-neon)]"
               style={{
                 left: `${((draftMin - priceBounds.min) / priceSpan) * 100}%`,
                 width: `${((draftMax - draftMin) / priceSpan) * 100}%`,
@@ -262,7 +262,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
         <button
           type="button"
           onClick={() => sheet.current?.showModal()}
-          className="btn btn-primary min-h-12 flex-1"
+          className="btn btn-line min-h-12 flex-1 px-3"
         >
           <SlidersHorizontal aria-hidden className="h-[18px] w-[18px]" />
           Filtre
@@ -273,7 +273,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
             </span>
           )}
         </button>
-        <div className="flex-1">{sortSelect}</div>
+        <div className="flex-[1.35]">{sortSelect}</div>
       </div>
 
       <aside className="hidden lg:block" aria-label="Filtre">
@@ -309,7 +309,7 @@ export function FilterSidebar({ filters, priceBounds, categories, total }: Props
             <button
               type="button"
               onClick={() => sheet.current?.close()}
-              className="btn btn-primary w-full"
+              className="btn btn-neon w-full"
             >
               {pending ? "Caut..." : `Arată ${count}`}
             </button>

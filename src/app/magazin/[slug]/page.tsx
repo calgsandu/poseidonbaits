@@ -119,7 +119,7 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
   ]);
 
   return (
-    <div className="pb-24">
+    <div className="pb-16 lg:pb-20">
       <JsonLd data={buildProductJsonLd(product)} />
       <JsonLd data={buildBreadcrumbJsonLd(product)} />
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
@@ -134,9 +134,8 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
                   },
                 ]
               : []),
-            { label: product.name },
           ]}
-          className="py-3 text-[var(--color-text-muted)] lg:pb-7 lg:pr-[55%] lg:pt-8"
+          className="py-3 text-[var(--color-text-muted)] lg:pb-5 lg:pt-6"
         />
 
         <ProductDetail
@@ -155,8 +154,8 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
 
         {related.length > 0 && (
           <section className="mt-14 lg:mt-20">
-            <h2 className="section-title mb-6">Merg și acestea</h2>
-            <div className="grid grid-cols-2 gap-x-3 gap-y-8 sm:gap-x-4 lg:grid-cols-4">
+            <h2 className="section-title mb-6">Produse recomandate</h2>
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {related.map((p) => (
                 <ProductCard
                   key={p.id}

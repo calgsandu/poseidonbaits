@@ -1,5 +1,4 @@
 import Image from "next/image";
-import { Wave } from "@/components/ui/wave";
 import type { AboutPhoto, TimelineEntry } from "@/lib/about-page";
 
 export function PhotoFrame({
@@ -47,7 +46,7 @@ export function PhotoFrames({ photos }: { photos: AboutPhoto[] }) {
   );
 }
 
-/** The years go down along a fishing line: the first near the surface, the last at the bottom. */
+/** The years of the shop, newest wherever the admin put it. */
 export function Timeline({
   title,
   entries,
@@ -57,33 +56,28 @@ export function Timeline({
 }) {
   if (entries.length === 0) return null;
   return (
-    <section className="on-water relative mt-20 bg-gradient-to-b from-[var(--water-top)] via-[var(--water-mid)] to-[var(--water-bed)] pb-16 pt-14 text-white lg:mt-32 lg:pb-20 lg:pt-20">
-      <Wave className="absolute inset-x-0 -top-7 h-8 text-[var(--water-top)] lg:-top-10 lg:h-11" />
-      <div className="mx-auto max-w-5xl px-4 lg:px-6">
-        {title && <h2 className="section-title">{title}</h2>}
-        <ol className="relative mt-10 grid gap-10 border-l-2 border-white/35 pl-7 sm:ml-[8.5rem] sm:gap-12 sm:pl-12 lg:ml-[13rem]">
-          {entries.map((entry, i) => (
-            <li key={i} className="relative">
-              <span
-                aria-hidden
-                className="absolute -left-[calc(1.75rem+9px)] top-2 h-4 w-4 rounded-full bg-[var(--color-neon)] sm:-left-[calc(3rem+9px)] sm:top-3"
-              />
-              <p className="font-display text-5xl leading-none text-[var(--color-secondary)] sm:absolute sm:right-[calc(100%+4.75rem)] sm:top-0 lg:text-6xl">
-                {entry.year}
-              </p>
-              <h3 className="mt-2 text-xl font-bold leading-snug sm:mt-0 sm:text-2xl">
-                {entry.title}
-              </h3>
+    <section className="mx-auto mt-16 max-w-7xl px-4 lg:mt-24 lg:px-6">
+      {title && <h2 className="section-title mb-6 lg:mb-8">{title}</h2>}
+      <ol className="border-t border-[var(--color-line)]">
+        {entries.map((entry, i) => (
+          <li
+            key={i}
+            className="grid gap-x-8 gap-y-3 border-b border-[var(--color-line)] py-6 sm:grid-cols-[8rem_1fr] lg:py-8"
+          >
+            <p className="font-display h-fit w-fit rounded-full bg-[var(--color-neon)] px-4 pb-1.5 pt-2 text-3xl leading-none">
+              {entry.year}
+            </p>
+            <div>
+              <h3 className="text-xl font-bold leading-snug">{entry.title}</h3>
               {entry.text && (
-                <p className="mt-1.5 max-w-xl whitespace-pre-line text-[17px] leading-relaxed text-white/85">
+                <p className="mt-1.5 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed text-[var(--color-primary)]/80">
                   {entry.text}
                 </p>
               )}
-            </li>
-          ))}
-        </ol>
-      </div>
-      <Wave className="absolute inset-x-0 -bottom-px h-7 text-white lg:h-10" />
+            </div>
+          </li>
+        ))}
+      </ol>
     </section>
   );
 }

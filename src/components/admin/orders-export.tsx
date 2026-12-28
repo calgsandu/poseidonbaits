@@ -160,7 +160,7 @@ export function OrdersExportButton() {
           <a
             href={buildHref()}
             onClick={() => setOpen(false)}
-            className="btn btn-primary mt-5 w-full"
+            className="btn btn-neon mt-5 w-full"
           >
             <Download className="h-4 w-4" />
             Descarcă fișierul

@@ -5,7 +5,6 @@ import { cache } from "react";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FilterSidebar } from "@/components/shop/filter-sidebar";
 import { ProductResults, ShopHeader } from "@/components/shop/shop-listing";
-import { getBaitBehavior } from "@/lib/bait-behavior";
 import {
   getCategoryBySlug,
   getCategoryFilters,
@@ -92,7 +91,6 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
     getVisibleCategories(),
   ]);
   const parent = allCategories.find((c) => c.id === category.parentId);
-  const behavior = getBaitBehavior(category.slug);
 
   const optionValueIdsByType: Record<number, number[]> = {};
   for (const f of filters) {
@@ -141,7 +139,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
   };
 
   return (
-    <div className="pb-24">
+    <div className="pb-16 lg:pb-20">
       <JsonLd data={buildCategoryBreadcrumbJsonLd(category)} />
       <ShopHeader
         crumbs={[
@@ -153,10 +151,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
         ]}
         title={category.name}
         imageUrl={category.imageUrl ?? parent?.imageUrl}
-        text={
-          category.description ||
-          (behavior && `${behavior.title}. ${behavior.text}`)
-        }
+        text={category.description}
       >
         {isParent && (
           <nav aria-label="Subcategorii" className="mt-5 flex flex-wrap gap-2">
@@ -168,9 +163,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
                   href={subcatHref(sub.slug)}
                   scroll={false}
                   aria-current={active ? "true" : undefined}
-                  className={`btn min-h-11 px-4 ${
-                    active ? "btn-neon" : "bg-white/15 hover:bg-white/25"
-                  }`}
+                  className={`btn min-h-10 px-4 ${active ? "btn-neon" : "btn-line"}`}
                 >
                   {sub.name}
                 </Link>
@@ -200,7 +193,7 @@ export default async function CategoryPage({ params, searchParams }: PageProps) 
 export async function generateMetadata({ params }: PageProps) {
   const { slug } = await params;
   const category = await getCachedCategoryBySlug(slug);
-  if (!category) return { title: "Categorie — Poseidon Baits" };
+  if (!category) return { title: "Categorie" };
   const title = category.seoTitle ?? category.name;
   const description = truncateDescription(
     category.seoDescription ?? category.description,

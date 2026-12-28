@@ -26,7 +26,7 @@ import { useCartFlash } from "@/lib/stores/use-cart-flash";
 import { useWishlistCount } from "@/lib/stores/wishlist-store";
 import { useHydrated } from "@/lib/stores/use-hydrated";
 
-// The logo hangs between two halves of five; more would not fit on the row.
+// More would not fit on the row; the phone menu has them all.
 const MAX_CATEGORIES = 10;
 
 const MENU_LINKS = [
@@ -43,7 +43,7 @@ function SearchForm({ className = "" }: { className?: string }) {
     <form
       action="/magazin"
       role="search"
-      className={`flex h-11 items-center gap-2.5 rounded-xl bg-white/10 px-3.5 ring-1 ring-white/15 transition-[background-color,color,box-shadow] duration-[var(--duration-180)] focus-within:bg-white focus-within:text-[var(--color-primary)] focus-within:ring-2 focus-within:ring-[var(--color-secondary)] hover:bg-white/15 focus-within:hover:bg-white ${className}`}
+      className={`flex h-11 items-center gap-2.5 rounded-full bg-white/10 px-4 ring-1 ring-white/15 transition-[background-color,color,box-shadow] duration-[var(--duration-180)] focus-within:bg-white focus-within:text-[var(--color-primary)] focus-within:ring-2 focus-within:ring-[var(--color-neon)] hover:bg-white/15 focus-within:hover:bg-white ${className}`}
     >
       <Search aria-hidden className="h-[18px] w-[18px] shrink-0 opacity-75" />
       <input
@@ -84,7 +84,7 @@ function DesktopCategory({
     >
       <Link
         href={`/categorie/${cat.slug}`}
-        className="font-display flex h-11 items-center gap-1 whitespace-nowrap text-[15px] uppercase tracking-[0.03em] transition-colors duration-[var(--duration-180)] hover:text-[var(--color-secondary)] xl:text-[17px]"
+        className="font-display flex h-11 items-center gap-1 whitespace-nowrap text-[15px] uppercase tracking-[0.03em] transition-colors duration-[var(--duration-180)] hover:text-[var(--color-neon)] xl:text-[17px]"
       >
         {cat.name}
         {subs.length > 0 && (
@@ -106,7 +106,7 @@ function DesktopCategory({
             }`}
           >
             {cat.imageUrl && (
-              <div className="relative w-36 shrink-0 bg-[var(--water-sky)]">
+              <div className="relative w-36 shrink-0 bg-[var(--color-surface)]">
                 <Image
                   src={cat.imageUrl}
                   alt=""
@@ -121,7 +121,7 @@ function DesktopCategory({
                 <li key={sub.slug}>
                   <Link
                     href={`/categorie/${sub.slug}`}
-                    className="block rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors hover:bg-[var(--water-sky)]"
+                    className="block rounded-lg px-3 py-2.5 text-[15px] font-semibold transition-colors hover:bg-[var(--color-surface)]"
                   >
                     {sub.name}
                   </Link>
@@ -141,11 +141,11 @@ function MobileCategory({ cat }: { cat: NavCategory }) {
   const accordion = useAnimatedDisclosure(open && subs.length > 0, 250);
 
   return (
-    <li className="border-b border-white/10">
+    <li className="border-b border-[var(--color-line)]">
       <div className="flex items-center">
         <Link
           href={`/categorie/${cat.slug}`}
-          className="font-display flex-1 py-2.5 text-[1.7rem] uppercase leading-none"
+          className="font-display flex-1 py-3 text-2xl uppercase leading-none tracking-[0.02em]"
         >
           {cat.name}
         </Link>
@@ -158,7 +158,7 @@ function MobileCategory({ cat }: { cat: NavCategory }) {
             className="flex h-12 w-12 shrink-0 items-center justify-center"
           >
             <ChevronDown
-              className={`h-5 w-5 text-[var(--color-secondary)] transition-transform duration-200 ${open ? "rotate-180" : ""}`}
+              className={`h-5 w-5 transition-transform duration-200 ${open ? "rotate-180" : ""}`}
             />
           </button>
         )}
@@ -170,7 +170,7 @@ function MobileCategory({ cat }: { cat: NavCategory }) {
               <li key={sub.slug} className="last:pb-3">
                 <Link
                   href={`/categorie/${sub.slug}`}
-                  className="block py-2.5 pl-4 text-[17px] text-white/85"
+                  className="block py-2.5 pl-4 text-[16px]"
                 >
                   {sub.name}
                 </Link>
@@ -186,7 +186,7 @@ function MobileCategory({ cat }: { cat: NavCategory }) {
 function CountBadge({ count, label }: { count: number; label: string }) {
   if (count === 0) return null;
   return (
-    <span className="absolute right-0 top-0 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[11px] font-bold leading-none text-[var(--color-primary-dark)]">
+    <span className="absolute right-0 top-0 flex h-[19px] min-w-[19px] items-center justify-center rounded-full bg-[var(--color-neon)] px-1 text-[11px] font-bold leading-none text-[var(--color-primary)]">
       {count}
       <span className="sr-only"> {label}</span>
     </span>
@@ -194,7 +194,7 @@ function CountBadge({ count, label }: { count: number; label: string }) {
 }
 
 const ICON_LINK =
-  "motion-press relative flex h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-secondary)]";
+  "motion-press relative flex h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-neon)]";
 
 export function Navbar({
   categories,
@@ -213,101 +213,84 @@ export function Navbar({
   const user = session?.user;
 
   const row = categories.slice(0, MAX_CATEGORIES);
-  const half = Math.ceil(row.length / 2);
 
   return (
     <>
       <header className="sticky top-0 z-50 bg-[var(--color-primary)] text-white">
-        <div className="mx-auto max-w-7xl px-2 sm:px-4 lg:px-6">
-          <div className="grid h-[60px] grid-cols-[1fr_auto_1fr] items-center gap-3 lg:h-[68px]">
-            <div className="flex items-center">
-              <button
-                type="button"
-                aria-label="Deschide meniul"
-                onClick={() => menu.current?.showModal()}
-                className="motion-press flex h-11 w-11 items-center justify-center lg:hidden"
-              >
-                <Menu className="h-6 w-6" />
-              </button>
-              <SearchForm className="hidden w-full max-w-[21rem] lg:flex" />
-            </div>
+        <div className="mx-auto flex h-16 max-w-7xl items-center gap-4 px-4 lg:h-20 lg:gap-8 lg:px-6">
+          <Link href="/" className="shrink-0">
+            <Image
+              src="/logo.webp"
+              alt="Poseidon Baits, prima pagină"
+              width={240}
+              height={293}
+              preload
+              className="h-12 w-auto lg:h-16"
+            />
+          </Link>
+          <SearchForm className="hidden flex-1 lg:flex" />
 
-            {/* The crest hangs over the category row, like a pennant. */}
-            <div className="w-12 lg:w-24">
-              <Link
-                href="/"
-                className="mx-auto block w-fit lg:absolute lg:left-1/2 lg:top-2 lg:z-10 lg:-translate-x-1/2"
+          <div className="ml-auto flex items-center lg:gap-1">
+            <div className="mr-3 hidden items-center gap-6 text-[15px] font-semibold lg:flex">
+              <a
+                href={SITE.phoneHref}
+                className="flex items-center gap-2 whitespace-nowrap hover:text-[var(--color-neon)]"
               >
-                <Image
-                  src="/logo.webp"
-                  alt="Poseidon Baits, prima pagină"
-                  width={240}
-                  height={293}
-                  priority
-                  className="h-[52px] w-auto lg:h-[122px] lg:drop-shadow-[0_8px_14px_rgba(1,26,43,.45)]"
-                />
+                <Phone aria-hidden className="h-4 w-4 text-[var(--color-neon)]" />
+                {SITE.phone}
+              </a>
+              <Link href="/capturi" className="hover:text-[var(--color-neon)]">
+                Capturi
+              </Link>
+              <Link href="/blog" className="btn btn-neon min-h-9 px-4 text-sm">
+                Blog
               </Link>
             </div>
-
-            <div className="flex items-center justify-end lg:gap-1">
-              <div className="mr-3 hidden items-center gap-5 text-[15px] font-semibold lg:flex">
-                <Link href="/capturi" className="hover:text-[var(--color-secondary)]">
-                  Capturi
-                </Link>
-                <Link href="/blog" className="hover:text-[var(--color-secondary)]">
-                  Blog
-                </Link>
-                <a
-                  href={SITE.phoneHref}
-                  className="flex items-center gap-1.5 whitespace-nowrap hover:text-[var(--color-secondary)]"
-                >
-                  <Phone aria-hidden className="h-4 w-4 text-[var(--color-secondary)]" />
-                  {SITE.phone}
-                </a>
-              </div>
-              <Link href="/favorite" aria-label="Favorite" className={ICON_LINK}>
-                <Heart className="h-[22px] w-[22px]" />
-                <CountBadge count={hydrated ? wishlistCount : 0} label="produse favorite" />
-              </Link>
-              <Link
-                href="/cos"
-                aria-label="Coș"
-                className={`${ICON_LINK} ${
-                  justAdded
-                    ? "bg-[var(--color-neon)] text-[var(--color-primary-dark)] hover:text-[var(--color-primary-dark)]"
-                    : ""
-                }`}
-              >
-                {/* A new key replays the bite on every product added. */}
-                <ShoppingCart
-                  key={lastAddedAt}
-                  className={`h-[22px] w-[22px] ${justAdded ? "bite" : ""}`}
-                />
-                <CountBadge count={hydrated ? cartCount : 0} label="produse în coș" />
-              </Link>
-              <UserMenu isAdmin={isAdmin} />
-            </div>
-          </div>
-
-          {row.length > 0 && (
-            <nav
-              aria-label="Categorii"
-              className="hidden grid-cols-[1fr_6rem_1fr] items-center gap-3 lg:grid"
+            <Link href="/favorite" aria-label="Favorite" className={ICON_LINK}>
+              <Heart className="h-[22px] w-[22px]" />
+              <CountBadge count={hydrated ? wishlistCount : 0} label="produse favorite" />
+            </Link>
+            <Link
+              href="/cos"
+              aria-label="Coș"
+              className={`${ICON_LINK} ${
+                justAdded
+                  ? "bg-[var(--color-neon)] text-[var(--color-primary)] hover:text-[var(--color-primary)]"
+                  : ""
+              }`}
             >
-              <ul className="flex justify-between gap-3">
-                {row.slice(0, half).map((cat) => (
-                  <DesktopCategory key={cat.slug} cat={cat} align="left" />
-                ))}
-              </ul>
-              <span aria-hidden />
-              <ul className="flex justify-between gap-3">
-                {row.slice(half).map((cat) => (
-                  <DesktopCategory key={cat.slug} cat={cat} align="right" />
-                ))}
-              </ul>
-            </nav>
-          )}
+              {/* A new key replays the shake on every product added. */}
+              <ShoppingCart
+                key={lastAddedAt}
+                className={`h-[22px] w-[22px] ${justAdded ? "bite" : ""}`}
+              />
+              <CountBadge count={hydrated ? cartCount : 0} label="produse în coș" />
+            </Link>
+            <UserMenu isAdmin={isAdmin} />
+            <button
+              type="button"
+              aria-label="Deschide meniul"
+              onClick={() => menu.current?.showModal()}
+              className="motion-press -mr-2.5 flex h-11 w-11 items-center justify-center lg:hidden"
+            >
+              <Menu className="h-6 w-6" />
+            </button>
+          </div>
         </div>
+
+        {row.length > 0 && (
+          <nav aria-label="Categorii" className="hidden border-t border-white/12 lg:block">
+            <ul className="mx-auto flex max-w-7xl justify-between gap-3 px-6">
+              {row.map((cat, i) => (
+                <DesktopCategory
+                  key={cat.slug}
+                  cat={cat}
+                  align={i < row.length / 2 ? "left" : "right"}
+                />
+              ))}
+            </ul>
+          </nav>
+        )}
       </header>
 
       {/* Outside the sticky header, so on phones it scrolls away. */}
@@ -318,7 +301,7 @@ export function Navbar({
       <dialog
         ref={menu}
         aria-label="Meniu"
-        className="sheet sheet-left on-water bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] text-white"
+        className="sheet sheet-right bg-white text-[var(--color-primary)]"
         onClick={(e) => {
           const target = e.target as Element;
           if (target === e.currentTarget || target.closest("a")) menu.current?.close();
@@ -328,7 +311,7 @@ export function Navbar({
           <div className="flex items-center justify-between">
             <Link
               href="/magazin"
-              className="text-[15px] font-semibold text-[var(--color-secondary)]"
+              className="btn btn-neon min-h-10 text-sm"
             >
               Tot magazinul
             </Link>
@@ -342,7 +325,7 @@ export function Navbar({
             </button>
           </div>
 
-          <ul className="mt-1">
+          <ul className="mt-3">
             {categories.map((cat) => (
               <MobileCategory key={cat.slug} cat={cat} />
             ))}
@@ -360,16 +343,16 @@ export function Navbar({
 
           <div className="mt-auto pt-6">
             {user ? (
-              <div className="rounded-2xl bg-white/10 p-2">
+              <div className="rounded-2xl bg-[var(--color-surface)] p-2">
                 <Link href="/cont" className="flex items-center gap-3 rounded-xl p-2">
-                  <span className="font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--color-secondary)] text-xl text-[var(--color-primary-dark)]">
+                  <span className="font-display flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[var(--color-neon)] text-xl">
                     {getUserInitials(user.name, user.email)}
                   </span>
                   <span className="min-w-0">
                     <span className="block truncate font-semibold">
                       {getUserDisplayName(user.name)}
                     </span>
-                    <span className="block truncate text-sm text-white/70">{user.email}</span>
+                    <span className="block truncate text-sm text-[var(--color-text-muted)]">{user.email}</span>
                   </span>
                 </Link>
                 {isAdmin && (
@@ -388,7 +371,7 @@ export function Navbar({
                   <Package aria-hidden className="h-[18px] w-[18px]" />
                   Comenzile mele
                 </Link>
-                <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold text-rose-200" />
+                <SignOutButton className="flex min-h-11 w-full items-center gap-3 rounded-xl px-3 text-left font-semibold text-rose-700" />
               </div>
             ) : (
               <Link href="/autentificare" className="btn btn-neon w-full">
@@ -400,10 +383,10 @@ export function Navbar({
               href={SITE.phoneHref}
               className="font-display mt-5 flex items-center gap-2.5 text-3xl leading-none"
             >
-              <Phone aria-hidden className="h-5 w-5 text-[var(--color-secondary)]" />
+              <Phone aria-hidden className="h-5 w-5" />
               {SITE.phone}
             </a>
-            <p className="mt-1.5 text-sm text-white/70">{SITE.address}</p>
+            <p className="mt-1.5 text-sm text-[var(--color-text-muted)]">{SITE.address}</p>
           </div>
         </div>
       </dialog>

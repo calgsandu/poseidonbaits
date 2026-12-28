@@ -6,7 +6,7 @@ import {
   unstable_isUnrecognizedActionError as isOutdatedPage,
   useRouter,
 } from "next/navigation";
-import { WaterMessage } from "@/components/ui/water-message";
+import { MessagePage } from "@/components/ui/message-page";
 import { SITE } from "@/lib/constants";
 import { getRedirectTarget } from "@/lib/navigation-error";
 
@@ -37,8 +37,8 @@ export default function Error({
   if (redirectTarget) return null;
 
   return (
-    <WaterMessage
-      title={outdated ? "Site-ul tocmai s-a actualizat" : "Ni s-a rupt firul"}
+    <MessagePage
+      title={outdated ? "Site-ul tocmai s-a actualizat" : "Ceva nu a mers"}
       action={
         <>
           <button
@@ -67,10 +67,10 @@ export default function Error({
         </>
       )}
       {error.digest && (
-        <span className="mt-2 block text-sm text-white/70">
+        <span className="mt-2 block text-sm text-[var(--color-text-muted)]">
           Cod pentru noi: {error.digest}
         </span>
       )}
-    </WaterMessage>
+    </MessagePage>
   );
 }

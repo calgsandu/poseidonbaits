@@ -19,7 +19,7 @@ function ContactLine({ line }: { line: string }) {
 function StoreCard({ store }: { store: PartnerStore }) {
   return (
     <li>
-      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[var(--water-sky)]">
+      <div className="relative flex aspect-[4/3] items-center justify-center overflow-hidden rounded-2xl bg-[var(--color-surface)]">
         {store.image ? (
           <Image
             src={store.image}

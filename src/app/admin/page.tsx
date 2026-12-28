@@ -4,7 +4,6 @@ import Link from "next/link";
 import { OrderRow } from "@/components/admin/order-row";
 import { SalesChart } from "@/components/admin/sales-chart";
 import { Card, PageHeader } from "@/components/admin/ui";
-import { Wave } from "@/components/ui/wave";
 import { getAdminOrders } from "@/lib/db/admin-orders";
 import { requireAdmin } from "@/lib/auth/helpers";
 import { getUserDisplayName } from "@/lib/auth/user-display";
@@ -128,11 +127,7 @@ export default async function AdminTodayPage() {
       <div>
         <PageHeader title={`${greeting()}, ${firstName}`} />
 
-        <ul className="on-water relative grid grid-cols-2 overflow-hidden rounded-b-2xl bg-gradient-to-b from-[var(--water-top)] to-[var(--water-bed)] pt-6 text-white sm:grid-cols-4">
-          <Wave
-            slow
-            className="absolute inset-x-0 -top-px h-5 rotate-180 text-[var(--color-surface)]"
-          />
+        <ul className="grid grid-cols-2 gap-3 sm:grid-cols-4 sm:gap-4">
           {ORDER_FLOW.map((status) => {
             const n = counts.get(status) ?? 0;
             const step = NEXT_STEP[status];
@@ -141,20 +136,18 @@ export default async function AdminTodayPage() {
                 <li key={status}>
                   <Link
                     href={`/admin/comenzi?status=${status}`}
-                    className="block px-5 pb-6 pt-5 hover:bg-white/10 sm:px-6"
+                    className={`block h-full rounded-2xl px-5 pb-5 pt-4 transition-shadow hover:shadow-[0_6px_24px_rgb(2_55_87/0.12)] ${
+                      status === "pending" && n > 0 ? "bg-[var(--color-neon)]" : "bg-white"
+                    }`}
                   >
                     <span
-                      className={`font-display block text-7xl leading-none ${
-                        n === 0
-                          ? "text-white/45"
-                          : status === "pending"
-                            ? "text-[var(--color-neon)]"
-                            : ""
+                      className={`font-display block text-6xl leading-none ${
+                        n === 0 ? "text-[var(--color-text-muted)]" : ""
                       }`}
                     >
                       {n}
                     </span>
-                    <span className="mt-1 block text-[16px]">{step.waiting}</span>
+                    <span className="mt-1 block text-[15px] leading-snug sm:text-[16px]">{step.waiting}</span>
                   </Link>
                 </li>
               )
@@ -165,7 +158,7 @@ export default async function AdminTodayPage() {
 
       {toConfirm.length > 0 && (
         <section>
-          <h2 className="font-display mb-4 text-4xl uppercase leading-none">
+          <h2 className="font-display mb-4 text-3xl uppercase leading-none">
             Așteaptă să fie confirmate
           </h2>
           <ul className="overflow-hidden rounded-2xl bg-white">
@@ -179,7 +172,7 @@ export default async function AdminTodayPage() {
       <div className="grid items-start gap-6 lg:grid-cols-[1.6fr_1fr]">
         <Card>
           <h2 className="text-[16px]">Vândut în ultimele {DAYS} zile</h2>
-          <p className="font-display mb-6 text-6xl leading-none">
+          <p className="font-display mb-6 text-5xl leading-none">
             {formatPrice(sales.total)} lei
           </p>
           {sales.total > 0 ? (
@@ -196,7 +189,7 @@ export default async function AdminTodayPage() {
                 {sales.top.map((p) => (
                   <li
                     key={p.name}
-                    className="flex justify-between gap-4 border-t border-[#dfe8ee] py-2"
+                    className="flex justify-between gap-4 border-t border-[var(--color-line)] py-2"
                   >
                     {p.name}
                     <b className="shrink-0">{p.units} buc.</b>
@@ -216,7 +209,7 @@ export default async function AdminTodayPage() {
           ) : (
             <ul className="text-[16px]">
               {runningOut.map((v) => (
-                <li key={v.id} className="border-t border-[#dfe8ee]">
+                <li key={v.id} className="border-t border-[var(--color-line)]">
                   <Link
                     href={`/admin/produse/${v.productId}`}
                     className="flex min-h-14 items-center justify-between gap-4 py-2 hover:underline"
@@ -239,7 +232,7 @@ export default async function AdminTodayPage() {
             <Link
               key={u.status}
               href={`/admin/produse?status=${u.status}`}
-              className="mt-3 flex min-h-12 items-center gap-2.5 rounded-[10px] bg-amber-100 px-4 text-[16px] font-semibold text-amber-950 hover:underline"
+              className="mt-3 flex min-h-12 items-center gap-2.5 rounded-xl bg-amber-100 px-4 text-[16px] font-semibold text-amber-950 hover:underline"
             >
               <CircleAlert aria-hidden className="h-5 w-5 shrink-0" />
               {u.n} {u.n === 1 ? "produs" : "produse"} pe site {u.text}

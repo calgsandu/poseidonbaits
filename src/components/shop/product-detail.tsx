@@ -12,11 +12,7 @@ import {
   Truck,
 } from "lucide-react";
 import Link from "next/link";
-import { BaitDrawing } from "@/components/shop/bait-drawing";
 import { QuantityStepper } from "@/components/shop/quantity-stepper";
-import { Wave } from "@/components/ui/wave";
-import { getAroma } from "@/lib/aroma";
-import { getBaitBehavior } from "@/lib/bait-behavior";
 import cloudinaryLoader from "@/lib/cloudinary-loader";
 import { SITE } from "@/lib/constants";
 import type { ProductDetail, ProductDetailVariant } from "@/lib/db/queries";
@@ -201,8 +197,6 @@ export function ProductDetail({
     );
   };
 
-  const aroma = getAroma(product.name);
-  const behavior = getBaitBehavior(product.category?.slug);
 
   // On phones the button scrolls away; a small bar takes over until it is back.
   const buyRef = useRef<HTMLDivElement>(null);
@@ -255,7 +249,6 @@ export function ProductDetail({
       Adaugă în coș
     </>
   );
-  const buyClass = `btn ${added ? "btn-neon" : "btn-primary"}`;
 
   return (
     <>
@@ -263,8 +256,7 @@ export function ProductDetail({
         <div>
           <div
             ref={galleryRef}
-            className="relative -mx-4 aspect-square max-h-[78svh] overflow-hidden sm:mx-auto sm:w-full sm:rounded-2xl lg:max-h-none"
-            style={{ backgroundColor: aroma.tint }}
+            className="relative -mx-4 aspect-square max-h-[78svh] overflow-hidden bg-[var(--color-surface)] sm:mx-auto sm:w-full sm:rounded-2xl lg:max-h-none"
             role="group"
             aria-label="Pozele produsului"
             tabIndex={gallery.length > 1 ? 0 : undefined}
@@ -285,7 +277,7 @@ export function ProductDetail({
               alt={currentImage?.alt ?? product.name}
               fill
               sizes="(min-width: 1024px) 50vw, 100vw"
-              className="object-cover mix-blend-multiply"
+              className="object-cover"
               priority
             />
             <button
@@ -305,7 +297,7 @@ export function ProductDetail({
               </span>
             )}
             {badge && (
-              <span className="absolute left-4 top-4 rounded-lg bg-[var(--color-neon)] px-3 py-1.5 text-sm font-bold text-[var(--color-primary-dark)]">
+              <span className="absolute left-4 top-4 rounded-full bg-[var(--color-neon)] px-4 py-1.5 text-sm font-bold text-[var(--color-primary-dark)]">
                 {badge}
               </span>
             )}
@@ -340,14 +332,13 @@ export function ProductDetail({
                   aria-label={`Poza ${i + 1}`}
                   aria-current={i === activeIndex ? "true" : undefined}
                   className="relative h-[4.5rem] w-[4.5rem] shrink-0 overflow-hidden rounded-xl outline-2 outline-offset-2 outline-transparent aria-[current]:outline-[var(--color-primary)] sm:h-20 sm:w-20"
-                  style={{ backgroundColor: aroma.tint }}
                 >
                   <Image
                     src={img.url}
                     alt=""
                     fill
                     sizes="80px"
-                    className="object-cover mix-blend-multiply"
+                    className="object-cover"
                   />
                 </button>
               ))}
@@ -360,7 +351,7 @@ export function ProductDetail({
             {product.category && (
               <Link
                 href={`/categorie/${product.category.slug}`}
-                className="text-[15px] font-semibold text-[var(--water-top)] underline-offset-4 hover:underline"
+                className="text-[15px] font-semibold text-[var(--color-primary-light)] underline-offset-4 hover:underline"
               >
                 {product.category.name}
               </Link>
@@ -375,7 +366,7 @@ export function ProductDetail({
 
           <p className="flex flex-wrap items-baseline gap-x-3" aria-live="polite">
             <span
-              className={`font-display text-6xl leading-none ${isDiscounted ? "text-rose-700" : ""}`}
+              className={`font-display text-5xl leading-none ${isDiscounted ? "text-rose-700" : ""}`}
             >
               {price > 0 ? `${formatPrice(price)} lei` : "Preț la cerere"}
             </span>
@@ -421,13 +412,13 @@ export function ProductDetail({
                   type="button"
                   disabled={soldOut}
                   onClick={onAddToCart}
-                  className={`${buyClass} h-14 flex-1 px-3 text-[17px]`}
+                  className="btn btn-neon h-14 flex-1 px-3 text-[17px]"
                 >
                   {buyLabel}
                 </button>
               </div>
             ) : (
-              <a href={SITE.phoneHref} className="btn btn-primary h-14 w-full text-[17px]">
+              <a href={SITE.phoneHref} className="btn btn-neon h-14 w-full text-[17px]">
                 <Phone aria-hidden className="h-5 w-5" />
                 Sună pentru preț: {SITE.phone}
               </a>
@@ -439,9 +430,9 @@ export function ProductDetail({
             )}
           </div>
 
-          <ul className="grid gap-2.5 border-t border-[var(--color-primary)]/12 pt-5 text-[15px]">
+          <ul className="grid gap-3 rounded-2xl bg-[var(--color-surface)] p-4 text-[15px] sm:p-5">
             <li className="flex gap-3">
-              <Truck aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[var(--water-top)]" />
+              <Truck aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
               <span>
                 Livrare {formatPrice(shipping.defaultCost)} lei, gratuită de la{" "}
                 {formatPrice(shipping.freeThreshold)} lei.{" "}
@@ -451,7 +442,7 @@ export function ProductDetail({
               </span>
             </li>
             <li className="flex gap-3">
-              <Phone aria-hidden className="mt-0.5 h-5 w-5 shrink-0 text-[var(--water-top)]" />
+              <Phone aria-hidden className="mt-0.5 h-5 w-5 shrink-0" />
               <span>
                 Nu știi ce să alegi? Sună-ne:{" "}
                 <a href={SITE.phoneHref} className="whitespace-nowrap font-bold">
@@ -463,36 +454,11 @@ export function ProductDetail({
         </div>
       </div>
 
-      {(description || behavior) && (
-        <div
-          className={`mt-12 grid gap-8 lg:mt-16 lg:gap-14 ${
-            description && behavior ? "lg:grid-cols-[minmax(0,1.5fr)_1fr]" : ""
-          }`}
-        >
-          {description && (
-            <section>
-              <h2 className="section-title mb-4">Despre produs</h2>
-              {description}
-            </section>
-          )}
-          {behavior && (
-            <section className="on-water relative self-start overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--water-top)] from-15% to-[var(--water-mid)] pt-14 text-white lg:sticky lg:top-36">
-              <span aria-hidden className="absolute inset-x-0 top-0 h-9 bg-[var(--water-sky)]" />
-              <Wave className="absolute inset-x-0 top-3 h-7 text-[var(--water-top)]" />
-              <BaitDrawing
-                kind={behavior.kind}
-                color={aroma.strong}
-                className="mx-auto w-full max-w-[19rem]"
-              />
-              <div className="lake-bed relative -mt-3 px-5 pb-6 pt-5">
-                <h2 className="font-display text-3xl uppercase leading-none">
-                  {behavior.title}
-                </h2>
-                <p className="mt-2 text-[16px] leading-snug text-white/90">{behavior.text}</p>
-              </div>
-            </section>
-          )}
-        </div>
+      {description && (
+        <section className="mt-12 max-w-3xl lg:mt-16">
+          <h2 className="section-title mb-4">Despre produs</h2>
+          {description}
+        </section>
       )}
 
       {price > 0 && !soldOut && (
@@ -508,7 +474,7 @@ export function ProductDetail({
               {formatPrice(price * quantity)} lei
             </span>
           </span>
-          <button type="button" onClick={onAddToCart} className={`${buyClass} h-12 px-4`}>
+          <button type="button" onClick={onAddToCart} className="btn btn-neon h-12 px-5">
             {buyLabel}
           </button>
         </div>

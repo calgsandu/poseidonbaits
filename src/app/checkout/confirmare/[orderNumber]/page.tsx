@@ -1,12 +1,12 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Check } from "lucide-react";
 import { and, eq, or } from "drizzle-orm";
 import {
   OrderTotals,
   OrderTrack,
   StatusBadge,
 } from "@/components/shop/order-parts";
-import { Wave } from "@/components/ui/wave";
 import { getCurrentUserWithProfile } from "@/lib/auth/helpers";
 import { SITE } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
@@ -93,21 +93,26 @@ export default async function OrderConfirmationPage({
   const isOpen = order.status === "pending";
 
   return (
-    <div className="pb-24 lg:pb-32">
-      <header className="on-water relative overflow-hidden bg-gradient-to-b from-[var(--water-mid)] to-[var(--water-bed)] text-white">
-        <div className="mx-auto max-w-4xl px-4 pb-16 pt-10 lg:px-6 lg:pb-24 lg:pt-20">
-          <h1 className="page-title">
-            {isOpen ? "Comanda e la noi" : `Comanda ${order.orderNumber}`}
-          </h1>
-          {isOpen && (
-            <p className="mt-3 max-w-xl text-[17px] leading-relaxed text-white/90">
-              Mulțumim, {order.shippingName}. Te sunăm la {order.shippingPhone} ca
-              să confirmăm, apoi o pregătim de drum. Numărul ei:{" "}
-              <strong className="whitespace-nowrap">{order.orderNumber}</strong>.
-            </p>
-          )}
-        </div>
-        <Wave className="absolute inset-x-0 -bottom-px h-7 text-white lg:h-10" />
+    <div className="pb-16 lg:pb-20">
+      <header className="mx-auto max-w-4xl px-4 pt-10 lg:px-6 lg:pt-16">
+        {isOpen && (
+          <span
+            aria-hidden
+            className="mb-5 flex h-16 w-16 items-center justify-center rounded-full bg-[var(--color-neon)]"
+          >
+            <Check className="h-8 w-8" strokeWidth={3} />
+          </span>
+        )}
+        <h1 className="page-title">
+          {isOpen ? "Comanda a fost trimisă" : `Comanda ${order.orderNumber}`}
+        </h1>
+        {isOpen && (
+          <p className="mt-3 max-w-xl text-[17px] leading-relaxed">
+            Mulțumim, {order.shippingName}. Te sunăm la {order.shippingPhone} ca să
+            confirmăm, apoi o pregătim. Numărul comenzii:{" "}
+            <strong className="whitespace-nowrap">{order.orderNumber}</strong>.
+          </p>
+        )}
       </header>
 
       <div className="mx-auto max-w-4xl px-4 pt-6 lg:px-6 lg:pt-8">

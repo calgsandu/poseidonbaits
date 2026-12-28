@@ -1,9 +1,9 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import type { CSSProperties } from "react";
 import { WeightTag, catchAlt, useCatchViewer } from "@/components/catches/catch-viewer";
+import { SectionHead } from "@/components/ui/section-head";
 import { arrangeHome } from "@/lib/catch-layout";
 import type { CatchPhoto } from "@/lib/catch-photos";
 
@@ -71,19 +71,8 @@ export function CatchesGallery({ catches }: { catches: CatchPhoto[] }) {
   const first = catches[lead]!;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 py-14 lg:px-6">
-      <div className="mb-6 flex items-center justify-between gap-4 sm:mb-8">
-        <h2 className="font-display text-3xl uppercase leading-none tracking-wide text-[var(--color-primary)] sm:text-4xl">
-          Galerie de capturi
-        </h2>
-        <Link
-          href="/capturi"
-          className="motion-press shrink-0 rounded-full bg-[var(--color-neon)] px-5 py-2.5 text-sm font-bold text-[var(--color-primary)] hover:brightness-95"
-        >
-          Vezi toate
-        </Link>
-      </div>
-
+    <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
+      <SectionHead title="Galerie de capturi" href="/capturi" />
       {/* Every box has the shape of its photo, so no fish loses its tail. */}
       <div
         className="flex flex-col gap-2 sm:gap-3 lg:flex-row"

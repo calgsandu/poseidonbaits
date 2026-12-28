@@ -381,7 +381,7 @@ export function ProductImagesManager({
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={!canUpload}
-          className="btn btn-primary"
+          className="btn btn-neon"
         >
           {uploading ? (
             <>

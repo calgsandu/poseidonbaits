@@ -85,7 +85,7 @@ export function OrderStatusForm({ orderId, currentStatus, initialAdminNotes }: P
         maxLength={2000}
       />
       {message && <Notice kind={message.kind}>{message.text}</Notice>}
-      <button type="submit" disabled={pending} className="btn btn-primary justify-self-start">
+      <button type="submit" disabled={pending} className="btn btn-neon justify-self-start">
         {pending ? "Se salvează..." : "Salvează"}
       </button>
     </form>

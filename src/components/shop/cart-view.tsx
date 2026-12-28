@@ -31,7 +31,7 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
       <EmptyState
         title="Încă nu ai nimic în coș"
         action={
-          <Link href="/magazin" className="btn btn-primary">
+          <Link href="/magazin" className="btn btn-neon">
             Alege nada
           </Link>
         }
@@ -52,7 +52,6 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
             <li key={item.key} className="flex gap-4 py-4 sm:gap-5 sm:py-5">
               <Link href={`/magazin/${item.slug}`} tabIndex={-1} aria-hidden className="shrink-0">
                 <ProductThumb
-                  name={item.name}
                   imageUrl={item.imageUrl}
                   className="h-24 w-24 sm:h-32 sm:w-32"
                 />
@@ -121,19 +120,19 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
         {items.length > 3 && (
           <div className="sticky bottom-0 z-20 -mx-4 flex items-center justify-between gap-4 bg-white px-4 pb-[max(0.75rem,env(safe-area-inset-bottom))] pt-3 shadow-[0_-8px_24px_rgba(1,36,59,.14)] lg:hidden">
             <span className="font-display text-3xl leading-none">{formatPrice(total)} lei</span>
-            <Link href="/checkout" className="btn btn-primary">
+            <Link href="/checkout" className="btn btn-neon">
               La livrare
             </Link>
           </div>
         )}
       </div>
 
-      <aside className="self-start rounded-2xl bg-[var(--water-sky)] p-5 sm:p-6 lg:sticky lg:top-36">
+      <aside className="self-start rounded-2xl bg-[var(--color-surface)] p-5 sm:p-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
         <FreeShippingBar subtotal={subtotal} shipping={shipping} />
         <div className="mt-6">
           <OrderTotals subtotal={subtotal} shippingCost={shippingCost} total={total} />
         </div>
-        <Link href="/checkout" className="btn btn-primary mt-6 h-14 w-full text-[17px]">
+        <Link href="/checkout" className="btn btn-neon mt-6 h-14 w-full text-[17px]">
           Mai departe la livrare
         </Link>
       </aside>

@@ -69,7 +69,7 @@ export function CheckoutView({
   const sending = useRef(false);
 
   if (!hydrated) {
-    return <div className="h-96 animate-pulse rounded-2xl bg-[var(--water-sky)]" />;
+    return <div className="h-96 animate-pulse rounded-2xl bg-[var(--color-surface)]" />;
   }
 
   if (items.length === 0) {
@@ -80,7 +80,7 @@ export function CheckoutView({
       <EmptyState
         title="Încă nu ai nimic în coș"
         action={
-          <Link href="/magazin" className="btn btn-primary">
+          <Link href="/magazin" className="btn btn-neon">
             Alege nada
           </Link>
         }
@@ -260,7 +260,7 @@ export function CheckoutView({
         </section>
       </div>
 
-      <aside className="self-start rounded-2xl bg-[var(--water-sky)] p-5 sm:p-6 lg:sticky lg:top-36">
+      <aside className="self-start rounded-2xl bg-[var(--color-surface)] p-5 sm:p-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
         <div className="mb-4 flex items-baseline justify-between gap-3">
           <h2 className="font-display text-3xl uppercase leading-none">Comanda ta</h2>
           <Link href="/cos" className="py-1 text-[15px] font-semibold underline underline-offset-4">
@@ -271,7 +271,7 @@ export function CheckoutView({
         <ul className="grid gap-3">
           {items.map((item) => (
             <li key={item.key} className="flex items-center gap-3">
-              <ProductThumb name={item.name} imageUrl={item.imageUrl} className="h-14 w-14" />
+              <ProductThumb imageUrl={item.imageUrl} className="h-14 w-14" />
               <div className="min-w-0 flex-1 leading-tight">
                 <p className="font-bold">{item.name}</p>
                 <p className="mt-1 text-sm">
@@ -312,7 +312,7 @@ export function CheckoutView({
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn btn-primary mt-5 h-14 w-full text-[17px]">
+        <button type="submit" disabled={busy} className="btn btn-neon mt-5 h-14 w-full text-[17px]">
           {busy ? "Trimitem comanda..." : "Trimite comanda"}
         </button>
       </aside>

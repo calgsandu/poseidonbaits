@@ -7,7 +7,6 @@ import { CookieSettingsButton } from "@/components/legal/cookie-settings-button"
 import { PartnerStores } from "@/components/partners/partner-stores";
 import { PageHeader } from "@/components/ui/page-header";
 import { RichText } from "@/components/ui/rich-text";
-import { Wave } from "@/components/ui/wave";
 import { SITE } from "@/lib/constants";
 import { formatDate } from "@/lib/format";
 import { getAboutExtras, getPartnerStores, getSitePage } from "@/lib/db/site-pages";
@@ -27,15 +26,13 @@ const PAGE_ACTIONS: Partial<Record<SitePageSlug, React.ReactNode>> = {
   contact: (
     <a
       href={SITE.phoneHref}
-      className="on-water group relative block overflow-hidden rounded-2xl bg-gradient-to-b from-[var(--water-top)] from-30% to-[var(--water-bed)] px-6 pb-6 pt-16 text-white"
+      className="motion-press block rounded-2xl bg-[var(--color-neon)] px-6 py-7 hover:bg-[#a6d41c] sm:px-8"
     >
-      <span aria-hidden className="absolute inset-x-0 top-0 h-8 bg-[var(--water-sky)]" />
-      <Wave className="absolute inset-x-0 top-3 h-6 text-[var(--water-top)]" />
-      <span className="flex items-center gap-2 text-[16px]">
+      <span className="flex items-center gap-2 text-[16px] font-bold">
         <Phone aria-hidden className="h-5 w-5" />
         Sună-ne
       </span>
-      <span className="font-display block whitespace-nowrap text-[clamp(3rem,13vw,5.5rem)] leading-none group-hover:text-[var(--color-neon)]">
+      <span className="font-display block whitespace-nowrap mt-1 text-[clamp(2.75rem,12vw,5rem)] leading-none">
         {SITE.phone}
       </span>
     </a>
@@ -83,7 +80,7 @@ export default async function EditableSitePage({ params }: PageProps) {
     : (updatedAt ?? LEGAL_DEFAULTS_DATE);
 
   return (
-    <div className="pb-24 lg:pb-32">
+    <div className="pb-16 lg:pb-20">
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
         <PageHeader crumbs={[{ label: page.title }]} title={page.title}>
           {date && (

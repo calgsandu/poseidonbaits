@@ -152,9 +152,9 @@ export default async function AdminProductsPage({
             return (
               <li
                 key={p.id}
-                className={`relative flex items-center gap-4 border-t border-[#dfe8ee] px-4 py-3 first:border-t-0 hover:bg-[var(--water-sky)] sm:px-5 ${p.isActive ? "" : "opacity-65"}`}
+                className={`relative flex items-center gap-4 border-t border-[var(--color-line)] px-4 py-3 first:border-t-0 hover:bg-[var(--color-surface)] sm:px-5 ${p.isActive ? "" : "opacity-65"}`}
               >
-                <ProductThumb name={p.name} imageUrl={p.imageUrl} />
+                <ProductThumb imageUrl={p.imageUrl} />
                 <div className="grid min-w-0 flex-1 items-center gap-x-6 gap-y-1 sm:grid-cols-[minmax(0,2fr)_1fr_1fr]">
                   <div className="min-w-0 leading-snug">
                     <Link

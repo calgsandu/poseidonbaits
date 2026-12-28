@@ -87,7 +87,7 @@ export function CookieConsentBanner() {
   return (
     <section
       aria-label="Preferințe cookie"
-      className="on-water fixed inset-x-2 bottom-2 z-[80] rounded-2xl bg-[var(--water-bed)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl shadow-black/40 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[25rem]"
+      className="fixed inset-x-2 bottom-2 z-[80] rounded-2xl bg-[var(--color-primary-dark)] p-4 pb-[max(1rem,env(safe-area-inset-bottom))] text-white shadow-2xl shadow-black/40 sm:inset-x-auto sm:bottom-4 sm:left-4 sm:w-[25rem]"
     >
       <p className="text-[15px] leading-snug">
         Cookie-urile necesare țin coșul și contul. Restul, doar dacă ești de

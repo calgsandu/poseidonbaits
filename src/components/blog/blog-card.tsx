@@ -3,7 +3,7 @@ import Link from "next/link";
 import type { BlogPostCard } from "@/lib/db/queries";
 import { formatDate } from "@/lib/format";
 
-/** A post without its own photo gets the brand water, not a stock picture. */
+/** A post without its own photo gets our logo, not a stock picture. */
 export function BlogCover({
   url,
   alt,
@@ -20,14 +20,14 @@ export function BlogCover({
   if (!url?.startsWith("http")) {
     return (
       <span
-        className={`flex items-center justify-center bg-gradient-to-b from-[var(--water-top)] to-[var(--water-bed)] ${className}`}
+        className={`flex items-center justify-center bg-[var(--color-surface)] ${className}`}
       >
-        <Image src="/logosecundar.webp" alt="" width={400} height={152} className="h-auto w-2/5 opacity-80" />
+        <Image src="/logo.webp" alt="" width={240} height={293} className="h-1/2 w-auto" />
       </span>
     );
   }
   return (
-    <span className={`block overflow-hidden bg-[var(--water-sky)] ${className}`}>
+    <span className={`block overflow-hidden bg-[var(--color-surface)] ${className}`}>
       <Image
         src={url}
         alt={alt}

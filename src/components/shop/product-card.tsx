@@ -6,7 +6,6 @@ import { useRouter } from "next/navigation";
 import { Check, Heart, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { refreshCart } from "@/actions/cart";
-import { getAroma } from "@/lib/aroma";
 import { SITE } from "@/lib/constants";
 import { formatPrice } from "@/lib/format";
 import type { ProductCardData } from "@/lib/product-card-data";
@@ -100,28 +99,23 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     addedTimer.current = setTimeout(() => setAdded(false), 5000);
   };
 
-  const aroma = getAroma(product.name);
   const details = [product.category, product.variantInfo].filter(Boolean).join(", ");
 
   return (
-    <article className="product-tile group flex flex-col text-[var(--color-primary)]">
-      <div
-        className="relative aspect-square overflow-hidden rounded-2xl"
-        style={{ backgroundColor: aroma.tint }}
-      >
+    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] ring-1 ring-[var(--color-line)] hover:shadow-[0_14px_32px_rgba(1,36,59,.13)]">
+      <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
           href={href}
           tabIndex={-1}
           aria-hidden
           className="relative block h-full w-full"
         >
-          {/* Multiply lets the aroma colour through the white photo background. */}
           <Image
             src={product.image}
             alt=""
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
-            className="product-shot object-cover mix-blend-multiply"
+            className="motion-image object-cover group-hover:scale-[1.015]"
           />
         </Link>
         <button
@@ -133,7 +127,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           }
           aria-pressed={active}
           onClick={onToggle}
-          className={`motion-press absolute right-2 top-2 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 hover:bg-white hover:text-rose-600 ${
+          className={`motion-press absolute right-2.5 top-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 hover:bg-white hover:text-rose-600 ${
             active ? "text-rose-600" : ""
           }`}
         >
@@ -144,14 +138,14 @@ export function ProductCard({ product }: { product: ProductCardData }) {
             -{discountPercent}%
           </span>
         ) : promoLabel || product.isNew ? (
-          <span className="absolute left-2 top-2 rounded-lg bg-[var(--color-neon)] px-2.5 py-1 text-xs font-bold text-[var(--color-primary-dark)]">
+          <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--color-neon)] px-3 py-1 text-xs font-bold text-[var(--color-primary-dark)]">
             {promoLabel ?? "Nou"}
           </span>
         ) : null}
       </div>
 
-      <div className="flex flex-1 flex-col px-0.5 pt-3">
-        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.01em] line-clamp-2 sm:text-[1.4rem]">
+      <div className="flex flex-1 flex-col p-3 sm:p-4">
+        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.02em] line-clamp-2 sm:text-[1.4rem]">
           <Link href={href} className="hover:underline">
             {product.name}
           </Link>
@@ -187,7 +181,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
                 onClick={onAddToCart}
                 disabled={adding}
                 aria-label={`Adaugă ${product.name} în coș`}
-                className={`btn mt-2.5 w-full ${added ? "btn-neon" : "btn-primary"}`}
+                className={`btn mt-3 w-full px-2 text-[14px] sm:text-[15px] ${added ? "btn-neon" : "btn-primary hover:!bg-[var(--color-neon)] hover:!text-[var(--color-primary)]"}`}
               >
                 {added ? (
                   <Check className="bite h-[18px] w-[18px]" />
@@ -200,7 +194,7 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           ) : (
             <>
               <p className="font-display text-[1.7rem] leading-none">Preț la cerere</p>
-              <a href={SITE.phoneHref} className="btn btn-line mt-2.5 w-full">
+              <a href={SITE.phoneHref} className="btn btn-line mt-3 w-full">
                 Sună-ne
               </a>
             </>

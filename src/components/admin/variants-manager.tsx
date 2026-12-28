@@ -133,7 +133,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
             type="button"
             onClick={onAddType}
             disabled={pending}
-            className="btn btn-primary shrink-0"
+            className="btn btn-neon shrink-0"
           >
             <Plus className="h-4 w-4" /> Adaugă
           </button>
@@ -148,7 +148,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
           {optionTypes.map((t) => (
             <div
               key={t.id}
-              className="border-t border-[#dfe8ee] pt-4 first:border-t-0 first:pt-0"
+              className="border-t border-[var(--color-line)] pt-4 first:border-t-0 first:pt-0"
             >
               <div className="flex items-center justify-between gap-3">
                 <p className="text-[16px] font-bold">{t.name}</p>
@@ -171,7 +171,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
                 {t.values.map((v) => (
                   <span
                     key={v.id}
-                    className="inline-flex min-h-9 items-center rounded-[10px] bg-[var(--water-sky)] pl-3 text-[15px]"
+                    className="inline-flex min-h-9 items-center rounded-xl bg-[var(--color-surface)] pl-3 text-[15px]"
                   >
                     {v.value}
                     <button
@@ -236,7 +236,7 @@ export function VariantsManager({ optionTypes, categories }: Props) {
               selected.size !== c.optionTypeIds.length ||
               c.optionTypeIds.some((id) => !selected.has(id));
             return (
-              <div key={c.id} className="border-t border-[#dfe8ee] pt-4 first:border-t-0 first:pt-0">
+              <div key={c.id} className="border-t border-[var(--color-line)] pt-4 first:border-t-0 first:pt-0">
                 <p className="text-[16px] font-bold">{c.name}</p>
                 <div className="mt-2 flex flex-wrap items-center gap-2">
                   {optionTypes.map((t) => (

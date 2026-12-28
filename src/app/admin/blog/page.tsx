@@ -96,7 +96,7 @@ export default async function AdminBlogPage({
 
       <Card className="overflow-hidden p-0!">
         <div className="hidden overflow-x-auto md:block">
-          <table className="min-w-full divide-y divide-[#dfe8ee] text-[15px]">
+          <table className="min-w-full divide-y divide-[var(--color-line)] text-[15px]">
             <thead>
               <tr className="text-left text-[14px] text-[var(--color-text-muted)]">
                 <th className="px-5 py-3 font-semibold">Titlu</th>
@@ -106,7 +106,7 @@ export default async function AdminBlogPage({
                 <th className="px-5 py-3" />
               </tr>
             </thead>
-            <tbody className="divide-y divide-[#dfe8ee]">
+            <tbody className="divide-y divide-[var(--color-line)]">
               {rows.length === 0 && (
                 <tr>
                   <td
@@ -148,7 +148,7 @@ export default async function AdminBlogPage({
           </table>
         </div>
 
-        <div className="divide-y divide-[#dfe8ee] md:hidden">
+        <div className="divide-y divide-[var(--color-line)] md:hidden">
           {rows.length === 0 && (
             <p className="px-5 py-8 text-center text-[15px] text-[var(--color-text-muted)]">
               Niciun articol găsit.

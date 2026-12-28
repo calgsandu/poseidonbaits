@@ -28,7 +28,7 @@ export function CartToast() {
           data-state={panel.state}
           className="motion-popover flex items-center gap-3 rounded-2xl bg-white p-2.5 text-[var(--color-primary)] shadow-2xl shadow-black/30 ring-1 ring-black/5"
         >
-          <ProductThumb name={item.name} imageUrl={item.imageUrl} />
+          <ProductThumb imageUrl={item.imageUrl} />
           <span className="min-w-0 flex-1">
             <span className="block truncate font-bold">{item.name}</span>
             <span className="block truncate text-[13px] text-[var(--color-text-muted)]">
@@ -38,7 +38,7 @@ export function CartToast() {
               {count === 1 ? "1 produs" : `${count} produse`} în coș, {formatPrice(subtotal)} lei
             </span>
           </span>
-          <Link href="/cos" className="btn btn-primary min-h-11 shrink-0 px-4">
+          <Link href="/cos" className="btn btn-neon min-h-11 shrink-0 px-4">
             Vezi coșul
           </Link>
         </div>

@@ -39,7 +39,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
       <Link
         href="/autentificare"
         aria-label="Intră în cont"
-        className="motion-press hidden h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-secondary)] lg:flex"
+        className="motion-press hidden h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-neon)] lg:flex"
       >
         <User className="h-[22px] w-[22px]" />
       </Link>
@@ -70,7 +70,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             onError={() => setImageBroken(true)}
           />
         ) : (
-          <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-secondary)] pt-0.5 text-base leading-none text-[var(--color-primary-dark)]">
+          <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-neon)] pt-0.5 text-base leading-none text-[var(--color-primary)]">
             {initials}
           </span>
         )}
@@ -85,7 +85,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
           <Link
             href="/cont"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--water-sky)]"
+            className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--color-surface)]"
           >
             <span className="block truncate font-bold">
               {getUserDisplayName(session.user.name)}
@@ -102,7 +102,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--water-sky)]"
+                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--color-surface)]"
               >
                 <Shield className="h-4 w-4" />
                 Admin
@@ -111,7 +111,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             <Link
               href="/cont/comenzi"
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--water-sky)]"
+              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--color-surface)]"
             >
               <Package className="h-4 w-4" />
               Comenzile mele
