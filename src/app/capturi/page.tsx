@@ -1,7 +1,8 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
-import { getAllCatches, type GalleryCatch } from "@/lib/db/queries";
+import { CatchColumns } from "@/components/catches/catch-columns";
+import { withPhotoShapes } from "@/lib/catch-photos";
+import { getAllCatches } from "@/lib/db/queries";
 import { canonical, openGraph, twitter } from "@/lib/seo";
 
 const title = "Galerie de capturi";
@@ -16,55 +17,8 @@ export const metadata: Metadata = {
   twitter: { ...twitter, title, description },
 };
 
-// caught_at is a plain "YYYY-MM-DD" date, so format it in UTC to keep the day.
-function formatCatchDate(date: string) {
-  return new Date(date).toLocaleDateString("ro-RO", {
-    day: "numeric",
-    month: "long",
-    year: "numeric",
-    timeZone: "UTC",
-  });
-}
-
-function CatchItem({ item }: { item: GalleryCatch }) {
-  const heading = [item.fishType, item.weight].filter(Boolean).join(" — ");
-  const details = [
-    item.caughtBy,
-    item.location,
-    item.caughtAt && formatCatchDate(item.caughtAt),
-  ]
-    .filter(Boolean)
-    .join(" · ");
-
-  return (
-    <li>
-      {/* The size only reserves space while loading: h-auto then follows the
-          photo's own shape, so nothing is cropped. */}
-      <Image
-        src={item.imageUrl}
-        alt={heading || "Captură"}
-        width={1200}
-        height={900}
-        sizes="(min-width: 1024px) 33vw, (min-width: 640px) 50vw, 100vw"
-        className="h-auto w-full rounded-2xl"
-      />
-      {heading && (
-        <h2 className="mt-3 font-display text-2xl uppercase leading-none">
-          {heading}
-        </h2>
-      )}
-      {details && (
-        <p className="mt-1 text-sm text-[var(--color-text-muted)]">{details}</p>
-      )}
-      {item.description && (
-        <p className="mt-1 whitespace-pre-line text-sm">{item.description}</p>
-      )}
-    </li>
-  );
-}
-
 export default async function CatchesPage() {
-  const catches = await getAllCatches();
+  const catches = await withPhotoShapes(await getAllCatches());
 
   return (
     <div className="bg-[var(--color-surface)] text-[var(--color-primary)]">
@@ -91,11 +45,7 @@ export default async function CatchesPage() {
             </p>
           </div>
         ) : (
-          <ul className="motion-reveal-list grid items-start gap-x-3 gap-y-8 sm:grid-cols-2 sm:gap-x-4 lg:grid-cols-3">
-            {catches.map((item) => (
-              <CatchItem key={item.id} item={item} />
-            ))}
-          </ul>
+          <CatchColumns catches={catches} />
         )}
       </div>
     </div>

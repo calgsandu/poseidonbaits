@@ -6,6 +6,7 @@ import { CategoryShowcase } from "@/components/home/category-showcase";
 import { BestSellers } from "@/components/home/best-sellers";
 import { PromoCard } from "@/components/home/promo-card";
 import { CatchesGallery } from "@/components/home/catches-gallery";
+import { withPhotoShapes, type CatchPhoto } from "@/lib/catch-photos";
 import { ProductGridSkeleton } from "@/components/shop/skeletons";
 import {
   getFeaturedCatches,
@@ -13,7 +14,6 @@ import {
   getFirstPromotionProduct,
   getVisibleCategories,
   type CategoryProductCard,
-  type GalleryCatch,
   type PromotionProduct,
   type VisibleCategory,
 } from "@/lib/db/queries";
@@ -77,14 +77,7 @@ function CatchesFallback() {
         <div className="h-3 w-40 animate-pulse rounded bg-[var(--color-primary)]/10" />
         <div className="mt-3 h-9 w-64 animate-pulse rounded bg-[var(--color-primary)]/10" />
       </div>
-      <div className="grid gap-3 sm:gap-4 lg:grid-cols-3">
-        {Array.from({ length: 3 }).map((_, i) => (
-          <div
-            key={i}
-            className="aspect-[4/5] animate-pulse rounded-2xl bg-[var(--color-primary)]/10 lg:aspect-[3/4]"
-          />
-        ))}
-      </div>
+      <div className="aspect-[1.05] animate-pulse rounded-2xl bg-[var(--color-primary)]/10 lg:aspect-[2.2]" />
     </section>
   );
 }
@@ -127,9 +120,9 @@ async function CategoryShowcaseSection() {
 }
 
 async function CatchesGallerySection() {
-  let catches: GalleryCatch[] = [];
+  let catches: CatchPhoto[] = [];
   try {
-    catches = await getFeaturedCatches(3);
+    catches = await withPhotoShapes(await getFeaturedCatches(3));
   } catch {
     return null;
   }

@@ -340,6 +340,11 @@ textarea.admin-input {
   transition-timing-function: var(--ease-out);
 }
 
+/* The page stays still behind the full screen catch photos. */
+html:has(.catch-viewer[open]) {
+  overflow: hidden;
+}
+
 .motion-overlay {
   opacity: 0;
   pointer-events: none;
