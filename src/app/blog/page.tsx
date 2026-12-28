@@ -29,7 +29,7 @@ export const metadata: Metadata = {
 /** The newest post gets the room, the rest follow in a grid. */
 function LeadPost({ post }: { post: BlogPostCard }) {
   return (
-    <article className="group relative mb-12 grid items-center gap-5 lg:mb-16 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
+    <article className="group relative mb-8 grid items-center gap-3 sm:mb-12 sm:gap-5 lg:mb-16 lg:grid-cols-[1.45fr_1fr] lg:gap-12">
       <BlogCover
         url={post.coverImageUrl}
         alt=""
@@ -41,7 +41,7 @@ function LeadPost({ post }: { post: BlogPostCard }) {
         <p className="text-[15px] text-[var(--color-text-muted)]">
           {formatDate(post.publishedAt ?? post.createdAt)}
         </p>
-        <h2 className="font-display mt-2 text-5xl uppercase leading-[1] [overflow-wrap:anywhere] lg:text-6xl">
+        <h2 className="font-display mt-1 text-[1.75rem] uppercase sm:mt-2 sm:text-5xl leading-[1] [overflow-wrap:anywhere] lg:text-6xl">
           <Link
             href={`/blog/${post.slug}`}
             className="after:absolute after:inset-0 after:content-[''] group-hover:underline group-hover:decoration-2 group-hover:underline-offset-4"
@@ -50,7 +50,7 @@ function LeadPost({ post }: { post: BlogPostCard }) {
           </Link>
         </h2>
         {post.excerpt && (
-          <p className="mt-4 line-clamp-4 text-[17px] leading-relaxed [overflow-wrap:anywhere]">
+          <p className="mt-2.5 line-clamp-3 sm:mt-4 sm:line-clamp-4 text-[15px] sm:text-[17px] leading-relaxed [overflow-wrap:anywhere]">
             {post.excerpt}
           </p>
         )}
@@ -72,7 +72,7 @@ async function BlogPostsSection() {
   return (
     <>
       <LeadPost post={lead} />
-      <div className="grid gap-x-5 gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-x-5 gap-y-5 sm:gap-y-12 sm:grid-cols-2 lg:grid-cols-3">
         {rest.map((post) => (
           <BlogCard key={post.id} post={post} />
         ))}

@@ -17,7 +17,7 @@ export async function AuthShell({ children, title, subtitle, footer }: AuthShell
     <section className="mx-auto grid max-w-7xl gap-10 px-4 pb-16 pt-8 lg:grid-cols-2 lg:gap-16 lg:px-6 lg:pb-20 lg:pt-10">
       <div className="mx-auto w-full max-w-md self-center">
         <h1 className="page-title">{title}</h1>
-        {subtitle && <p className="mt-3 text-[17px] leading-relaxed">{subtitle}</p>}
+        {subtitle && <p className="mt-3 text-[15px] sm:text-[17px] leading-relaxed">{subtitle}</p>}
         <div className="mt-7">{children}</div>
         {footer && <p className="mt-7 text-[16px]">{footer}</p>}
       </div>

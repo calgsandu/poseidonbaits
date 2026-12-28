@@ -70,7 +70,7 @@ export function ForgotPasswordForm() {
           error={errors.email?.message}
           {...register("email")}
         />
-        <button type="submit" disabled={disabled} className="btn btn-primary h-14 w-full text-[17px]">
+        <button type="submit" disabled={disabled} className="btn btn-primary h-12 w-full text-base sm:h-14 sm:text-[17px]">
           {disabled ? "Se trimite..." : "Trimite linkul"}
         </button>
       </form>

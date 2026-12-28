@@ -2,7 +2,7 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { LogOut, Package, Shield, User } from "lucide-react";
+import { LoaderCircle, LogOut, Package, Shield, User } from "lucide-react";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { useAnimatedDisclosure } from "@/hooks/use-animated-disclosure";
 import { authClient } from "@/lib/auth/client";
@@ -33,15 +33,22 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
     };
   }, [open]);
 
-  // While the session loads the plain icon stays, so the header never jumps.
-  if (isPending || !session?.user) {
+  if (isPending) {
+    return (
+      <div className="hidden h-9 w-9 items-center justify-center rounded-full border border-white/10 bg-white/8 lg:flex">
+        <LoaderCircle className="h-4 w-4 animate-spin" />
+      </div>
+    );
+  }
+
+  if (!session?.user) {
     return (
       <Link
         href="/autentificare"
-        aria-label="Intră în cont"
-        className="motion-press hidden h-11 w-11 items-center justify-center rounded-full hover:text-[var(--color-neon)] lg:flex"
+        aria-label="Cont"
+        className="hidden items-center justify-center lg:flex"
       >
-        <User className="h-[22px] w-[22px]" />
+        <User className="h-5 w-5" />
       </Link>
     );
   }
@@ -52,25 +59,25 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
     <div ref={wrapperRef} className="relative hidden lg:block">
       <button
         type="button"
+        aria-label="Contul meu"
         aria-haspopup="menu"
         aria-expanded={open}
         onClick={() => setOpen((v) => !v)}
-        aria-label="Contul meu"
-        className="motion-press flex h-11 w-11 items-center justify-center rounded-full"
+        className="motion-press flex items-center gap-2 rounded-full border border-white/10 bg-white/8 px-2 py-1.5 hover:bg-white/12"
       >
         {session.user.image && !imageBroken ? (
           <Image
             src={session.user.image}
             alt={session.user.name ?? session.user.email}
-            className="h-8 w-8 rounded-full object-cover ring-2 ring-white/30"
-            height={32}
-            width={32}
+            className="h-7 w-7 rounded-full object-cover"
+            height={28}
+            width={28}
             referrerPolicy="no-referrer"
             unoptimized
             onError={() => setImageBroken(true)}
           />
         ) : (
-          <span className="font-display flex h-8 w-8 items-center justify-center rounded-full bg-[var(--color-primary)] pt-0.5 text-base leading-none text-white">
+          <span className="flex h-7 w-7 items-center justify-center rounded-full bg-[var(--color-secondary)] text-xs font-bold text-[var(--color-primary)]">
             {initials}
           </span>
         )}
@@ -80,29 +87,39 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
         <div
           role="menu"
           data-state={menu.state}
-          className="motion-popover absolute right-0 top-[calc(100%+0.5rem)] z-50 w-72 rounded-2xl bg-white p-2 text-[var(--color-primary)] shadow-2xl shadow-black/35"
+          className="motion-popover absolute right-0 top-[calc(100%+0.75rem)] z-50 w-80 rounded-[2rem] border border-black/8 bg-white p-3 text-[var(--color-primary)] shadow-2xl shadow-black/15"
         >
           <Link
             href="/cont"
             onClick={() => setOpen(false)}
-            className="block rounded-lg px-3 py-2.5 transition-colors hover:bg-[var(--color-surface)]"
+            className="motion-press block rounded-[1.6rem] px-4 py-4 hover:bg-[var(--color-surface)]"
           >
-            <span className="block truncate font-bold">
-              {getUserDisplayName(session.user.name)}
-            </span>
-            <span className="block truncate text-sm text-[var(--color-text-muted)]">
-              {session.user.email}
-            </span>
+            <p className="text-xs font-semibold text-[var(--color-primary-light)]">
+              Cont activ
+            </p>
+            <div className="mt-3 flex items-center gap-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-[var(--color-primary)] text-sm font-bold text-white">
+                {initials}
+              </div>
+              <div className="min-w-0">
+                <p className="truncate text-base font-semibold">
+                  {getUserDisplayName(session.user.name)}
+                </p>
+                <p className="truncate text-sm text-[var(--color-text-muted)]">
+                  {session.user.email}
+                </p>
+              </div>
+            </div>
           </Link>
 
-          <div className="mx-3 my-1.5 h-px bg-[var(--color-primary)]/10" />
+          <div className="my-3 h-px bg-black/6" />
 
-          <div className="grid">
+          <div className="grid gap-1.5">
             {isAdmin ? (
               <Link
                 href="/admin"
                 onClick={() => setOpen(false)}
-                className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--color-surface)]"
+                className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium text-[var(--color-primary)] hover:bg-[var(--color-surface)]"
               >
                 <Shield className="h-4 w-4" />
                 Admin
@@ -111,7 +128,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
             <Link
               href="/cont/comenzi"
               onClick={() => setOpen(false)}
-              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-[15px] font-semibold transition-colors hover:bg-[var(--color-surface)]"
+              className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-sm font-medium hover:bg-[var(--color-surface)]"
             >
               <Package className="h-4 w-4" />
               Comenzile mele
@@ -133,7 +150,7 @@ export function UserMenu({ isAdmin = false }: { isAdmin?: boolean }) {
                 })
               }
               disabled={isSigningOut}
-              className="flex min-h-11 items-center gap-3 rounded-lg px-3 text-left text-[15px] font-semibold text-rose-700 transition-colors hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
+              className="motion-press flex items-center gap-3 rounded-2xl px-4 py-3 text-left text-sm font-medium text-rose-600 hover:bg-rose-50 disabled:cursor-not-allowed disabled:opacity-70"
             >
               <LogOut className="h-4 w-4" />
               {isSigningOut ? "Se închide sesiunea..." : "Ieșire din cont"}

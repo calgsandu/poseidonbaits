@@ -7,7 +7,7 @@ export function QuantityStepper({
   max,
   onChange,
   label = "Cantitate",
-  className = "h-14",
+  className = "h-12 sm:h-14",
 }: {
   value: number;
   max: number;

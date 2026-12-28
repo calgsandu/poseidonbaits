@@ -37,10 +37,10 @@ function LinkColumn({
 }) {
   return (
     <nav aria-label={title} className={className}>
-      <h2 className="font-display text-xl uppercase tracking-[0.03em] text-white">
+      <h2 className="font-display text-lg uppercase tracking-[0.03em] text-white sm:text-xl">
         {title}
       </h2>
-      <ul className="mt-2 text-[15px]">
+      <ul className="mt-1 text-sm sm:mt-2 sm:text-[15px]">
         {links.map((link) => (
           <li key={link.href} className="break-inside-avoid">
             <Link
@@ -66,18 +66,18 @@ export function Footer({
   const pages = SOCIAL_NETWORKS.filter(({ key }) => social[key]);
   return (
     <footer className="bg-[var(--color-primary)] text-white/85">
-      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-10 px-4 pb-12 pt-12 lg:grid-cols-[1.5fr_1.7fr_1fr_1fr] lg:px-6 lg:pt-14">
+      <div className="mx-auto grid max-w-7xl grid-cols-2 gap-x-6 gap-y-7 px-4 pb-8 pt-9 sm:gap-y-10 sm:pb-12 sm:pt-12 lg:grid-cols-[1.5fr_1.7fr_1fr_1fr] lg:px-6 lg:pt-14">
         <div className="col-span-2 sm:col-span-1">
           <Image
             src="/logosecundar.webp"
             alt="Poseidon Baits"
             width={400}
             height={152}
-            className="h-14 w-auto"
+            className="h-11 w-auto sm:h-14"
           />
           <a
             href={SITE.phoneHref}
-            className="font-display mt-6 block w-fit text-[2.75rem] leading-none text-white hover:text-[var(--color-neon)]"
+            className="font-display mt-4 block w-fit text-[2rem] sm:mt-6 sm:text-[2.75rem] leading-none text-white hover:text-[var(--color-neon)]"
           >
             {SITE.phone}
           </a>

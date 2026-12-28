@@ -56,21 +56,21 @@ export function Timeline({
 }) {
   if (entries.length === 0) return null;
   return (
-    <section className="mx-auto mt-16 max-w-7xl px-4 lg:mt-24 lg:px-6">
+    <section className="mx-auto mt-10 max-w-7xl sm:mt-16 px-4 lg:mt-24 lg:px-6">
       {title && <h2 className="section-title mb-6 lg:mb-8">{title}</h2>}
       <ol className="border-t border-[var(--color-line)]">
         {entries.map((entry, i) => (
           <li
             key={i}
-            className="grid gap-x-8 gap-y-3 border-b border-[var(--color-line)] py-6 sm:grid-cols-[8rem_1fr] lg:py-8"
+            className="grid gap-x-8 gap-y-1.5 border-b border-[var(--color-line)] py-4 sm:py-6 sm:grid-cols-[8rem_1fr] lg:py-8"
           >
-            <p className="font-display h-fit w-fit text-4xl leading-none">
+            <p className="font-display h-fit w-fit text-2xl sm:text-4xl leading-none">
               {entry.year}
             </p>
             <div>
-              <h3 className="text-xl font-bold leading-snug">{entry.title}</h3>
+              <h3 className="text-[17px] font-bold leading-snug sm:text-xl">{entry.title}</h3>
               {entry.text && (
-                <p className="mt-1.5 max-w-2xl whitespace-pre-line text-[17px] leading-relaxed text-[var(--color-primary)]/80">
+                <p className="mt-1.5 max-w-2xl whitespace-pre-line text-[15px] sm:text-[17px] leading-relaxed text-[var(--color-primary)]/80">
                   {entry.text}
                 </p>
               )}

@@ -3,7 +3,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Check, Heart, ShoppingCart } from "lucide-react";
+import { Check, Heart, Phone, ShoppingCart } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { refreshCart } from "@/actions/cart";
 import { SITE } from "@/lib/constants";
@@ -99,20 +99,22 @@ export function ProductCard({ product }: { product: ProductCardData }) {
     addedTimer.current = setTimeout(() => setAdded(false), 5000);
   };
 
-  const details = [product.category, product.variantInfo].filter(Boolean).join(", ");
-
   return (
-    <article className="motion-card group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] ring-1 ring-[var(--color-line)] hover:shadow-[0_14px_32px_rgba(1,36,59,.13)]">
+    <article
+      className={`motion-card motion-card-lift group flex flex-col overflow-hidden rounded-2xl bg-white text-[var(--color-primary)] shadow-sm ring-1 hover:shadow-xl ${
+        isDiscounted
+          ? "ring-2 ring-rose-500/80 shadow-[0_14px_35px_rgba(220,53,69,0.18)]"
+          : "ring-black/5"
+      }`}
+    >
       <div className="relative aspect-square overflow-hidden bg-[var(--color-surface)]">
         <Link
           href={href}
-          tabIndex={-1}
-          aria-hidden
           className="relative block h-full w-full"
         >
           <Image
             src={product.image}
-            alt=""
+            alt={product.name}
             fill
             sizes="(min-width: 1024px) 25vw, (min-width: 640px) 33vw, 50vw"
             className="motion-image object-cover group-hover:scale-[1.015]"
@@ -127,77 +129,93 @@ export function ProductCard({ product }: { product: ProductCardData }) {
           }
           aria-pressed={active}
           onClick={onToggle}
-          className={`motion-press absolute right-2.5 top-2.5 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 hover:bg-white hover:text-rose-600 ${
-            active ? "text-rose-600" : ""
+          className={`motion-press absolute right-3 top-3 flex h-8 w-8 items-center justify-center rounded-full shadow ${
+            active
+              ? "bg-white text-rose-500"
+              : "bg-white/90 text-[var(--color-primary)] hover:bg-white hover:text-rose-500"
           }`}
         >
-          <Heart className={`h-[18px] w-[18px] ${active ? "fill-rose-600" : ""}`} />
+          <Heart className={`h-4 w-4 ${active ? "fill-rose-500" : ""}`} />
         </button>
-        {isDiscounted ? (
-          <span className="font-display absolute left-0 top-3 rounded-r-lg bg-rose-700 px-3 pb-0.5 pt-1 text-2xl leading-none text-white">
-            -{discountPercent}%
-          </span>
-        ) : promoLabel || product.isNew ? (
-          <span className="absolute left-2.5 top-2.5 rounded-full bg-[var(--color-neon)] px-3 py-1 text-xs font-bold text-[var(--color-primary-dark)]">
-            {promoLabel ?? "Nou"}
-          </span>
-        ) : null}
+        {isDiscounted && (
+          <div className="absolute left-0 top-5 z-10 flex items-center gap-2 rounded-r-md bg-rose-600 px-3 py-2 text-white shadow-[0_10px_24px_rgba(159,18,57,0.34)] sm:px-4">
+            <span className="text-[11px] font-bold leading-none">
+              Reducere
+            </span>
+            <span className="font-display text-2xl leading-none tracking-wide">
+              -{discountPercent}%
+            </span>
+          </div>
+        )}
+        <div className="absolute left-3 top-3 flex flex-col items-start gap-1">
+          {promoLabel && (
+            <span className="rounded-full bg-rose-500 px-3 py-1 text-[11px] font-bold text-white shadow-sm">
+              {promoLabel}
+            </span>
+          )}
+          {product.isNew && !isDiscounted && (
+            <span className="rounded-full bg-[var(--color-neon)] px-2 py-0.5 text-[9px] font-bold text-[var(--color-primary)] shadow-sm">
+              Nou
+            </span>
+          )}
+        </div>
       </div>
 
-      <div className="flex flex-1 flex-col p-3 sm:p-4">
-        <h3 className="font-display text-xl uppercase leading-[1.05] tracking-[0.02em] line-clamp-3 sm:line-clamp-2 sm:text-[1.4rem]">
-          <Link href={href} className="hover:underline">
-            {product.name}
-          </Link>
+      <div className="flex flex-1 flex-col gap-2 p-4">
+        <h3 className="font-display text-lg uppercase leading-tight tracking-wide line-clamp-2">
+          <Link href={href}>{product.name}</Link>
         </h3>
-        {details && (
-          <p className="mt-1 text-[13px] text-[var(--color-text-muted)]">{details}</p>
-        )}
+        <p className="text-xs text-[var(--color-text-muted)]">
+          {[product.category, product.variantInfo].filter(Boolean).join(", ")}
+        </p>
 
-        <div className="mt-auto pt-3">
-          {product.price > 0 ? (
-            <>
-              <p className="flex flex-wrap items-baseline gap-x-2">
-                <span
-                  className={`font-display text-[1.7rem] leading-none ${
-                    isDiscounted ? "text-rose-700" : ""
-                  }`}
-                >
-                  {product.priceFrom && (
-                    <span className="mr-1 font-sans text-sm font-normal text-[var(--color-text-muted)]">
-                      de la
-                    </span>
-                  )}
-                  {formatPrice(product.price)} lei
+        <div className="mt-auto flex items-end justify-between gap-3 pt-2">
+          <div className="min-w-0">
+            <span
+              className={`font-display block text-2xl ${
+                isDiscounted ? "text-rose-700" : "text-[var(--color-primary)]"
+              }`}
+            >
+              {product.priceFrom && (
+                <span className="mr-1 font-sans text-xs font-normal normal-case text-[var(--color-text-muted)]">
+                  de la
                 </span>
-                {isDiscounted && (
-                  <s className="text-sm text-[var(--color-text-muted)]">
-                    {formatPrice(product.compareAtPrice!)} lei
-                  </s>
-                )}
-              </p>
-              <button
-                type="button"
-                onClick={onAddToCart}
-                disabled={adding}
-                aria-label={`Adaugă ${product.name} în coș`}
-                className={`btn mt-3 w-full px-2 text-[14px] sm:text-[15px] ${added ? "btn-neon" : "btn-primary"}`}
-              >
-                {added ? (
-                  <Check className="bite h-[18px] w-[18px]" />
-                ) : (
-                  <ShoppingCart className="h-[18px] w-[18px]" />
-                )}
-                {added ? "Adăugat" : "Adaugă în coș"}
-              </button>
-            </>
+              )}
+              {product.price > 0 ? `${formatPrice(product.price)} lei` : "Preț la cerere"}
+            </span>
+            {product.compareAtPrice && product.compareAtPrice > product.price ? (
+              <span className="text-sm text-[var(--color-text-soft)] line-through">
+                {formatPrice(product.compareAtPrice)} lei
+              </span>
+            ) : null}
+          </div>
+
+          {product.price > 0 ? (
+            <button
+              type="button"
+              onClick={onAddToCart}
+              disabled={adding}
+              aria-label={`Adaugă ${product.name} în coș`}
+              className={`motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full shadow-sm disabled:opacity-60 sm:h-11 sm:w-11 ${
+                added
+                  ? "bg-[var(--color-neon)] text-[var(--color-primary)] shadow-[0_0_18px_rgba(210,255,67,0.55)]"
+                  : "bg-[var(--color-primary)] text-white hover:bg-[var(--color-primary-hover)]"
+              }`}
+            >
+              {added ? (
+                <Check className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+              ) : (
+                <ShoppingCart className="h-4 w-4 text-white sm:h-[18px] sm:w-[18px]" />
+              )}
+            </button>
           ) : (
-            <>
-              <p className="font-display text-[1.7rem] leading-none">Preț la cerere</p>
-              <a href={SITE.phoneHref} className="btn btn-line mt-3 w-full">
-                Sună-ne
-              </a>
-            </>
+            <a
+              href={SITE.phoneHref}
+              aria-label={`Sună-ne pentru prețul la ${product.name}`}
+              className="motion-press flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-[var(--color-primary)] text-white shadow-sm hover:bg-[var(--color-primary-hover)] sm:h-11 sm:w-11"
+            >
+              <Phone className="h-4 w-4 sm:h-[18px] sm:w-[18px]" />
+            </a>
           )}
         </div>
       </div>

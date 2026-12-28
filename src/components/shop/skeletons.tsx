@@ -12,8 +12,7 @@ export function ProductCardSkeleton() {
       <div className="aspect-square w-full animate-pulse rounded-2xl bg-[var(--color-surface)]" />
       <SkeletonBox className="mt-3 h-6 w-4/5" />
       <SkeletonBox className="mt-2 h-3 w-1/2" />
-      <SkeletonBox className="mt-4 h-7 w-24" />
-      <SkeletonBox className="mt-2.5 h-[46px] w-full" />
+      <SkeletonBox className="mt-4 h-9 w-24 sm:h-11" />
     </div>
   );
 }

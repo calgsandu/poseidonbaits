@@ -134,7 +134,7 @@ export default async function BlogPostPage({ params }: PageProps) {
 
         <RichText
           value={blogToRichHtml(post.content)}
-          className="text-[18px] leading-[1.75]"
+          className="text-base leading-[1.65] sm:text-[18px] sm:leading-[1.75]"
         />
       </article>
 

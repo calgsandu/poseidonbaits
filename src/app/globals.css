@@ -674,6 +674,30 @@ html:has(.sheet[open]) {
     text-transform: uppercase;
     text-wrap: balance;
   }
+
+  /* Phones get everything one step smaller. Fields keep 16px, or iOS zooms in. */
+  @media (width < 40rem) {
+    .btn {
+      min-height: 42px;
+      padding: 0 1.1rem;
+      font-size: 14px;
+    }
+    .chip {
+      min-height: 40px;
+      padding: 0.3rem 0.85rem;
+      font-size: 14px;
+    }
+    .field {
+      min-height: 45px;
+      padding: 8px 13px;
+    }
+    .page-title {
+      font-size: 1.95rem;
+    }
+    .section-title {
+      font-size: 1.55rem;
+    }
+  }
 }
 
 :where(a, button, summary, input, select, textarea, [tabindex]):focus-visible {

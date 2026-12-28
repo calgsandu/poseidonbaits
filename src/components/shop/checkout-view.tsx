@@ -262,7 +262,7 @@ export function CheckoutView({
 
       <aside className="self-start rounded-2xl bg-[var(--color-surface)] p-5 sm:p-6 lg:sticky lg:top-[calc(var(--header-h)+1.5rem)]">
         <div className="mb-4 flex items-baseline justify-between gap-3">
-          <h2 className="font-display text-3xl uppercase leading-none">Comanda ta</h2>
+          <h2 className="font-display text-2xl uppercase leading-none sm:text-3xl">Comanda ta</h2>
           <Link href="/cos" className="py-1 text-[15px] font-semibold underline underline-offset-4">
             Schimbă
           </Link>
@@ -312,7 +312,7 @@ export function CheckoutView({
           </p>
         )}
 
-        <button type="submit" disabled={busy} className="btn btn-neon mt-5 h-14 w-full text-[17px]">
+        <button type="submit" disabled={busy} className="btn btn-neon mt-5 h-12 w-full text-base sm:h-14 sm:text-[17px]">
           {busy ? "Trimitem comanda..." : "Trimite comanda"}
         </button>
       </aside>

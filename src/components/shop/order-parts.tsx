@@ -84,8 +84,8 @@ export function OrderTotals({
         <dd>{shippingCost === 0 ? "Gratuită" : `${formatPrice(shippingCost)} lei`}</dd>
       </div>
       <div className="mt-2 flex items-baseline justify-between gap-4 border-t border-[var(--color-primary)]/15 pt-3">
-        <dt className="text-lg font-bold">Total</dt>
-        <dd className="font-display text-4xl leading-none">{formatPrice(total)} lei</dd>
+        <dt className="text-base font-bold sm:text-lg">Total</dt>
+        <dd className="font-display text-3xl leading-none sm:text-4xl">{formatPrice(total)} lei</dd>
       </div>
     </dl>
   );

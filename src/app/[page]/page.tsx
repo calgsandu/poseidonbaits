@@ -26,13 +26,13 @@ const PAGE_ACTIONS: Partial<Record<SitePageSlug, React.ReactNode>> = {
   contact: (
     <a
       href={SITE.phoneHref}
-      className="motion-press block rounded-2xl bg-[var(--color-surface)] px-6 py-7 hover:bg-[var(--color-line)] sm:px-8"
+      className="motion-press block rounded-2xl bg-[var(--color-surface)] px-5 py-5 hover:bg-[var(--color-line)] sm:px-8 sm:py-7"
     >
       <span className="flex items-center gap-2 text-[16px] font-bold">
         <Phone aria-hidden className="h-5 w-5" />
         Sună-ne
       </span>
-      <span className="font-display block whitespace-nowrap mt-1 text-[clamp(2.75rem,12vw,5rem)] leading-none">
+      <span className="font-display block whitespace-nowrap mt-1 text-[2.25rem] sm:text-[clamp(2.75rem,12vw,5rem)] leading-none">
         {SITE.phone}
       </span>
     </a>
@@ -92,7 +92,7 @@ export default async function EditableSitePage({ params }: PageProps) {
         <div className={side ? "grid items-start gap-8 lg:grid-cols-[1fr_1.15fr] lg:gap-14" : ""}>
           <RichText
             value={content}
-            className={`text-[18px] leading-[1.75] ${
+            className={`text-base leading-[1.65] sm:text-[18px] sm:leading-[1.75] ${
               about && !side ? "gap-14 lg:columns-2 [&_p]:break-inside-avoid" : "max-w-[68ch]"
             }`}
           />

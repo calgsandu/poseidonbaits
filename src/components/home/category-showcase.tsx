@@ -4,7 +4,7 @@ import { PhotoLabel } from "@/components/home/hero-section";
 import { SectionHead } from "@/components/ui/section-head";
 import type { VisibleCategory } from "@/lib/db/queries";
 
-/** Every root category. Some photos are double, so the last row is always full. */
+/** The main categories. Some photos are double, so the last row is always full. */
 export function CategoryShowcase({ categories }: { categories: VisibleCategory[] }) {
   if (categories.length === 0) return null;
 
@@ -12,7 +12,7 @@ export function CategoryShowcase({ categories }: { categories: VisibleCategory[]
   const isWide = (i: number) => i % 3 === 1 && Math.floor(i / 3) < wideNeeded;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
+    <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
       <SectionHead title="Descoperă categoriile" />
       <ul className="grid grid-flow-dense grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
         {categories.map((category, i) => (
@@ -29,7 +29,7 @@ export function CategoryShowcase({ categories }: { categories: VisibleCategory[]
           >
             <Link
               href={`/categorie/${category.slug}`}
-              className="group relative block h-44 overflow-hidden rounded-2xl bg-[var(--color-surface)] sm:h-60 lg:h-64"
+              className="group relative block h-32 overflow-hidden rounded-2xl bg-[var(--color-surface)] sm:h-60 lg:h-64"
             >
               <Image
                 src={category.imageUrl ?? "/backgroundcategorii.webp"}

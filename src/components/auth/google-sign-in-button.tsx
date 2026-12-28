@@ -38,7 +38,7 @@ export function GoogleSignInButton({ callbackURL }: { callbackURL: string }) {
         type="button"
         onClick={handleSignIn}
         disabled={isPending}
-        className="btn btn-line h-14 w-full text-[17px]"
+        className="btn btn-line h-12 w-full text-base sm:h-14 sm:text-[17px]"
       >
         <GoogleIcon className="h-5 w-5" />
         {isPending ? "Deschidem Google..." : "Continuă cu Google"}

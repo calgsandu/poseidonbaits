@@ -48,7 +48,7 @@ export function AuthCallbackRedirect({ redirectTo }: { redirectTo: string }) {
   }
 
   return (
-    <div className="flex items-center gap-3 text-[17px]">
+    <div className="flex items-center gap-3 text-[15px] sm:text-[17px]">
       <LoaderCircle aria-hidden className="h-5 w-5 animate-spin" />
       Durează o clipă.
     </div>

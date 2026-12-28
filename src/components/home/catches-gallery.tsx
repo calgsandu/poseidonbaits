@@ -71,7 +71,7 @@ export function CatchesGallery({ catches }: { catches: CatchPhoto[] }) {
   const first = catches[lead]!;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
+    <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
       <SectionHead title="Galerie de capturi" href="/capturi" />
       {/* Every box has the shape of its photo, so no fish loses its tail. */}
       <div

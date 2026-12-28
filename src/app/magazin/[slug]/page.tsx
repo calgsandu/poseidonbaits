@@ -146,14 +146,14 @@ export default async function ProductPage({ params, searchParams }: PageProps) {
             product.description ? (
               <RichText
                 value={product.description}
-                className="max-w-[68ch] text-[17px] leading-[1.7]"
+                className="max-w-[68ch] text-[15px] sm:text-[17px] leading-[1.7]"
               />
             ) : null
           }
         />
 
         {related.length > 0 && (
-          <section className="mt-14 lg:mt-20">
+          <section className="mt-10 sm:mt-14 lg:mt-20">
             <h2 className="section-title mb-6">Produse recomandate</h2>
             <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
               {related.map((p) => (

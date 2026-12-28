@@ -39,7 +39,11 @@ async function Promotion() {
 
 async function Categories() {
   const categories = (await orNull(getVisibleCategories())) ?? [];
-  return <CategoryShowcase categories={categories.filter((c) => c.parentId === null)} />;
+  return (
+    <CategoryShowcase
+      categories={categories.filter((c) => c.parentId === null).slice(0, 6)}
+    />
+  );
 }
 
 async function Results() {
@@ -52,9 +56,9 @@ async function LatestPosts() {
   if (posts.length === 0) return null;
 
   return (
-    <section className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
+    <section className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
       <SectionHead title="Noutăți de pe blog" href="/blog" action="Tot blogul" />
-      <div className="grid gap-x-4 gap-y-8 sm:grid-cols-3">
+      <div className="grid gap-4 sm:grid-cols-3">
         {posts.map((post) => (
           <BlogCard key={post.id} post={post} />
         ))}
@@ -69,7 +73,7 @@ export default function Home() {
       <HeroSection />
       <Suspense
         fallback={
-          <div className="mx-auto max-w-7xl px-4 pt-14 lg:px-6 lg:pt-20">
+          <div className="mx-auto max-w-7xl px-4 pt-10 sm:pt-14 lg:px-6 lg:pt-20">
             <ProductGridSkeleton count={8} />
           </div>
         }

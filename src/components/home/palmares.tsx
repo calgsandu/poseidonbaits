@@ -6,28 +6,30 @@ export function Palmares({ timeline }: { timeline: TimelineEntry[] }) {
   if (timeline.length === 0) return null;
 
   return (
-    <section className="mt-14 bg-[var(--color-surface)] py-12 lg:mt-20 lg:py-16">
+    <section className="mt-10 bg-[var(--color-surface)] py-9 sm:mt-14 sm:py-12 lg:mt-20 lg:py-16">
       <div className="mx-auto max-w-7xl px-4 lg:px-6">
         <SectionHead title="Povestea noastră" href="/despre-noi" action="Citește tot" />
+        {/* The shop's own words, from the "Despre noi" page. */}
+        <p className="mb-5 text-[15px] leading-relaxed sm:-mt-3 sm:mb-8 sm:text-lg">
+          Nu pornim de la promisiuni frumoase, ci de la ce am verificat cu undița în mână.
+        </p>
+        <ol className="border-b border-[var(--color-line)]">
+          {timeline.map((entry) => (
+            <li
+              key={`${entry.year}-${entry.title}`}
+              className="grid grid-cols-[3.25rem_1fr] items-baseline gap-x-3 border-t border-[var(--color-line)] py-2.5 sm:grid-cols-[6rem_1fr_1.5fr] sm:gap-x-6 sm:py-3.5"
+            >
+              <p className="font-display text-2xl leading-none sm:text-3xl">{entry.year}</p>
+              <p className="text-[15px] font-bold leading-snug sm:text-base">{entry.title}</p>
+              {entry.text && (
+                <p className="col-start-2 whitespace-pre-line text-[13px] leading-snug text-[var(--color-text-muted)] max-sm:mt-0.5 sm:col-start-3 sm:text-[15px] sm:leading-relaxed">
+                  {entry.text}
+                </p>
+              )}
+            </li>
+          ))}
+        </ol>
       </div>
-      <ol className="scrollbar-none mx-auto flex max-w-7xl snap-x scroll-pl-4 overflow-x-auto overscroll-x-contain px-4 lg:scroll-pl-6 lg:px-6">
-        {timeline.map((entry) => (
-          <li
-            key={`${entry.year}-${entry.title}`}
-            className="w-64 shrink-0 snap-start pr-7 lg:w-auto lg:min-w-44 lg:flex-1 lg:shrink lg:pr-5"
-          >
-            <p className="font-display w-fit text-4xl leading-none">
-              {entry.year}
-            </p>
-            <p className="mt-3 font-bold leading-snug">{entry.title}</p>
-            {entry.text && (
-              <p className="mt-1.5 whitespace-pre-line text-sm leading-relaxed text-[var(--color-primary)]/80">
-                {entry.text}
-              </p>
-            )}
-          </li>
-        ))}
-      </ol>
     </section>
   );
 }

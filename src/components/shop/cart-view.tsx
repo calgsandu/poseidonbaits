@@ -59,7 +59,7 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
               <div className="flex min-w-0 flex-1 flex-col">
                 <div className="flex gap-2">
                   <div className="min-w-0 flex-1">
-                    <h2 className="font-display text-2xl uppercase leading-none sm:text-3xl">
+                    <h2 className="font-display text-xl uppercase leading-none sm:text-3xl">
                       <Link href={`/magazin/${item.slug}`} className="hover:underline">
                         {item.name}
                       </Link>
@@ -105,7 +105,7 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
                         {formatPrice(item.unitPrice)} lei bucata
                       </span>
                     )}
-                    <span className="font-display text-3xl leading-none">
+                    <span className="font-display text-2xl leading-none sm:text-3xl">
                       {formatPrice(item.unitPrice * item.quantity)} lei
                     </span>
                   </p>
@@ -132,7 +132,7 @@ export function CartView({ shipping }: { shipping: ShippingRates }) {
         <div className="mt-6">
           <OrderTotals subtotal={subtotal} shippingCost={shippingCost} total={total} />
         </div>
-        <Link href="/checkout" className="btn btn-neon mt-6 h-14 w-full text-[17px]">
+        <Link href="/checkout" className="btn btn-neon mt-6 h-12 w-full text-base sm:h-14 sm:text-[17px]">
           Mai departe la livrare
         </Link>
       </aside>

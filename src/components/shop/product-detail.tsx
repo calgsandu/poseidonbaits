@@ -292,7 +292,7 @@ export function ProductDetail({
               <Heart className={`h-[22px] w-[22px] ${isFavorite ? "fill-rose-600" : ""}`} />
             </button>
             {isDiscounted && (
-              <span className="font-display absolute left-0 top-5 rounded-r-xl bg-rose-700 px-4 pb-1 pt-1.5 text-4xl leading-none text-white">
+              <span className="font-display absolute left-0 top-5 rounded-r-xl bg-rose-700 px-4 pb-1 pt-1.5 text-3xl leading-none text-white sm:text-4xl">
                 -{discountPercent}%
               </span>
             )}
@@ -358,7 +358,7 @@ export function ProductDetail({
             )}
             <h1 className="page-title mt-1 [overflow-wrap:anywhere]">{product.name}</h1>
             {product.weight && (
-              <p className="mt-2 text-[17px] text-[var(--color-text-muted)]">
+              <p className="mt-2 text-[15px] sm:text-[17px] text-[var(--color-text-muted)]">
                 {product.weight}
               </p>
             )}
@@ -366,7 +366,7 @@ export function ProductDetail({
 
           <p className="flex flex-wrap items-baseline gap-x-3" aria-live="polite">
             <span
-              className={`font-display text-5xl leading-none ${isDiscounted ? "text-rose-700" : ""}`}
+              className={`font-display text-4xl leading-none sm:text-5xl ${isDiscounted ? "text-rose-700" : ""}`}
             >
               {price > 0 ? `${formatPrice(price)} lei` : "Preț la cerere"}
             </span>
@@ -412,13 +412,13 @@ export function ProductDetail({
                   type="button"
                   disabled={soldOut}
                   onClick={onAddToCart}
-                  className="btn btn-neon h-14 flex-1 px-3 text-[17px]"
+                  className="btn btn-neon h-12 flex-1 px-3 text-base sm:h-14 sm:text-[17px]"
                 >
                   {buyLabel}
                 </button>
               </div>
             ) : (
-              <a href={SITE.phoneHref} className="btn btn-primary h-14 w-full text-[17px]">
+              <a href={SITE.phoneHref} className="btn btn-primary h-12 w-full text-base sm:h-14 sm:text-[17px]">
                 <Phone aria-hidden className="h-5 w-5" />
                 Sună pentru preț: {SITE.phone}
               </a>
@@ -455,7 +455,7 @@ export function ProductDetail({
       </div>
 
       {description && (
-        <section className="mt-12 max-w-3xl lg:mt-16">
+        <section className="mt-9 max-w-3xl sm:mt-12 lg:mt-16">
           <h2 className="section-title mb-4">Despre produs</h2>
           {description}
         </section>

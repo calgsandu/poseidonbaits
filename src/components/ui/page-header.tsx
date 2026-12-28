@@ -50,11 +50,11 @@ export function PageHeader({
   children?: ReactNode;
 }) {
   return (
-    <header className="pb-7 pt-6 lg:pb-9 lg:pt-10">
-      <Breadcrumbs items={crumbs} className="mb-3 text-[var(--color-text-muted)] lg:pr-40" />
+    <header className="pb-5 pt-4 sm:pb-7 sm:pt-6 lg:pb-9 lg:pt-10">
+      <Breadcrumbs items={crumbs} className="mb-2 text-[var(--color-text-muted)] lg:pr-40" />
       <h1 className="page-title [overflow-wrap:anywhere]">{title}</h1>
       {children && (
-        <div className="mt-3 max-w-2xl text-[17px] leading-relaxed text-[var(--color-primary)]/85">
+        <div className="mt-2 max-w-2xl text-[15px] sm:mt-3 sm:text-[17px] leading-relaxed text-[var(--color-primary)]/85">
           {children}
         </div>
       )}
@@ -73,7 +73,7 @@ export function EmptyState({
   action?: ReactNode;
 }) {
   return (
-    <div className="rounded-2xl bg-[var(--color-surface)] px-5 py-14 text-center">
+    <div className="rounded-2xl bg-[var(--color-surface)] px-5 py-10 text-center sm:py-14">
       <p className="section-title">{title}</p>
       {children && (
         <div className="mx-auto mt-3 max-w-md text-[16px] leading-relaxed text-[var(--color-primary)]/80">

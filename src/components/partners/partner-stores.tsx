@@ -32,16 +32,16 @@ function StoreCard({ store }: { store: PartnerStore }) {
           <Store aria-hidden className="h-12 w-12 opacity-30" />
         )}
       </div>
-      <h2 className="font-display mt-4 break-words text-4xl uppercase leading-none">
+      <h2 className="font-display mt-4 break-words text-3xl uppercase sm:text-4xl leading-none">
         {store.name}
       </h2>
       {store.address && (
-        <p className="mt-2 whitespace-pre-line break-words text-[17px] leading-relaxed">
+        <p className="mt-2 whitespace-pre-line break-words text-[15px] sm:text-[17px] leading-relaxed">
           {store.address}
         </p>
       )}
       {store.contact && (
-        <div className="mt-2 break-words text-[17px] leading-relaxed">
+        <div className="mt-2 break-words text-[15px] sm:text-[17px] leading-relaxed">
           {store.contact.split("\n").map((line, i) => (
             <ContactLine key={i} line={line} />
           ))}

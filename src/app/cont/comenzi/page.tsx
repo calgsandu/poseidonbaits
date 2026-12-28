@@ -46,10 +46,10 @@ export default async function AccountOrdersPage() {
           {orders.map((order) => (
             <li key={order.id} className="border-t-[3px] border-[var(--color-primary)] pt-5">
               <div className="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
-                <h2 className="font-display text-3xl uppercase leading-none sm:text-4xl">
+                <h2 className="font-display text-2xl uppercase leading-none sm:text-4xl">
                   {formatDate(order.createdAt)}
                 </h2>
-                <p className="font-display text-3xl leading-none sm:text-4xl">
+                <p className="font-display text-2xl leading-none sm:text-4xl">
                   {formatPrice(Number(order.total))} lei
                 </p>
               </div>

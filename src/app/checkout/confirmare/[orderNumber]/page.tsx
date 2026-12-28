@@ -107,7 +107,7 @@ export default async function OrderConfirmationPage({
           {isOpen ? "Comanda a fost trimisă" : `Comanda ${order.orderNumber}`}
         </h1>
         {isOpen && (
-          <p className="mt-3 max-w-xl text-[17px] leading-relaxed">
+          <p className="mt-3 max-w-xl text-[15px] sm:text-[17px] leading-relaxed">
             Mulțumim, {order.shippingName}. Te sunăm la {order.shippingPhone} ca să
             confirmăm, apoi o pregătim. Numărul comenzii:{" "}
             <strong className="whitespace-nowrap">{order.orderNumber}</strong>.
@@ -155,7 +155,7 @@ export default async function OrderConfirmationPage({
 
           <section>
             <h2 className="section-title mb-3">Unde o trimitem</h2>
-            <address className="text-[17px] not-italic leading-relaxed">
+            <address className="text-[15px] sm:text-[17px] not-italic leading-relaxed">
               <strong>{order.shippingName}</strong>
               <br />
               {order.shippingStreet}

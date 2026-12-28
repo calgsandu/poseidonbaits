@@ -11,10 +11,10 @@ export function SectionHead({
   action?: string;
 }) {
   return (
-    <div className="mb-6 flex items-center justify-between gap-4 sm:mb-8">
+    <div className="mb-4 flex items-center justify-between gap-4 sm:mb-8">
       <h2 className="section-title">{title}</h2>
       {href && (
-        <Link href={href} className="btn btn-line min-h-10 shrink-0 text-sm">
+        <Link href={href} className="btn btn-line min-h-9 shrink-0 px-4 text-[13px] sm:min-h-10 sm:px-5 sm:text-sm">
           {action}
         </Link>
       )}
