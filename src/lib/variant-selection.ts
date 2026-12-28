@@ -62,3 +62,18 @@ export function findVariantByFilter<T extends SelectableVariant>(
   );
   return matches.find((v) => v.stock > 0) ?? matches[0] ?? null;
 }
+
+// The variant the product page opens on: the one in the main photo, because
+// lists show that photo with that variant's price.
+export function findVariantByPhoto<T extends SelectableVariant>(
+  variants: T[],
+  photo: { optionValues: { optionTypeId: number; optionValueId: number }[] } | undefined,
+): T | null {
+  if (!photo?.optionValues.length) return null;
+  return findVariantByFilter(
+    variants,
+    Object.fromEntries(
+      photo.optionValues.map((o) => [o.optionTypeId, [o.optionValueId]]),
+    ),
+  );
+}

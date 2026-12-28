@@ -1,6 +1,6 @@
 "use client";
 
-import { useRouter } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { useState, useTransition } from "react";
 import slugify from "slugify";
 import {
@@ -36,6 +36,8 @@ type Props = {
   categories: Option[];
   images?: ProductImage[];
   imageOptionTypes?: ProductImageOptionType[];
+  /** Sold by variant: the price is set on each variant, not here. */
+  hasVariants?: boolean;
 };
 
 function makeSlug(value: string) {
@@ -49,8 +51,10 @@ export function ProductForm({
   categories,
   images = [],
   imageOptionTypes = [],
+  hasVariants = false,
 }: Props) {
   const router = useRouter();
+  const listParams = useSearchParams().toString();
   const [pending, startTransition] = useTransition();
   const [deleting, setDeleting] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -84,6 +88,14 @@ export function ProductForm({
     setValues((prev) => ({ ...prev, [key]: value }));
   }
 
+  // Back to the list as it was left (the edit link carries its filters), or to
+  // the product's category.
+  function goToList() {
+    const query =
+      listParams || (values.categoryId ? `category=${values.categoryId}` : "");
+    router.push(`/admin/produse${query ? `?${query}` : ""}`);
+  }
+
   function onSubmit(e: React.FormEvent) {
     e.preventDefault();
     setError(null);
@@ -101,7 +113,7 @@ export function ProductForm({
       if (mode === "create" && "id" in result && result.id) {
         router.push(`/admin/produse/${result.id}`);
       } else {
-        router.push("/admin/produse");
+        goToList();
       }
       router.refresh();
     });
@@ -117,7 +129,7 @@ export function ProductForm({
       setError(result.message);
       return;
     }
-    router.push("/admin/produse");
+    goToList();
     router.refresh();
   }
 
@@ -173,26 +185,32 @@ export function ProductForm({
 
           <FormSection
             title="Prețuri & cantitate"
-            description="Dacă produsul are variante, clientul plătește prețul din tabelul Variante. Prețul de bază contează doar pentru variantele cu preț 0."
+            description={
+              hasVariants
+                ? "Prețul se pune la fiecare variantă, în tabelul Variante de mai jos. Pe site apare prețul variantei din poza principală."
+                : undefined
+            }
           >
             <div className="grid gap-4 sm:grid-cols-3">
-              <Field
-                label="Preț de bază (MDL)"
-                htmlFor="basePrice"
-                required
-                error={fieldErrors.basePrice?.[0]}
-              >
-                <NumberInput
-                  id="basePrice"
-                  step={0.01}
-                  min={0}
-                  value={values.basePrice}
-                  onValueChange={(n) => setField("basePrice", n)}
-                  onChange={(e) =>
-                    setField("basePrice", Number(e.target.value))
-                  }
-                />
-              </Field>
+              {!hasVariants && (
+                <Field
+                  label="Preț de bază (MDL)"
+                  htmlFor="basePrice"
+                  required
+                  error={fieldErrors.basePrice?.[0]}
+                >
+                  <NumberInput
+                    id="basePrice"
+                    step={0.01}
+                    min={0}
+                    value={values.basePrice}
+                    onValueChange={(n) => setField("basePrice", n)}
+                    onChange={(e) =>
+                      setField("basePrice", Number(e.target.value))
+                    }
+                  />
+                </Field>
+              )}
               <Field
                 label="Preț comparativ"
                 htmlFor="compareAtPrice"

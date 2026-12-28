@@ -183,9 +183,9 @@ export type CategoryProductCard = {
   slug: string;
   name: string;
   categoryName: string | null;
-  /** The price to show: the cheapest variant's, or the product's own. */
+  /** The price to show: that of the variant in the photo (see listPrice). */
   basePrice: number;
-  /** Some variants cost more than `basePrice`. */
+  /** The photo fits several variants and some cost more than `basePrice`. */
   priceFrom: boolean;
   compareAtPrice: number | null;
   isNew: boolean;
@@ -297,7 +297,7 @@ export async function getProductsByCategory(
     page = 1,
     pageSize = 24,
   } = filters;
-  const price = listPrice(optionValueIdsByType);
+  const price = listPrice({ valueIdsByType: optionValueIdsByType });
 
   const conds = [
     ids.length === 1 ? eq(products.categoryId, ids[0]!) : inArray(products.categoryId, ids),

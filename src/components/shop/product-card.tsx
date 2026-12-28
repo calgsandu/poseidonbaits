@@ -23,7 +23,7 @@ export type ProductCardData = {
   category: string;
   variantInfo?: string;
   price: number;
-  /** Other variants cost more: shown as "de la". */
+  /** The photo fits several prices: shown as "de la". */
   priceFrom?: boolean;
   compareAtPrice?: number;
   image: string;

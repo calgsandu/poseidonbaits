@@ -199,6 +199,7 @@ export default async function EditProductPage({
           categories={cats}
           images={images}
           imageOptionTypes={imageOptionTypes}
+          hasVariants={variants.some((v) => v.isActive)}
           initialValues={{
             name: product.name,
             slug: product.slug,

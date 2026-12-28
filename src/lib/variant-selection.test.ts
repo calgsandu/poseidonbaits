@@ -3,6 +3,7 @@ import test from "node:test";
 import {
   dropIncompleteVariants,
   findVariantByFilter,
+  findVariantByPhoto,
   pickVariant,
 } from "./variant-selection";
 
@@ -92,4 +93,17 @@ test("finds the variant that fits every ticked filter", () => {
     findVariantByFilter(variants, { [DIAMETER]: [8], [SHAPE]: [2] }),
     null,
   );
+});
+
+test("opens on the variant of the main photo", () => {
+  const small = variant("250", 5, { [TYPE]: 26 });
+  const large = variant("500", 0, { [TYPE]: 27 });
+  const photo = (...ids: number[]) => ({
+    optionValues: ids.map((optionValueId) => ({ optionTypeId: TYPE, optionValueId })),
+  });
+
+  assert.equal(findVariantByPhoto([small, large], photo(27)), large);
+  assert.equal(findVariantByPhoto([small, large], photo(99)), null);
+  assert.equal(findVariantByPhoto([small, large], photo()), null);
+  assert.equal(findVariantByPhoto([small, large], undefined), null);
 });

@@ -65,7 +65,7 @@ export default async function AdminProductsPage({
     .groupBy(productImages.productId)
     .as("primary_img");
 
-  const price = listPrice();
+  const price = listPrice({ byPhoto: false });
   const [[{ n: total }], rows, cats] = await Promise.all([
     db.select({ n: count() }).from(products).where(whereClause),
     db
@@ -93,6 +93,13 @@ export default async function AdminProductsPage({
       .from(categories)
       .orderBy(asc(categories.name)),
   ]);
+
+  // Editing a product comes back to this same list.
+  const listParams = new URLSearchParams();
+  for (const key of ["q", "category", "status", "page"] as const) {
+    if (sp[key]) listParams.set(key, sp[key]);
+  }
+  const listQuery = listParams.size > 0 ? `?${listParams}` : "";
 
   return (
     <div>
@@ -197,7 +204,7 @@ export default async function AdminProductsPage({
                   </td>
                   <td className="px-5 py-3 text-right">
                     <Link
-                      href={`/admin/produse/${p.id}`}
+                      href={`/admin/produse/${p.id}${listQuery}`}
                       className="text-sm font-semibold text-[var(--color-primary-light)] hover:underline"
                     >
                       Editează
@@ -218,7 +225,7 @@ export default async function AdminProductsPage({
           {rows.map((p) => (
             <Link
               key={p.id}
-              href={`/admin/produse/${p.id}`}
+              href={`/admin/produse/${p.id}${listQuery}`}
               className="flex items-start justify-between gap-3 px-4 py-4"
             >
               <div className="flex min-w-0 gap-3">

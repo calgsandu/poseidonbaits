@@ -18,7 +18,11 @@ import {
   findMatchingImageIndex,
   getAdjacentImageIndex,
 } from "@/lib/product-image-rules";
-import { dropIncompleteVariants, pickVariant } from "@/lib/variant-selection";
+import {
+  dropIncompleteVariants,
+  findVariantByPhoto,
+  pickVariant,
+} from "@/lib/variant-selection";
 import { getUnitPrice } from "@/lib/cart";
 import { useCartStore } from "@/lib/stores/cart-store";
 import { useWishlistStore } from "@/lib/stores/wishlist-store";
@@ -50,12 +54,14 @@ export function ProductDetail({
     () => dropIncompleteVariants(product.variants),
     [product.variants],
   );
+  const defaultVariant =
+    findVariantByPhoto(variants, product.images[0]) ?? variants[0] ?? null;
   const [variantId, setVariantId] = useState(
-    initialVariantId ?? variants[0]?.id ?? null,
+    initialVariantId ?? defaultVariant?.id ?? null,
   );
   const [recentTypeIds, setRecentTypeIds] = useState<number[]>([]);
   const selectedVariant: ProductDetailVariant | null =
-    variants.find((v) => v.id === variantId) ?? variants[0] ?? null;
+    variants.find((v) => v.id === variantId) ?? defaultVariant;
   const selected = useMemo<Record<number, number | null>>(() => {
     const obj: Record<number, number | null> = {};
     for (const t of product.optionTypes) {
@@ -175,9 +181,9 @@ export function ProductDetail({
       slug: product.slug,
       name: product.name,
       categoryName: product.category?.name ?? null,
-      basePrice: product.basePrice,
-      compareAtPrice: product.compareAtPrice ?? null,
-      imageUrl: primaryImageUrl,
+      basePrice: price,
+      compareAtPrice: comparePrice ?? null,
+      imageUrl: cartImageUrl,
       weight: product.weight ?? null,
       isNew: product.isNew,
       promotionLabel: product.promotionLabel ?? null,

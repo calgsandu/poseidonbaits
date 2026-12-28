@@ -7,6 +7,7 @@ import { Field, FormSection, inputClass } from "@/components/admin/ui";
 import { Checkbox } from "@/components/ui/checkbox";
 import { NumberInput } from "@/components/ui/number-input";
 import { Select } from "@/components/ui/select";
+import { getUnitPrice } from "@/lib/cart";
 import {
   createVariant,
   deleteVariant,
@@ -205,6 +206,7 @@ export function ProductVariants({
               <VariantRow
                 key={v.id}
                 v={v}
+                basePrice={basePrice}
                 pending={pending}
                 onSave={(next) => onSaveVariant(v, next)}
                 onDelete={() => onDelete(v.id)}
@@ -219,22 +221,26 @@ export function ProductVariants({
 
 function VariantRow({
   v,
+  basePrice,
   pending,
   onSave,
   onDelete,
 }: {
   v: ExistingVariant;
+  basePrice: string;
   pending: boolean;
   onSave: (next: Partial<ExistingVariant>) => void;
   onDelete: () => void;
 }) {
-  const [price, setPrice] = useState(v.price);
+  // What the customer pays: a variant saved with 0 is sold at the base price.
+  const savedPrice = getUnitPrice(Number(basePrice), Number(v.price));
+  const [price, setPrice] = useState(String(savedPrice));
   const [stock, setStock] = useState(v.stock);
   const [isActive, setIsActive] = useState(v.isActive);
   const [sku, setSku] = useState(v.sku ?? "");
 
   const dirty =
-    price !== v.price ||
+    Number(price) !== savedPrice ||
     stock !== v.stock ||
     isActive !== v.isActive ||
     sku !== (v.sku ?? "");
