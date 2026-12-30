@@ -134,7 +134,9 @@ export async function refreshCartItems(
     const selected = Object.fromEntries(
       options.map((o) => [o.typeId, o.valueId]),
     );
-    const compareAtPrice = variant?.compareAtPrice ?? product.compareAtPrice;
+    // A variant's 0 means "no old price", as on the product page.
+    const compareAtPrice =
+      Number(variant?.compareAtPrice) || product.compareAtPrice;
 
     return {
       key: `${product.id}:${variant?.id ?? "base"}`,

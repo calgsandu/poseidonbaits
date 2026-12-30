@@ -114,8 +114,9 @@ export function ProductDetail({
   const galleryRef = useRef<HTMLDivElement>(null);
 
   const price = getUnitPrice(product.basePrice, selectedVariant?.price ?? null);
+  // Variants added in the admin are saved with 0, which means "no old price".
   const comparePrice =
-    selectedVariant?.compareAtPrice ?? product.compareAtPrice;
+    selectedVariant?.compareAtPrice || product.compareAtPrice;
   const isDiscounted =
     typeof comparePrice === "number" && comparePrice > price && price > 0;
   const discountPercent = isDiscounted

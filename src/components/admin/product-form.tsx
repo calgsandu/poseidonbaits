@@ -213,7 +213,7 @@ export function ProductForm({
               <Field
                 label="Prețul vechi"
                 htmlFor="compareAtPrice"
-                hint="Apare tăiat lângă prețul nou."
+                hint="Prețul de dinainte de reducere. Apare tăiat doar dacă e mai mare decât prețul actual."
               >
                 <NumberInput
                   id="compareAtPrice"

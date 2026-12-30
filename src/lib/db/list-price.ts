@@ -64,7 +64,7 @@ export function listPrice({
   const from = sql`FROM (
     SELECT
       NULLIF(CASE WHEN pv.price > 0 THEN pv.price ELSE "products"."base_price" END, 0) AS price,
-      pv.compare_at_price,
+      NULLIF(pv.compare_at_price, 0) AS compare_at_price,
       pv.stock > 0 AS in_stock,
       COALESCE(${inPhoto}, false) AS in_photo
     FROM product_variants pv
